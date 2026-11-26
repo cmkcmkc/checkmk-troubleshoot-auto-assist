@@ -1,0 +1,606 @@
+{
+  "_meta": {
+    "description": "KB allowlist. URL is built from page_id via url_template. The Confluence page-ID resolves WITHOUT the title slug, so it survives article retitling. Match a ticket by keywords; emit only page_ids present here.",
+    "url_template": "https://checkmk.atlassian.net/wiki/spaces/KB/pages/{page_id}",
+    "note": "Add entries here as new KB articles appear; add ticket-language words to keywords to improve matching."
+  },
+  "articles": [
+    {
+      "page_id": "9473377",
+      "title": "Agent Bakery",
+      "keywords": [
+        "agent",
+        "bakery"
+      ],
+      "category": "Category pages"
+    },
+    {
+      "page_id": "9470683",
+      "title": "Appliance",
+      "keywords": [
+        "appliance"
+      ],
+      "category": "Category pages"
+    },
+    {
+      "page_id": "9473892",
+      "title": "BI - Business Intelligence",
+      "keywords": [
+        "business",
+        "intelligence"
+      ],
+      "category": "Category pages"
+    },
+    {
+      "page_id": "9473430",
+      "title": "Checkmk Micro Core (CMC)",
+      "keywords": [
+        "checkmk",
+        "cmc",
+        "core",
+        "micro"
+      ],
+      "category": "Category pages"
+    },
+    {
+      "page_id": "9472415",
+      "title": "Checks & Agents",
+      "keywords": [
+        "agents",
+        "checks"
+      ],
+      "category": "Category pages"
+    },
+    {
+      "page_id": "9473042",
+      "title": "Distributed Monitoring",
+      "keywords": [
+        "distributed",
+        "monitoring"
+      ],
+      "category": "Category pages"
+    },
+    {
+      "page_id": "9473822",
+      "title": "Event Console",
+      "keywords": [
+        "console",
+        "event"
+      ],
+      "category": "Category pages"
+    },
+    {
+      "page_id": "9470985",
+      "title": "Grafana",
+      "keywords": [
+        "grafana"
+      ],
+      "category": "Category pages"
+    },
+    {
+      "page_id": "9473260",
+      "title": "GUI",
+      "keywords": [
+        "gui"
+      ],
+      "category": "Category pages"
+    },
+    {
+      "page_id": "9472388",
+      "title": "How-to Articles",
+      "keywords": [
+        "articles",
+        "how-to"
+      ],
+      "category": "Category pages"
+    },
+    {
+      "page_id": "9472324",
+      "title": "Licensing & Customer Portal",
+      "keywords": [
+        "customer",
+        "licensing",
+        "portal"
+      ],
+      "category": "Category pages"
+    },
+    {
+      "page_id": "18743297",
+      "title": "Management Boards",
+      "keywords": [
+        "boards",
+        "management"
+      ],
+      "category": "Category pages"
+    },
+    {
+      "page_id": "9470932",
+      "title": "Nagvis",
+      "keywords": [
+        "nagvis"
+      ],
+      "category": "Category pages"
+    },
+    {
+      "page_id": "9473006",
+      "title": "Notifications",
+      "keywords": [
+        "notifications"
+      ],
+      "category": "Category pages"
+    },
+    {
+      "page_id": "9472912",
+      "title": "Custom notification attributes",
+      "keywords": [
+        "attributes",
+        "custom",
+        "notification"
+      ],
+      "category": "Category pages"
+    },
+    {
+      "page_id": "32997377",
+      "title": "Notifications not working due to multiple tagIDs",
+      "keywords": [
+        "multiple",
+        "notifications",
+        "tagids",
+        "working"
+      ],
+      "category": "Category pages"
+    },
+    {
+      "page_id": "9471289",
+      "title": "Round Robin Database (RRD)",
+      "keywords": [
+        "database",
+        "robin",
+        "round",
+        "rrd"
+      ],
+      "category": "Category pages"
+    },
+    {
+      "page_id": "9473223",
+      "title": "Security",
+      "keywords": [
+        "security"
+      ],
+      "category": "Category pages"
+    },
+    {
+      "page_id": "9473285",
+      "title": "Special Agents",
+      "keywords": [
+        "agents",
+        "special"
+      ],
+      "category": "Category pages"
+    },
+    {
+      "page_id": "9472784",
+      "title": "Windows",
+      "keywords": [
+        "windows"
+      ],
+      "category": "Category pages"
+    },
+    {
+      "page_id": "457539585",
+      "title": "K8s memory_working_set",
+      "keywords": [
+        "k8s",
+        "memory_working_set"
+      ],
+      "category": "Category pages"
+    },
+    {
+      "page_id": "9472633",
+      "title": "Main index",
+      "keywords": [
+        "index",
+        "main"
+      ],
+      "category": "Troubleshooting articles"
+    },
+    {
+      "page_id": "9471094",
+      "title": "Agent Updater",
+      "keywords": [
+        "agent",
+        "updater"
+      ],
+      "category": "Troubleshooting articles"
+    },
+    {
+      "page_id": "707919884",
+      "title": "Checkmk Docker operations",
+      "keywords": [
+        "checkmk",
+        "docker",
+        "operations"
+      ],
+      "category": "Troubleshooting articles"
+    },
+    {
+      "page_id": "9470125",
+      "title": "Common log messages",
+      "keywords": [
+        "common",
+        "log",
+        "messages"
+      ],
+      "category": "Troubleshooting articles"
+    },
+    {
+      "page_id": "9472723",
+      "title": "Debug DCD issues",
+      "keywords": [
+        "dcd",
+        "debug",
+        "issues"
+      ],
+      "category": "Troubleshooting articles"
+    },
+    {
+      "page_id": "9470583",
+      "title": "Debug false POE SNMP values",
+      "keywords": [
+        "debug",
+        "false",
+        "poe",
+        "snmp",
+        "values"
+      ],
+      "category": "Troubleshooting articles"
+    },
+    {
+      "page_id": "9471328",
+      "title": "Debug inventory disappearing/reappearing",
+      "keywords": [
+        "debug",
+        "disappearing",
+        "inventory",
+        "reappearing"
+      ],
+      "category": "Troubleshooting articles"
+    },
+    {
+      "page_id": "9470229",
+      "title": "Debug predictive monitoring",
+      "keywords": [
+        "debug",
+        "monitoring",
+        "predictive"
+      ],
+      "category": "Troubleshooting articles"
+    },
+    {
+      "page_id": "9473447",
+      "title": "Debug Smart Ping",
+      "keywords": [
+        "debug",
+        "ping",
+        "smart"
+      ],
+      "category": "Troubleshooting articles"
+    },
+    {
+      "page_id": "449937409",
+      "title": "Jira notifications not working (API changes)",
+      "keywords": [
+        "api",
+        "changes",
+        "jira",
+        "notifications",
+        "working"
+      ],
+      "category": "Troubleshooting articles"
+    },
+    {
+      "page_id": "9470993",
+      "title": "LDAPS certificate issues",
+      "keywords": [
+        "certificate",
+        "issues",
+        "ldaps"
+      ],
+      "category": "Troubleshooting articles"
+    },
+    {
+      "page_id": "9471800",
+      "title": "Livestatus",
+      "keywords": [
+        "livestatus"
+      ],
+      "category": "Troubleshooting articles"
+    },
+    {
+      "page_id": "656343041",
+      "title": "RHEL 10 cron behavior",
+      "keywords": [
+        "behavior",
+        "cron",
+        "rhel"
+      ],
+      "category": "Troubleshooting articles"
+    },
+    {
+      "page_id": "375521281",
+      "title": "TLS agent updater Windows 2.3",
+      "keywords": [
+        "agent",
+        "tls",
+        "updater",
+        "windows"
+      ],
+      "category": "Troubleshooting articles"
+    },
+    {
+      "page_id": "9470404",
+      "title": "110 second timeouts / high memory apache",
+      "keywords": [
+        "110",
+        "apache",
+        "memory",
+        "second",
+        "timeouts"
+      ],
+      "category": "Troubleshooting articles"
+    },
+    {
+      "page_id": "9472430",
+      "title": "Cannot connect to remote site\" distributed monitoring",
+      "keywords": [
+        "cannot",
+        "connect",
+        "distributed",
+        "monitoring",
+        "remote",
+        "site"
+      ],
+      "category": "Troubleshooting articles"
+    },
+    {
+      "page_id": "402096170",
+      "title": "Error creating RRD: Too many links",
+      "keywords": [
+        "creating",
+        "links",
+        "many",
+        "rrd",
+        "too"
+      ],
+      "category": "Troubleshooting articles"
+    },
+    {
+      "page_id": "9472831",
+      "title": "Failed to start minibox thread\" agent updater",
+      "keywords": [
+        "agent",
+        "failed",
+        "minibox",
+        "start",
+        "thread",
+        "updater"
+      ],
+      "category": "Troubleshooting articles"
+    },
+    {
+      "page_id": "12910603",
+      "title": "incompatible user IDs\" error",
+      "keywords": [
+        "ids",
+        "incompatible",
+        "user"
+      ],
+      "category": "Troubleshooting articles"
+    },
+    {
+      "page_id": "9472376",
+      "title": "invalid checker timestamp\" (1970)",
+      "keywords": [
+        "1970",
+        "checker",
+        "invalid",
+        "timestamp"
+      ],
+      "category": "Troubleshooting articles"
+    },
+    {
+      "page_id": "9472692",
+      "title": "KeyError cmk mkeventd EventServer",
+      "keywords": [
+        "cmk",
+        "eventserver",
+        "keyerror",
+        "mkeventd"
+      ],
+      "category": "Troubleshooting articles"
+    },
+    {
+      "page_id": "9471277",
+      "title": "KeyError APACHE_TCP_PORT",
+      "keywords": [
+        "apache_tcp_port",
+        "keyerror"
+      ],
+      "category": "Troubleshooting articles"
+    },
+    {
+      "page_id": "9473171",
+      "title": "no space left on device",
+      "keywords": [
+        "device",
+        "left",
+        "space"
+      ],
+      "category": "Troubleshooting articles"
+    },
+    {
+      "page_id": "444760065",
+      "title": "omd.service exited status=2 INVALIDARGUMENT",
+      "keywords": [
+        "exited",
+        "invalidargument",
+        "omd",
+        "service",
+        "status"
+      ],
+      "category": "Troubleshooting articles"
+    },
+    {
+      "page_id": "9472441",
+      "title": "undefined symbol EVP_KDF_CTX_free",
+      "keywords": [
+        "evp_kdf_ctx_free",
+        "symbol",
+        "undefined"
+      ],
+      "category": "Troubleshooting articles"
+    },
+    {
+      "page_id": "9473090",
+      "title": "unknown capability CAP_CAP_SYS_PTRACE",
+      "keywords": [
+        "cap_cap_sys_ptrace",
+        "capability",
+        "unknown"
+      ],
+      "category": "Troubleshooting articles"
+    },
+    {
+      "page_id": "9470533",
+      "title": "Cannot activate changes (locked)",
+      "keywords": [
+        "activate",
+        "cannot",
+        "changes",
+        "locked"
+      ],
+      "category": "Troubleshooting articles"
+    },
+    {
+      "page_id": "307920897",
+      "title": "Apache service not starting",
+      "keywords": [
+        "apache",
+        "service",
+        "starting"
+      ],
+      "category": "Troubleshooting articles"
+    },
+    {
+      "page_id": "729972737",
+      "title": "Azure SAML authentication failure",
+      "keywords": [
+        "authentication",
+        "azure",
+        "failure",
+        "saml"
+      ],
+      "category": "Troubleshooting articles"
+    },
+    {
+      "page_id": "9470255",
+      "title": "Agent systemd failing CentOS 7",
+      "keywords": [
+        "agent",
+        "centos",
+        "failing",
+        "systemd"
+      ],
+      "category": "Troubleshooting articles"
+    },
+    {
+      "page_id": "545914881",
+      "title": "Upgrade 2.3 to 2.4 \"ui-job-scheduler\" error",
+      "keywords": [
+        "ui-job-scheduler",
+        "upgrade"
+      ],
+      "category": "Troubleshooting articles"
+    },
+    {
+      "page_id": "1073905665",
+      "title": "Check trend missing or incorrect",
+      "keywords": [
+        "check",
+        "incorrect",
+        "missing",
+        "trend"
+      ],
+      "category": "Troubleshooting articles"
+    },
+    {
+      "page_id": "9470193",
+      "title": "CVE-2021-44228 Log4j crashing Windows",
+      "keywords": [
+        "crashing",
+        "cve-2021-44228",
+        "log4j",
+        "windows"
+      ],
+      "category": "Troubleshooting articles"
+    },
+    {
+      "page_id": "9472615",
+      "title": "DCD snmp_v3_credentials unknown field",
+      "keywords": [
+        "dcd",
+        "field",
+        "snmp_v3_credentials",
+        "unknown"
+      ],
+      "category": "Troubleshooting articles"
+    },
+    {
+      "page_id": "152403969",
+      "title": "cmk.influxdb\" KeyError during update 2.2.0",
+      "keywords": [
+        "cmk",
+        "during",
+        "influxdb",
+        "keyerror",
+        "update"
+      ],
+      "category": "Troubleshooting articles"
+    },
+    {
+      "page_id": "9470698",
+      "title": "Error running automation call restart",
+      "keywords": [
+        "automation",
+        "call",
+        "restart",
+        "running"
+      ],
+      "category": "Troubleshooting articles"
+    },
+    {
+      "page_id": "9471169",
+      "title": "sequence item 0 expected str instance bytes",
+      "keywords": [
+        "bytes",
+        "expected",
+        "instance",
+        "item",
+        "sequence",
+        "str"
+      ],
+      "category": "Troubleshooting articles"
+    },
+    {
+      "page_id": "9472985",
+      "title": "Error running automation call bake-agents",
+      "keywords": [
+        "automation",
+        "bake-agents",
+        "call",
+        "running"
+      ],
+      "category": "Troubleshooting articles"
+    }
+  ]
+}
