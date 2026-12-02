@@ -56,7 +56,8 @@ someone imports. Edit the block only in `cmk-consultant-reply`; CI fails if a co
 
 Never add past tickets, ticket history or other customers' data to the context. The rules
 forbid referring to them, so they can only distract the model. When you call a model through
-an API, use a low temperature (0 to 0.3) for consistent, factual replies.
+an API, use a low temperature (0 to 0.3) for consistent, factual replies. Exception: for
+Gemini 3 models, keep the default temperature of 1, as Google recommends.
 
 `dist/skills_all.md` holds every skill and reference file except
 `references/werks_index.jsonl` (7 MB), which only tools that can search local files can use.
@@ -114,10 +115,12 @@ For Mistral, Llama, Qwen, Microsoft Copilot Studio and any other platform:
 
 - The router model sees only each skill's name and description; the answer model gets the
   selected skills. Both are set in their own nodes and can be switched independently, to any
-  vendor n8n supports. The skills and `dist/system_prompt.md` stay the same.
-- Use `dist/system_prompt.md` as the answer model's system prompt; the selected skills follow.
+  vendor n8n supports. The skills stay the same.
+- The workflow takes the reply rules from `cmk-consultant-reply` in the bundle (the same text
+  as `dist/system_prompt.md`) and puts them first in the answer model's system prompt; the
+  selected skills follow.
 - Set `MAX_CONTEXT_CHARS` to fit the answer model's context window, and use an answer model
-  that reads images.
+  that reads images: screenshots reach it as images.
 - Before a new model answers customers, run it against a test project (see *Updating skills*)
   and check its replies with the list below.
 
@@ -137,14 +140,12 @@ question. Every reply must:
 
 Most models do not understand skill folders, so the workflow reproduces progressive disclosure in two steps:
 
-1. **Router.** The model sees only each skill's `name` and `description` and picks up to `MAX_SKILLS` skills. Use a cheap, fast model here.
-2. **Answer.** The selected skills' full `SKILL.md`, plus any files that SKILL.md mentions by path or file name, go into the system prompt of the answer model.
+1. **Router.** The skills in `ALWAYS_SKILLS` (the reply rules with their examples, the dump and data-request policy, the data-gathering commands, attachment handling and version lifecycle) are always loaded. The router model sees only the name and description of the other skills and picks up to `MAX_SKILLS` topic skills. Use a cheap, fast model here.
+2. **Answer.** The reply rules go first in the answer model's system prompt, once. Then come the full `SKILL.md` of the topic skills and the always-loaded skills, each without its copy of the rules, plus any files that SKILL.md mentions by path or file name.
 
 Because the router depends on the `description` frontmatter, write each description to say *when* the skill applies. Include the symptoms and keywords a customer would actually use.
 
-Every skill already contains the reply rules, so they apply even when the router does not pick `cmk-consultant-reply`. If prompt size matters, the copies of the rules block in the selected skills are identical, so the **Assemble Skill Context** node can keep the first and drop the rest.
-
-Scripts inside skills (`.py`, `.sh`) are not executed. The bundle lists them, and the model is told to describe what they would check instead.
+Scripts inside skills (`.py`, `.sh`) are not executed. The bundle lists them, and the model is told not to mention them.
 
 ## Updating skills (versioned)
 
@@ -157,9 +158,13 @@ Scripts inside skills (`.py`, `.sh`) are not executed. The bundle lists them, an
 
 For rollback, set `SKILLS_REF` back to the previous tag. For testing, use a separate copy of the workflow with `SKILLS_REF = main` or a branch name, pointed at a test project.
 
-The reply contains only text for the customer. To trace a reply back to the skills that produced it, the workflow records `SKILLS_REF` and the bundle's content hash on the issue, for example as an issue property or a label such as `skills-<hash>`, never in the reply.
+The reply contains only text for the customer. To trace a reply back to the skills that produced it, the workflow adds the label `skills-<hash>` (the bundle's content hash) to the issue, never anything in the reply.
 
 ## Setup in n8n
+
+The workflow answers **new tickets only**: one reply per ticket. Later comments from the customer are not answered.
+
+**Flow:** Jira Automation → Config → Wait for Attachments → Get Issue → Normalize Ticket → Read Attachments → Fetch Skills Bundle → Skill Router → Assemble Skill Context → Write Reply → Format Reply → Post Reply → Add Labels.
 
 **Config node**
 
@@ -169,43 +174,58 @@ The reply contains only text for the customer. To trace a reply back to the skil
 - `COMMENT_MODE`: how the reply reaches the customer.
   - `servicedesk` for a Jira Service Management project. The reply is posted through `/rest/servicedeskapi/request/{issueKey}/comment` with `public: true`, so the customer sees it.
   - `plain` for a plain Jira project. The reply is posted through `/rest/api/2/issue/{issueKey}/comment` with no visibility restriction.
-- `MAX_SKILLS` and `MAX_CONTEXT_CHARS`: limits on how much skill content goes into one prompt.
+- `PROCESSED_LABEL`: added after a reply is posted.
+- `HANDOFF_LABEL`: added instead of a reply when the model hands the ticket to an agent or the reply fails a check.
+- `ALWAYS_SKILLS`, `MAX_SKILLS` and `MAX_CONTEXT_CHARS`: which skills are always loaded, how many topic skills the router may add, and the limit on skill content in one prompt.
+- `WAIT_MINUTES`: how long to wait after the ticket is created before reading it, so files the customer adds in a first comment are included. Manual Test does not wait.
+- `MAX_ATTACHMENT_MB` and `MAX_IMAGES`: larger files are not downloaded; images beyond the limit are not shown to the model.
+- `DRY_RUN`: `true` writes nothing to Jira; the reply appears in **Format Reply**. Set it to `false` to go live.
+
+**No n8n server settings are needed.** **Read Attachments** unpacks archives with its own code, so the workflow runs on an n8n instance where you can only edit workflows and credentials.
 
 **Credentials**
 
 | Node | Credential |
 |---|---|
+| Jira Automation | n8n *Header Auth* credential: a header name and a long random value, the same as in the Automation rule |
 | Get Issue | Jira Server/DC PAT |
-| Post Reply, Add Processed Label | HTTP Bearer Auth with a Jira PAT (the bot account) |
+| Download Attachment, Post Reply, Add Labels | HTTP Bearer Auth with a Jira PAT (the bot account; it must be an agent on the service desk) |
 | Fetch Skills Bundle | n8n *GitHub API* credential with a fine-grained token: read-only *Contents* on the skills repo |
-| Router Model, Answer Model | The credential of the LLM vendor you chose for each node |
+| Vertex Router Model, Vertex Answer Model | The credential of the LLM vendor you chose for each node |
 
 The n8n host must be able to reach `api.github.com`. If it cannot, mirror the repo to GCS or an internal Git server and change only the URL in **Fetch Skills Bundle**.
 
-**Models.** Both models are set in their own nodes and can be switched independently. Use a small, fast model for the router and the strongest available model that reads images for the answer. See *Using the skills with each LLM vendor*.
+**Models.** Both models are set in their own nodes and can be switched independently. Use a small, fast model for the router and the strongest available model that reads images for the answer. **Write Reply** is an AI Agent node without tools: it makes one model call and passes every image on its input to the model. See *Using the skills with each LLM vendor*.
 
-**Production triggers.** Create two Jira webhooks pointing at the **Jira Webhook** node's production URL:
+**Trigger: a Jira Automation rule.** In the SUP project, create a rule:
 
-- *Issue created*, with the JQL `project = SUP AND labels != ai-triaged`, for the first reply.
-- *Comment created*, with the JQL `project = SUP`, for every later reply in the conversation.
+1. Trigger: *Issue created*.
+2. Action: *Send web request*.
+   - URL: the production URL of the **Jira Automation** node.
+   - HTTP method: `POST`.
+   - Headers: the header name and value from the n8n Header Auth credential.
+   - Web request body: *Custom data*, `{"issueKey": "{{issue.key}}"}`.
+3. Activate the workflow in n8n, then enable the rule.
 
-Jira Server webhooks are unauthenticated, so do one or both of the following:
+## What the model sees
 
-- Keep the n8n URL internal.
-- Add a secret query parameter to the URL and check it in an IF node right after the webhook.
+- The ticket description, and the comments the reporter added within `WAIT_MINUTES` (often only to attach files).
+- The reporter's attachments:
+  - PNG, JPEG and WebP images are passed to the model as images.
+  - Text files, in UTF-8 or UTF-16, go into the prompt. Long files are cut to their start, their lines that mention errors or warnings, and their end.
+  - Archives (.tar.gz, .tgz, .tar, .gz, .zip, and archives inside them) show their file list. The most useful text files in them are read first: `crash.info`, logs, then files about versions, status and errors. Only the first 200 MB of an archive's unpacked content is read; the model is told when the list is incomplete.
+  - PDFs, other image formats, binaries, .xz/.bz2/.7z/.rar archives and files above `MAX_ATTACHMENT_MB` are listed by name, marked as not readable. The model never asks for them again.
 
-## The conversation
+Nothing else goes in: no internal comments, no attachments added by agents, no other issues and no ticket history.
 
-Each run gives the answer model the issue's whole public conversation: the description, every public comment from oldest to newest, and the attachments. Nothing else goes in: no internal comments, no other issues, no ticket history. The skills work only from the conversation with this customer.
+## Duplicate protection and handoff
 
-## Loop and duplicate protection
-
-- *Issue created*: the issue is skipped if it already has `PROCESSED_LABEL`. After the first reply, the workflow adds the label.
-- *Comment created*: the run is skipped when the new comment was written by the bot account, so the bot never answers itself.
-
-Identify the bot's own comments by their author, never by a marker text inside the reply: the customer reads every word of it.
+- A ticket that already has `PROCESSED_LABEL` or `HANDOFF_LABEL` is skipped.
+- Before posting, **Format Reply** blocks a reply that is empty, looks like JSON, mentions another ticket number, or refers to other customers or internal notes.
+- When the model cannot answer correctly without content it cannot see, such as a PDF, it answers `NO_REPLY`. Then nothing is posted and the ticket gets `HANDOFF_LABEL`, so an agent picks it up.
 
 ## Later stages
 
-- **Attachments.** Download them in a separate branch, extract text from logs and crash reports, and append the excerpts to `userPrompt` in **Assemble Skill Context**. Pass screenshots as images to the answer model. Until attachments are passed, the model cannot see them and may ask for data the customer has already attached.
+- **Follow-up comments.** Answer later customer comments with a second rule on *Issue commented*. The workflow then also needs public-comment filtering and a check that the bot never answers itself.
+- **PDFs.** Extract their text, for example with n8n's *Extract from File* node, and add it to **Read Attachments**.
 - **Quality loop.** Have agents rate posted replies, for example with a label `ai-reply-good` or `ai-reply-bad`, and review the bad ones alongside the recorded skills hash to see which skill needs work.

@@ -133,6 +133,16 @@ crash report. If found: acknowledge and analyze; do not request another. See cmk
 - Agent output: check section headers (`<<<...>>>`), version info, plugin output.
 - SNMP walks: verify OID trees are complete; check for truncation.
 
+## Archives and partial content
+- A crash report (`Checkmk_Crash*.tar.gz`) contains `crash.info`, a JSON file with the
+  exception type and value (`exc_type`, `exc_value`), the traceback (`exc_traceback`), the
+  Checkmk version, edition and OS, and details of the crashed component. Read it first.
+- You may see an archive or a long file only in part: a file list, selected files, or the
+  start, the error lines and the end of a log. Work only from what is shown and never assume
+  what a left-out part contains. If the cause depends on it, ask for that specific file or
+  log section.
+- An attachment you cannot open still counts as provided: do not ask for the same file again.
+
 ## Prior asks in the thread
 On a follow-up ticket, read the earlier messages and list every artifact already requested.
 An artifact asked for once is spent: do not re-issue the full instructions. If it is still
