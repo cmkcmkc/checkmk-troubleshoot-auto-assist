@@ -27,8 +27,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      # Optional: a release page per skills version, with the bundle attached for humans.
+      # A release page per skills version, with the files people download for other assistants.
       # n8n does not need this; it reads dist/skills_bundle.json at the tag directly.
-      - run: gh release create "$GITHUB_REF_NAME" dist/skills_bundle.json --generate-notes
+      - run: gh release create "$GITHUB_REF_NAME" dist/skills_bundle.json dist/skills_all.md dist/system_prompt.md --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

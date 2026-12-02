@@ -1,12 +1,13 @@
 # Checkmk KB catalog
 
-Rules for related_kb_articles:
+Rules for citing KB articles in the reply:
 - Reference ONLY URLs listed below. Never invent or guess a KB URL or page ID.
-- Never reference a KB article by ticket number (e.g. "KB article SUP-12345").
-- Prefer a KB article over docs.checkmk.com when one matches; include both when relevant
-  (KB first, then docs). If none match, say "No matching KB article found" and use docs.
-- Ordering: specific KB article, then KB category page, then docs URL.
-- Always output the full URL, never a bare page ID.
+- Never cite a support ticket or ticket number (for example "SUP-12345"). There is no ticket
+  history to cite; cite only KB URLs from this list.
+- Prefer a KB article over docs.checkmk.com when one matches; cite both when relevant
+  (KB first, then docs). If none match, cite the docs page for the customer's version.
+- Cite a KB article that describes a fix only when the ticket's data matches its symptom.
+- Always give the full URL, never a bare page ID.
 
 Base: https://checkmk.atlassian.net/wiki/spaces/KB/pages
 

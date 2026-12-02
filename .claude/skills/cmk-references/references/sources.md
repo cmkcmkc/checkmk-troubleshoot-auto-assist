@@ -1,74 +1,68 @@
 # Per-source retrieval how-to
 
-For each source: how to search, the URL shape, how to verify, when [] is the right answer, and
-which array it goes into. Version-path and verify-before-cite details are in url_rules.md.
+For each source: how to find it, the URL shape, how to verify it, and when to cite nothing.
+Version paths and verify-before-cite details are in url_rules.md. "With web access" means you
+can search or open web pages; without it, use only the local indexes.
 
 ---
 
-## KB articles → related_kb_articles
-The KB is a fixed allowlist in `references/kb_index.json`. Match the ticket's symptom/error
-against `articles[].keywords`/`title`. On a hit, build the URL from `_meta.url_template` and the
-entry's `page_id` (the Confluence page-ID resolves without the title slug, so it is robust to
-retitling). Never emit a KB URL whose page_id is not in this file.
-- If no article matches, use the closest CATEGORY entry (category == "Category pages").
-- Order in the array: specific article, then category page, then a docs URL fallback.
-- [] when: nothing in the file is even loosely related. Then rely on docs.
+## KB articles
+The KB is a fixed allowlist in `references/kb_index.json`. Match the ticket's symptom or error
+against `articles[].keywords` and `title`. On a hit, build the URL from `_meta.url_template` and
+the entry's `page_id` (the Confluence page ID resolves without the title slug, so it survives
+retitling). Never cite a KB URL whose page_id is not in this file.
+- If no article matches but a category is relevant, the category page (category == "Category
+  pages") can serve as further reading.
+- Cite a KB article that describes a fix only when the ticket's data matches its symptom and
+  error text.
+- Cite nothing when nothing in the file is related; cite the docs instead.
 
-## Documentation → (KB array as fallback, or as the docs link in the reply)
-Docs are fully searchable and are usually the highest-yield source.
-- Search: `WebSearch` "checkmk <topic>" or `site:docs.checkmk.com <topic>`.
-- Take the /latest/ or master result, then CONVERT to the customer's version path and FETCH
-  that version-path URL to confirm it exists (url_rules.md). Deep-link to the section anchor
-  when the page has one.
-- The reply_to_customer should cite the version-path docs URL inline; related_kb_articles may
-  also carry a docs URL as the fallback when no KB article matched.
+## Documentation (docs.checkmk.com)
+Usually the highest-yield source.
+- Without web access: match the ticket against `docs[]` in `references/sources_index.json` and
+  build the URL from `url_templates.docs` with the customer's version and the anchor.
+- With web access: search `site:docs.checkmk.com <topic>` for pages the index does not list.
+  Convert the result to the customer's version path and open that URL to confirm it exists
+  (url_rules.md). Deep-link to the section anchor when the page has one.
 
-## Werks → related_werks
-Werks are FOUND locally from `references/werks_index.jsonl` via the query helper — no web call to
-search, and version-accurate — but still require a verify step before citing (below). Run:
-  python3 scripts/find_werks.py --version <cust_version> --component <comp> --keywords "<terms>" [--class security] --top 5
-It returns only werks that apply to the customer's branch, printing `id class component
-fixed_in title`. Emit the bare IDs whose title/snippet actually explain the issue; link in the
-reply as https://checkmk.com/werk/<id>. Use --class security for CVE/advisory tickets. `fixed_in`
-tells the customer the exact patch level that carried the fix — use it in the reply.
-- Before emitting, WebFetch https://checkmk.com/werk/<id> for each ID to confirm it resolves —
-  required even for script output (see url_rules.md). A werk that 404s is worse than [].
-- [] when: no werk explains the behavior. Don't attach a werk just to fill the field.
-- If werks_index.jsonl is missing, run scripts/refresh_werks.py, or fall back to one WebSearch.
+## Werks
+- Without web access: do not cite werk numbers.
+- With web access: find candidates with a search such as `site:checkmk.com/werk <error terms>`,
+  or in `references/werks_index.jsonl` if you can search files (filter to the customer's branch;
+  `fixed_in` gives the patch level that carried the fix on each branch). Open
+  https://checkmk.com/werk/<id> for each candidate before citing it.
+- Cite only werks whose title and text explain this exact behavior. In the reply, give the
+  number, title, the fixed patch level for the customer's branch and the URL. Use security-class
+  werks for CVE/advisory tickets.
 
-## GitHub source code → related_code
-Version-specific: always `release/<VERSION>`. Do NOT traverse the tree. Only
-`github.com/Checkmk/checkmk` is ever valid — never a fork, mirror, or third-party repo, however
-relevant its contents look (see url_rules.md).
-- Look up the file: check `references/github_paths.json` under the customer's branch for the
-  check/agent/module name (file basename). That gives the path directly — no browsing.
-- VERIFY the line: `WebFetch` that one file on the customer's branch to read the ACTUAL current
-  line number (line numbers shift every patch level — never carry one from memory or another
-  branch). If the patch branch 404s, fall back to the minor branch (e.g. 2.4.0) and note it.
-- If the name isn't in the map (or the map is empty), link the verified enclosing directory on
-  the correct branch, or omit and name the component in probable_cause. Never guess a path.
-- [] when: no specific source location aids understanding (the majority of tickets).
-- Refresh the path map on a schedule with scripts/refresh_github_paths.py.
+## GitHub source code
+Version-specific: always `release/<VERSION>`. Only `github.com/Checkmk/checkmk` is ever valid,
+never a fork, mirror or third-party repo, however relevant it looks (see url_rules.md).
+- Without web access: do not cite paths or line numbers; name the component in words.
+- With web access: look the file up in `references/github_paths.json` under the customer's
+  branch by check, agent or module name. If it is not there, search only within
+  `site:github.com/Checkmk/checkmk`. Open the file on the customer's branch to confirm the path
+  and read the current line number (they shift between patch levels). If the patch branch does
+  not exist, use the minor branch (for example 2.4.0) and say so in the reply.
+- Cite nothing when no specific source location helps the customer (most tickets).
 
-## Videos → related_video
-- Search: `WebSearch` `site:checkmk.com/videos <topic>` or "checkmk video <topic>".
-- Video pages include transcripts, useful for self-help. Emit only a page whose topic clearly
-  matches (e.g. monitoring VMware). WebFetch to confirm the URL resolves if unsure.
-- [] when: no matching video — the common case for error/troubleshooting tickets.
+## Videos
+- Local: `videos[]` in sources_index.json. With web access: `site:checkmk.com/videos <topic>`.
+- Cite only a page whose topic clearly matches (for example monitoring VMware). Most
+  troubleshooting tickets need none.
 
-## Blog posts → related_blog
-- Search: `WebSearch` `site:checkmk.com/blog <topic>`.
-- Emit only a directly relevant post. [] is the norm for narrow technical tickets.
+## Blog posts
+- Local: `blog[]` in sources_index.json. With web access: `site:checkmk.com/blog <topic>`.
+- Cite only a directly relevant post.
 
-## Integrations catalog → related_plugins_catalog
-- For "monitor X" / "is there a check for X" tickets: `WebSearch` `site:checkmk.com/integrations
-  <technology>`.
-- Do NOT guess the slug from the technology name (e.g. /integrations/azure often 404s). WebFetch
-  the candidate slug to confirm it resolves; if not, link the integrations index or omit.
-- [] when: not an integration/plugin discovery ticket.
+## Integrations catalog
+- For "monitor X" / "is there a check for X" tickets. Cite a slug only if it is in
+  `integrations_slugs`, or, with web access, after opening the page and confirming it resolves.
+  Never guess a slug from the technology name (for example /integrations/azure often does not
+  exist). If unsure, link the integrations index.
 
-## Exchange plugins → related_plugins_exchange
-- Only when the issue involves a non-bundled/community plugin, or an Exchange plugin could solve
-  the customer's use case: `WebSearch` `site:exchange.checkmk.com <topic>`.
-- WebFetch to confirm the plugin page resolves.
-- [] when: the need is served by a bundled check or no Exchange plugin fits.
+## Checkmk Exchange plugins
+- Only when the issue involves a non-bundled or community plugin, or an Exchange plugin could
+  cover the customer's use case. Needs web access: search `site:exchange.checkmk.com <topic>`
+  and open the plugin page to confirm it resolves.
+- Cite nothing when a bundled check covers the need.

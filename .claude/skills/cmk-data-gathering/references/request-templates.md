@@ -1,6 +1,6 @@
-# Plain-text request blocks for reply_to_customer
+# Plain-text request blocks for the reply
 
-`reply_to_customer` is PLAIN TEXT: no markdown, no bold, no code fences. Commands go on
+The reply is PLAIN TEXT: no markdown, no bold, no code fences. Commands go on
 their own line, indented two spaces. Blank line between paragraphs. Substitute the real
 host / site / version before emitting. Keep the whole data-request section to one short
 paragraph plus the command lines — these blocks are patterns, not scripts to paste whole.
@@ -9,7 +9,8 @@ paragraph plus the command lines — these blocks are patterns, not scripts to p
 
 ## Structure of the request section
 
-1. One line naming what you need and why (the "why" is what makes customers comply).
+1. One line naming what you need and why. The "why" says what the data will decide, never a
+   guessed cause; it is what makes customers comply.
 2. The command or GUI path, indented.
 3. One clause on scope: timestamp, host name, redaction, or gzip — whichever applies.
 4. Then the diagnostics dump paragraph (from cmk-diagnostics-request), last.
