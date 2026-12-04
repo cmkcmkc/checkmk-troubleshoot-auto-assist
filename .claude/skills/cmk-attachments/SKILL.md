@@ -190,11 +190,17 @@ crash report. If found: acknowledge and analyze; do not request another. See cmk
 - A crash report (`Checkmk_Crash*.tar.gz`) contains `crash.info`, a JSON file with the
   exception type and value (`exc_type`, `exc_value`), the traceback (`exc_traceback`), the
   Checkmk version, edition and OS, and details of the crashed component. Read it first.
+  Its `local_vars` field holds the crashed function's variables in base64; you may see them
+  decoded, as a separate file named `crash.info local_vars (decoded)`. They show the values
+  that led to the exception (the host, the section data, the parameters).
   In an sddump, crash reports are nested archives under `var/check_mk/crashes/<type>/`.
 - You may see an archive or a long file only in part: a file list, selected files, or the
   start, the error lines and the end of a log. Work only from what is shown and never assume
   what a left-out part contains. If the cause depends on it, ask for that specific file or
   log section.
+- In such an excerpt, error lines that differ only in numbers (timestamps, IDs) may be shown
+  once, followed by `[N similar lines]`. Quote the line as shown and say that the log holds
+  N lines like it; do not claim that one identical message repeats N times.
 - An attachment you cannot open still counts as provided: do not ask for the same file again.
 
 ## Prior asks in the thread
