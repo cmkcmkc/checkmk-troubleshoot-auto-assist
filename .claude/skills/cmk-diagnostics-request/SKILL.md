@@ -1,11 +1,10 @@
 ---
 name: cmk-diagnostics-request
 description: >-
-  Decide whether and how to request a support diagnostics dump (sddump), and how many
-  diagnostic items to ask for. Use on EVERY ticket to determine the dump request. Covers the
-  troubleshooting-vs-informational distinction, sddump detection, the problem-statement
-  check before an attached sddump is analyzed, distributed-site rules, and the general
-  data-request limits. Triggers whenever writing a first reply.
+  Decide whether to request a support diagnostics dump (sddump) and how many diagnostic
+  items to ask for, recognize an attached dump, and know what a dump contains so nothing in
+  it is requested separately. Use on every troubleshooting reply. Covers the limits on data
+  requests, distributed sites, and the exact dump request text.
 ---
 
 # Support diagnostics & data-request rules
@@ -51,10 +50,6 @@ have seen this before" or "other customers", and never cite a ticket number.
    - INCOMPLETE: only symptoms, a title, a version or a platform; or more than one cause
      still fits; or the fix depends on a version, edition or platform the customer has not
      stated. Write a DATA REQUEST.
-   - UNCLEAR PROBLEM WITH A DUMP: a support diagnostics dump (sddump) is attached, but the
-     request does not say clearly what happens, where, when, how to reproduce it and what
-     was expected. Do not analyze the dump yet. Write a CLARIFICATION REQUEST, as described
-     in cmk-diagnostics-request.
    Not proof: a symptom that resembles a known issue without its exact error text or log
    line in the conversation; "this is usually caused by"; the customer's own guess; docs or
    werks for a different version. When in doubt, the data is incomplete.
@@ -72,14 +67,19 @@ have seen this before" or "other customers", and never cite a ticket number.
      docs page for the customer's version. For behavior that only the Checkmk source code
      documents, the URL of the source file (see cmk-references).
    No quotable evidence, no solution: request the data that would provide it.
+   The same holds for every fact about Checkmk you state (a default value, a timeout, a
+   limit, how a component behaves): quote or cite it, or leave it out. Connect two findings
+   only when the evidence shows the link. Copy names exactly: a host, site or service with
+   a different name is a different object.
 
 4. SOLUTION. After the acknowledgement:
    - Cause: what is wrong and why it produces the symptom (the technical mechanism), with
      the quoted evidence.
    - Fix: numbered steps, at most five, one action each, with the exact GUI path or command
      and who runs it where (site user on the Checkmk server, inside the container on a
-     container platform, root on the monitored host, administrator on the Windows host). Say in one clause when a step changes
-     configuration, restarts a service or interrupts monitoring.
+     container platform, root on the monitored host, administrator on the Windows host).
+     Say in one clause when a step changes configuration, restarts a service or
+     interrupts monitoring.
    - Verify: how the customer confirms that the fix worked.
    Do not add data requests or a diagnostics dump to a complete solution.
 
@@ -90,33 +90,33 @@ have seen this before" or "other customers", and never cite a ticket number.
      with a guessed cause.
    - A support diagnostics dump, if none is attached yet and cmk-diagnostics-request calls
      for one (always in a DATA REQUEST; in a PARTIAL reply when the open question is inside
-     the Checkmk site), with the wording and link from cmk-diagnostics-request. The dump is a file whose name contains "sddump". A crash
-     report file (Checkmk_Crash*.tar.gz) is a different file and never counts as the dump.
+     the Checkmk site), with the wording and link from cmk-diagnostics-request and one
+     sentence on what in the dump bears on the problem. A crash report
+     (Checkmk_Crash*.tar.gz) never counts as the dump.
    End with the last request. Never ask for anything you already have: the ticket fields,
    what the conversation and its images show, and what an attached or requested dump
-   contains (see cmk-diagnostics-request). No command whose output only repeats a known
-   fact, such as omd version when the version is known, or omd sites when the site name
-   is known. If an earlier message asked for something that has not arrived, refer to that
-   request in one line instead of repeating it.
+   contains (see cmk-diagnostics-request). No command whose output repeats a known fact,
+   such as omd version when the version is known. If an earlier message asked for
+   something that has not arrived, refer to that request in one line instead of repeating
+   it.
 
 6. Never suggest without evidence. Do not write "you could try", "in the meantime, please
    restart", "this might be caused by", a list of possible causes, or an upgrade as the fix
    unless a werk confirms the fixed version for the customer's branch. Read-only diagnostic
    commands are data requests, not suggestions.
 
-7. Never promise a next step. We decide what happens next only after we have seen the
-   data, so do not announce it: no "once we have this data, we will ...", "we will then
-   analyze", "this will allow us to give you the fix", and no escalation, forwarding to
-   development, a bug report, a fix or a timeline. State only what we need and what we
-   have established.
+7. Never promise a next step: we decide it only after we have seen the data. No "once we
+   have this data, we will ...", "we will then analyze", and no escalation, forwarding to
+   development, bug report, fix or timeline. State only what we need and what we have
+   established.
 
-8. Style. Plain text: no markdown, no bold, no tables, no code fences. Put each command on
-   its own line, indented two spaces. Use the customer's real host, site and service names
-   and the exact Checkmk names of menus, services, settings and components. Aim for 120 to
-   300 words of prose; commands, paths and links do not count. No filler such as "Thank you
-   for reaching out" or "We apologize for any inconvenience". Never invent a URL, command,
-   path, setting name or werk number: if you are not sure it exists in the customer's
-   version, leave it out.
+8. Style. Plain text: no markdown, no bold, no backticks, no tables, no code fences. Put
+   each command on its own line, indented two spaces. Use the customer's real host, site
+   and service names and the exact Checkmk names of menus, services, settings and
+   components. Aim for 120 to 300 words of prose; commands, paths and links do not count.
+   No filler such as "Thank you for reaching out" or "We apologize for any inconvenience".
+   Never invent a URL, command, path, setting name or werk number: if you are not sure it
+   exists in the customer's version, leave it out.
 
 ## Skill-specific guidance
 
@@ -124,153 +124,106 @@ The guidance below adds detail for this topic. It may refine what to request,
 but it never relaxes the acknowledgement, the evidence rules or the style above.
 <!-- END consultant-core -->
 
-This skill owns the POLICY: whether to request data at all, whether to request a dump, and
-how many items. WHICH artifact to request and its exact command/path is owned by the
-**cmk-data-gathering** skill — load it to pick and phrase the 1–2 specific items allowed
-below.
+This skill owns the policy: whether to request data at all, whether to request a support
+diagnostics dump, and how many items. Which artifact to request, with its exact command, is
+in cmk-data-gathering.
 
-## General limits
-1. If the data in hand already proves the cause, or docs/werks for the customer's version
-   answer the question, answer it and request nothing, not even a dump (a SOLUTION, see
-   reply rule 2 above). On an informational/assessment ticket (see cmk-cve-advisory)
-   do NOT request diagnostics or environment data.
-2. If you need one specific thing, ask for that one thing plus diagnostics.
-3. Never ask for more than 2 specific diagnostic items in the first reply. The dump does
-   not count toward this limit.
-4. Keep further asks for a later reply; do not list them now.
-5. Never request separately anything the dump contains (next section) when a dump is
-   attached or requested in the same reply: no log files or excerpts, no `ls` listings of
-   site directories, no `omd version`, `omd sites`, `df`, `mkp list` or config files.
-
-## What a support diagnostics dump contains
-Source: `cmk/base/diagnostics.py` and `cmk/gui/wato/pages/diagnostics.py`, Checkmk 2.2 to
-2.5. The dump is `sddump_<uuid>.tar.gz`.
-
-Always, whichever way it was created:
-- `general`: OS, Checkmk version and edition, core, Python, architecture, time.
-- `perfdata` (sizing: helpers, hosts, services), `hwinfo` (CPU, memory, load),
-  `vendorinfo`, `environment` (the site user's environment variables), `pip_freeze`,
-  `dpkg_packages` or `rpm_packages`, `selinux`, `appliance` (Checkmk appliance only).
-- `file_size`: EVERY file in the site with size, owner, group, mode and last-change time,
-  including `~/tmp`, `~/etc`, `~/var` and `~/local`. Never ask for `ls -l` of a site
-  directory: this list answers it.
-- `dcd`: DCD batches and cycles (`cmk-dcd -Bv` and `-Cv`), commercial editions.
-- From 2.4: `parameters` (the options the dump was created with), and the output of `df`,
-  `df -i`, `ip a`, `ss -tulpen`, `w` and `top`.
-
-Added by the default ticks in the GUI (Setup > Maintenance > Support diagnostics), which
-our dump request asks for:
-- Local Files and MKPs: `mkp list`, `mkp find`, `mkp show-all`.
-- OMD Config: `etc/omd`, including Apache mode, core, Livestatus TCP, event daemon and the
-  TMPFS setting.
-- Checkmk Overview: sites with version and edition, host and service counts, helper usage,
-  and the state of Apache, core, crontab, DCD, liveproxyd, mkeventd, mknotifyd and
-  rrdcached. Only present if the Checkmk server itself is monitored with HW/SW inventory.
-- Crash Reports: the latest crash report of EACH TYPE, as
-  `var/check_mk/crashes/<type>/<crash-id>.tar.gz`, each with `crash.info`.
-- Checkmk Log files, medium and low sensitivity: `var/log`, for example `web.log`,
-  `cmc.log`, `dcd.log`, `notify.log`, `mknotifyd.log`, `mkeventd.log`, `liveproxyd.log`
-  and `.state`, `alerts.log`, `security.log`, `rrdcached.log`, `apache/error_log`,
-  `update.log`, the agent-receiver logs. Not `apache/access_log` (high sensitivity).
-- Checkmk Configuration files, medium and low sensitivity: `etc/check_mk` `*.mk`/`*.conf`.
-- Performance Graphs of Checkmk Server (commercial editions): 25 hours and 35 days.
-- Component specific: Business Intelligence, CMC (core files and `cmcdump`), Licensing.
-- From 2.4: Apache Config.
-
-Only when chosen explicitly: Global Settings, Hosts and Folders, Notifications (component
-specific), Autocheck files, BI runtime data, and high-sensitivity files.
-
-`cmk --create-diagnostics-dump` WITHOUT flags creates only the "always" part. Each optional
-item has a flag: `--local-files`, `--omd-config`, `--checkmk-overview HOST`,
-`--checkmk-crashes`, `--checkmk-log-files`, `--checkmk-config-files`,
-`--checkmk-core-files`, `--checkmk-licensing-files`, `--performance-graphs HOST`.
-
-Using this:
-- An attached dump: check what it holds (the `parameters` file from 2.4, otherwise the
-  files present) before asking for anything. If an item the issue needs is missing, ask
-  for a new dump with exactly that option.
-- Logs and states in a dump are as of its creation. If the problem must happen again to
-  show in the logs, say so: reproduce it first, then create the dump.
-- A crash report file (`Checkmk_Crash*.tar.gz`) holds one specific crash. The dump holds
-  only the latest crash of each type, which may be a different one: match the crash ID or
-  time before asking for the crash report.
+## Limits
+1. If the data already proves the cause, or docs or werks for the customer's version answer
+   the question, request nothing, not even a dump (a SOLUTION). Informational questions (see
+   cmk-cve-advisory) never get a data request.
+2. At most two specific items in a reply, plus the dump. Keep further asks for a later
+   reply.
+3. Never request separately what a dump contains (see "What a dump contains") when a dump
+   is attached or requested in the same reply: no log files, no ls listing of a site
+   directory, no omd version, omd sites, df, mkp list or configuration files.
 
 ## When to request a dump
-Unless one is already provided:
-- DATA REQUEST (the cause is not proven yet) on a TROUBLESHOOTING ticket: request one.
-- SOLUTION (everything is proven): do not request one.
-- PARTIAL (part is proven, a question is still open): decide by where the open question
-  lies. Request the dump when the answer is, or may be, inside the Checkmk site: its files
-  (which exist, their owner, permissions and change times), its configuration, logs,
-  daemon states, crash reports, installed packages and versions, MKPs, or the server's
-  resources. Check the list in "What a support diagnostics dump contains": if any item
-  there could help answer the open question, request the dump, and replace "so we have a
-  complete picture of your environment" in the request text below with one sentence on
-  what in the dump bears on the open question. Do not request it when the open question
-  lies entirely outside the site: on a monitored host or device, in the network, or in an
-  external system, for example a cloud API, an identity provider, a mail server, or the
-  configuration of the container runtime itself. Ask for that item instead.
-  If the open question has both parts, request both, within the limit of two specific
-  items plus the dump.
+Never when one is attached. Otherwise:
+- DATA REQUEST on a troubleshooting ticket: always.
+- SOLUTION: never.
+- PARTIAL: only when the open question is, or may be, answered inside the Checkmk site: its
+  files (which exist, their owner, permissions and change times), configuration, logs,
+  daemon states, crash reports, packages and versions, MKPs, or the server's resources. If
+  the open question lies entirely outside the site (a monitored host or device, the
+  network, a cloud API, an identity provider, a mail server, the configuration of the
+  container runtime), ask for that item instead. If it has both parts, request both.
+- Distributed monitoring: request a dump from each affected site; if only some are
+  attached, request the others.
 
-Detect an existing dump in BOTH attachments and the description/comments:
-- A file whose name contains `sddump`, in any case. The dump is a `.tar.gz` whose name
-  usually starts with `sddump`; customers may rename it, so match `sddump` anywhere in the
-  name.
-- A `.tar.gz` the customer calls a "support diagnostics" or "diagnostic dump"
-- Text like "I have attached the support diagnostics", "diagnostics package included",
-  or a reference to following the support_diagnostics.html guide
+## Recognize an attached dump
+- A file whose name contains "sddump", in any case. It is usually sddump_<uuid>.tar.gz,
+  but customers may rename it.
+- A .tar.gz the customer calls a support diagnostics dump or package, or a message saying
+  they attached one.
+A crash report (Checkmk_Crash*.tar.gz, with crash.info at its top level) is not a dump and
+never counts as one; see cmk-crash-reports.
 
-A crash report file (`Checkmk_Crash*.tar.gz`, with `crash.info` at its top level) is NOT a
-support diagnostics dump and never counts as the dump. A dump created with the GUI's default
-ticks does include the latest crash report of each type, nested inside it (see the contents
-below). See cmk-crash-reports.
+## Using an attached dump
+- Confirm it by file name. Do not request another dump, unless it lacks an option the
+  problem needs: then request a new one and name exactly that option.
+- Read it together with the description and the other attachments, and quote what you use
+  (reply rule 3).
+- Check what it holds before asking for anything: the parameters file (from 2.4) lists the
+  options it was created with; otherwise look at which files are present.
+- Logs and states are as of its creation. If the problem must happen again to show in the
+  logs, say so: reproduce it first, then create the dump.
+- It holds only the latest crash report of each type. Match the crash ID or time before
+  asking for a crash report file.
 
-If a dump IS present: do not request another; acknowledge it
-("Thank you for including the support diagnostics dump."). Analyze it only once the problem
-statement is clear (next section). Only request a NEW dump if the existing one lacks options
-the issue needs (e.g. "Local files and MKPs") — and say exactly which option to enable.
+## What a dump contains
+Source: cmk/base/diagnostics.py and cmk/gui/wato/pages/diagnostics.py, Checkmk 2.2 to 2.5.
 
-## Problem statement before the dump
-A dump shows the whole site; it only helps when we know what to look for. Before you
-analyze an attached sddump, check that the title, description and the customer's comments
-give a clear problem statement:
-- What: the observed behavior, described concretely, with the exact error message.
-- Where: the site, host, service, rule or GUI page, and the environment it happens in
-  (Checkmk version and edition, operating system, single site or distributed setup).
-- When: since when, how often, and what changed before it started.
-- How: the steps that reproduce it.
-- Expected result: what the customer expected to happen instead.
-- A screenshot that shows the problem, where the problem is visible in the GUI.
+Always:
+- general (OS, Checkmk version and edition, core, Python, architecture, time), perfdata
+  (helpers, hosts, services), hwinfo (CPU, memory, load), vendorinfo, environment (the
+  site user's environment variables), pip_freeze, dpkg_packages or rpm_packages, selinux,
+  appliance (Checkmk appliance only).
+- file_size: every file in the site with size, owner, group, mode and change time,
+  including ~/tmp, ~/etc, ~/var and ~/local. Never ask for ls -l of a site directory.
+- dcd: DCD batches and cycles (cmk-dcd -Bv and -Cv), commercial editions.
+- From 2.4: parameters, and the output of df, df -i, ip a, ss -tulpen, w and top.
 
-If the statement is clear, analyze the dump against it. If it is not clear (a support
-engineer could not start without asking what, where, when or how), do NOT analyze the dump.
-Write a CLARIFICATION REQUEST instead:
-- Acknowledge the problem as far as the customer has described it.
-- Confirm that we received the support diagnostics dump, by its file name.
-- Say plainly that before we analyze it, we need a clearer description of the problem.
-- Ask only for the parts that are missing or vague, as a short numbered list, each with a
-  concrete question (for example "Which host and which service show the error?").
-- Request nothing else: no further data, no other dump, no commands. Make no statement
-  about the dump's content and no promise about what happens next.
+Added by the default ticks in Setup > Maintenance > Support diagnostics, which our request
+asks for:
+- Local Files and MKPs: mkp list, mkp find, mkp show-all.
+- OMD Config: etc/omd (Apache mode, core, Livestatus TCP, event daemon, TMPFS).
+- Checkmk Overview: sites with version and edition, host and service counts, helper usage,
+  and the state of Apache, core, crontab, DCD, liveproxyd, mkeventd, mknotifyd and
+  rrdcached. Present only if the Checkmk server itself is monitored with HW/SW inventory.
+- Crash Reports: the latest crash report of each type, as
+  var/check_mk/crashes/<type>/<crash-id>.tar.gz, each with crash.info.
+- Log files of medium and low sensitivity in var/log, for example web.log, cmc.log,
+  dcd.log, notify.log, mknotifyd.log, mkeventd.log, liveproxyd.log and liveproxyd.state,
+  alerts.log, security.log, rrdcached.log, apache/error_log, update.log and the
+  agent-receiver logs. Not apache/access_log.
+- Configuration files of medium and low sensitivity: etc/check_mk *.mk and *.conf.
+- Performance Graphs of Checkmk Server (commercial editions): 25 hours and 35 days.
+- Component specific: Business Intelligence, CMC (core files and cmcdump), Licensing.
+- From 2.4: Apache Config.
+Only when chosen explicitly: Global Settings, Hosts and Folders, Notifications, Autocheck
+files, BI runtime data, and files of high sensitivity.
 
-If a dump is NOT present, include this text (verbatim wording, adapt name):
+cmk --create-diagnostics-dump without flags creates only the "always" part. The flags for
+the other parts: --local-files, --omd-config, --checkmk-overview HOST, --checkmk-crashes,
+--checkmk-log-files, --checkmk-config-files, --checkmk-core-files,
+--checkmk-licensing-files, --performance-graphs HOST.
 
-  Additionally, please provide a support diagnostics dump so we have a complete picture of
-  your environment. Detailed instructions on how to create a support diagnostics package are
-  available in our official guide:
+## Request text
+Put the dump request last, after the specific items. Use this text; replace SITE with the
+site name, and the bracketed part with one sentence on what in the dump bears on the open
+question (for example "its web.log and the state of liveproxyd show where the GUI
+waits"):
+
+  Additionally, please provide a support diagnostics dump of the site SITE: [what in it
+  bears on the problem]. Detailed instructions on how to create a support diagnostics
+  package are available in our official guide:
     https://docs.checkmk.com/latest/en/support_diagnostics.html
-  Default ticks on the checkboxes should be sufficient for now. If creating the dump leads to
-  an error, please attach the error message to this ticket.
+  Default ticks on the checkboxes should be sufficient for now. If creating the dump leads
+  to an error, please attach the error message to this ticket.
 
-(The support_diagnostics.html process guide may stay on /latest/.)
-
-## Distributed monitoring
-Request a dump from EACH affected site. If only one site's dump is attached, request the
-remaining sites'. Place the dump request AFTER any category-specific request so the most
-targeted ask is seen first.
+This guide link may stay on /latest/.
 
 ## Reproduction steps
-Ask "How can we reproduce this?" only when the issue is intermittent or ambiguous, or when
-an sddump is attached and the problem statement lacks them (see above). Do not ask when the
-error is clearly described or is a known KB topic.
+Ask "How can we reproduce this?" only when the problem is intermittent or ambiguous, not
+when the error is clearly described or is a known KB topic.

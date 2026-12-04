@@ -17,8 +17,8 @@ Legend:
 ### DIAG-DUMP — support diagnostics dump
 Runs as: customer, in the GUI. Risk: read-only. Sensitive: yes.
 Proves: environment, versions, site logs, config, every site file with owner, mode and
-change time, the latest crash report of each type — see "What a support diagnostics dump
-contains" in cmk-diagnostics-request. Recipes below marked "In a default dump" are not
+change time, the latest crash report of each type — see "What a dump contains" in
+cmk-diagnostics-request. Recipes below marked "In a default dump" are not
 requested separately when a dump is attached or requested.
 File: `sddump_<uuid>.tar.gz` (customers may rename it; match `sddump` anywhere in the name).
 GUI: `Setup > Maintenance > Support diagnostics`, tick the defaults, Create dump, download.
