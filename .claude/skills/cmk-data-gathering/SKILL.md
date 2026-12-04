@@ -91,8 +91,9 @@ have seen this before" or "other customers", and never cite a ticket number.
    - What we need: at most two specific items, each with the exact command or GUI path,
      who runs it where, and one sentence on what it will tell us. Never justify a request
      with a guessed cause.
-   - A support diagnostics dump, if none is attached yet, with the wording and link from
-     cmk-diagnostics-request. The dump is a file whose name contains "sddump". A crash
+   - A support diagnostics dump, if none is attached yet and cmk-diagnostics-request calls
+     for one (always in a DATA REQUEST; in a PARTIAL reply when the open question is inside
+     the Checkmk site), with the wording and link from cmk-diagnostics-request. The dump is a file whose name contains "sddump". A crash
      report file (Checkmk_Crash*.tar.gz) is a different file and never counts as the dump.
    End with the last request. Never ask for anything you already have: the ticket fields,
    what the conversation and its images show, and what an attached or requested dump

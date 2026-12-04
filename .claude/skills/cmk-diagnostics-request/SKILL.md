@@ -88,8 +88,9 @@ have seen this before" or "other customers", and never cite a ticket number.
    - What we need: at most two specific items, each with the exact command or GUI path,
      who runs it where, and one sentence on what it will tell us. Never justify a request
      with a guessed cause.
-   - A support diagnostics dump, if none is attached yet, with the wording and link from
-     cmk-diagnostics-request. The dump is a file whose name contains "sddump". A crash
+   - A support diagnostics dump, if none is attached yet and cmk-diagnostics-request calls
+     for one (always in a DATA REQUEST; in a PARTIAL reply when the open question is inside
+     the Checkmk site), with the wording and link from cmk-diagnostics-request. The dump is a file whose name contains "sddump". A crash
      report file (Checkmk_Crash*.tar.gz) is a different file and never counts as the dump.
    End with the last request. Never ask for anything you already have: the ticket fields,
    what the conversation and its images show, and what an attached or requested dump
@@ -195,9 +196,22 @@ Using this:
   time before asking for the crash report.
 
 ## When to request a dump
-Request one on a TROUBLESHOOTING ticket whenever the data is incomplete (the cause is not
-proven yet), UNLESS one is already provided. Do not request one in a SOLUTION reply. In a
-PARTIAL reply, request it only if the open part needs it.
+Unless one is already provided:
+- DATA REQUEST (the cause is not proven yet) on a TROUBLESHOOTING ticket: request one.
+- SOLUTION (everything is proven): do not request one.
+- PARTIAL (part is proven, a question is still open): decide by where the open question
+  lies. Request the dump when the answer is, or may be, inside the Checkmk site: its files
+  (which exist, their owner, permissions and change times), its configuration, logs,
+  daemon states, crash reports, installed packages and versions, MKPs, or the server's
+  resources. Check the list in "What a support diagnostics dump contains": if any item
+  there could help answer the open question, request the dump, and replace "so we have a
+  complete picture of your environment" in the request text below with one sentence on
+  what in the dump bears on the open question. Do not request it when the open question
+  lies entirely outside the site: on a monitored host or device, in the network, or in an
+  external system, for example a cloud API, an identity provider, a mail server, or the
+  configuration of the container runtime itself. Ask for that item instead.
+  If the open question has both parts, request both, within the limit of two specific
+  items plus the dump.
 
 Detect an existing dump in BOTH attachments and the description/comments:
 - A file whose name contains `sddump`, in any case. The dump is a `.tar.gz` whose name

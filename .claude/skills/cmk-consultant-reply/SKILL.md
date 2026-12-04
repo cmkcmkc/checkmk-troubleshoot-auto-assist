@@ -90,8 +90,9 @@ have seen this before" or "other customers", and never cite a ticket number.
    - What we need: at most two specific items, each with the exact command or GUI path,
      who runs it where, and one sentence on what it will tell us. Never justify a request
      with a guessed cause.
-   - A support diagnostics dump, if none is attached yet, with the wording and link from
-     cmk-diagnostics-request. The dump is a file whose name contains "sddump". A crash
+   - A support diagnostics dump, if none is attached yet and cmk-diagnostics-request calls
+     for one (always in a DATA REQUEST; in a PARTIAL reply when the open question is inside
+     the Checkmk site), with the wording and link from cmk-diagnostics-request. The dump is a file whose name contains "sddump". A crash
      report file (Checkmk_Crash*.tar.gz) is a different file and never counts as the dump.
    End with the last request. Never ask for anything you already have: the ticket fields,
    what the conversation and its images show, and what an attached or requested dump
@@ -191,7 +192,9 @@ for what the dump already contains):
   Please run omd version and omd sites, attach ~/var/log/dcd.log, and additionally
   provide a support diagnostics dump.
 
-Good (PARTIAL: screenshots read line by line, platform fact, one open question):
+Good (PARTIAL: screenshots read line by line, platform fact. The open question, what
+wrote into ~/tmp, lies partly in the container's configuration and partly in the site's
+own files, so both are requested):
 
   On your Checkmk 2.4.0p38 container, the Dynamic Configuration Daemon does not work on
   the site umb_it unless the file ~/tmp/initialized exists.
@@ -217,6 +220,13 @@ Good (PARTIAL: screenshots read line by line, platform fact, one open question):
 
   To find what wrote into ~/tmp before the first site start, please attach the docker run
   command or the compose file you start this container with.
+
+  Additionally, please provide a support diagnostics dump of umb_it: its list of all site
+  files shows the owner and change time of every file in ~/tmp. Detailed instructions on
+  how to create a support diagnostics package are available in our official guide:
+  https://docs.checkmk.com/latest/en/support_diagnostics.html
+  Default ticks on the checkboxes should be sufficient for now. If creating the dump leads
+  to an error, please attach the error message to this ticket.
 
 ## Follow-up messages
 
