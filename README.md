@@ -1,24 +1,19 @@
-# Checkmk consultant skills
+# Checkmk troubleshoot-auto-assist AI Skills
 
-These skills turn an LLM into a Checkmk consultant that talks directly with Checkmk customers
+These skills turn an LLM into a Checkmk support that talks directly with Checkmk customers
 (end users). Every reply goes to the customer exactly as written: there is no internal
 comment, no draft for an agent to review, and no notes for support staff. Replies draw only on
 the conversation with the customer and on official Checkmk material. The skills hold no data
 about past tickets, and none is ever provided to them.
 
 They work with Anthropic Claude, OpenAI ChatGPT, Google Gemini, other vendors and self-hosted
-models, and in the n8n Jira workflow described below.
-
-This kit has two parts:
-
-- `n8n_jira_skills_triage.json`: the n8n workflow. Import it in n8n with *Workflows → Import from file*.
-- Everything else belongs in a GitHub repo that holds your skills, for example `your-org/support-skills`.
+models, and in automations. This repository holds only the skills.
 
 ```
-support-skills/
+checkmk-troubleshoot-auto-assist/
 ├── .claude/skills/<skill>/SKILL.md   ← the skills; each folder works on its own
 ├── .claude/skills/<skill>/...        ← reference files the SKILL.md points to
-├── dist/skills_bundle.json           ← generated; n8n reads only this file
+├── dist/skills_bundle.json           ← generated; automations read this file
 ├── dist/skills_all.md                ← generated; all skills in one file, for chat assistants
 ├── dist/system_prompt.md             ← generated; the reply rules as a system prompt
 ├── scripts/build_skills_bundle.py
@@ -27,7 +22,7 @@ support-skills/
 
 ## What a reply does
 
-Every reply is written by a Checkmk consultant and addressed to the customer:
+Every reply is written by a Checkmk support and addressed to the customer:
 
 1. It restates the problem in technical terms, so the customer knows it was understood.
 2. It gives a solution only when the evidence is in the conversation (log line, error text,
@@ -104,25 +99,11 @@ For Mistral, Llama, Qwen, Microsoft Copilot Studio and any other platform:
 - Instructions or system prompt: `dist/system_prompt.md`. Knowledge or context:
   `dist/skills_all.md`.
 - With a context window under about 64,000 tokens, `dist/skills_all.md` leaves too little
-  room for the conversation. Send only the matching skills from `dist/skills_bundle.json`, as
-  the n8n workflow does.
+  room for the conversation. Send only the matching skills from `dist/skills_bundle.json`.
 - On platforms that read SKILL.md folders (the Agent Skills format), copy the folders from
   `.claude/skills` as they are.
 - A model without image input cannot read screenshots and treats them as missing data.
   Extract their text first, or use a model that reads images.
-
-### n8n, and switching its model
-
-- The router model sees only each skill's name and description; the answer model gets the
-  selected skills. Both are set in their own nodes and can be switched independently, to any
-  vendor n8n supports. The skills stay the same.
-- The workflow takes the reply rules from `cmk-consultant-reply` in the bundle (the same text
-  as `dist/system_prompt.md`) and puts them first in the answer model's system prompt; the
-  selected skills follow.
-- Set `MAX_CONTEXT_CHARS` to fit the answer model's context window, and use an answer model
-  that reads images: screenshots reach it as images.
-- Before a new model answers customers, run it against a test project (see *Updating skills*)
-  and check its replies with the list below.
 
 ### Checking a model's replies
 
@@ -136,16 +117,28 @@ question. Every reply must:
 4. Contain no internal notes and no mention of past tickets or other customers.
 5. Be plain text, with no invented URL, command, path or werk number.
 
-## How skills are loaded in n8n
+## For automations: the skills bundle
 
-Most models do not understand skill folders, so the workflow reproduces progressive disclosure in two steps:
+`dist/skills_bundle.json` is the one file an automation needs. It holds every skill with its
+`name`, `description`, full `SKILL.md`, the reference files that SKILL.md points to, and the
+names of scripts that cannot run outside a shell. Its `content_hash` changes only when a skill
+changes.
 
-1. **Router.** The skills in `ALWAYS_SKILLS` (the reply rules with their examples, the dump and data-request policy, the data-gathering commands, attachment handling and version lifecycle) are always loaded. The router model sees only the name and description of the other skills and picks up to `MAX_SKILLS` topic skills. Use a cheap, fast model here.
-2. **Answer.** The reply rules go first in the answer model's system prompt, once. Then come the full `SKILL.md` of the topic skills and the always-loaded skills, each without its copy of the rules, plus any files that SKILL.md mentions by path or file name.
+An automation reads the bundle at a tag (see *Updating skills*) and loads skills in two steps,
+the way Claude's progressive disclosure does:
 
-Because the router depends on the `description` frontmatter, write each description to say *when* the skill applies. Include the symptoms and keywords a customer would actually use.
+1. **Router.** A small model sees only each skill's `name` and `description` and picks the
+   skills that match the request.
+2. **Answer.** The reply rules (the `consultant-core` block, the same text as
+   `dist/system_prompt.md`) go first in the answer model's system prompt, once. The full
+   `SKILL.md` of the chosen skills follows, plus the files it mentions by path or file name.
 
-Scripts inside skills (`.py`, `.sh`) are not executed. The bundle lists them, and the model is told not to mention them.
+Because a router chooses by `description` alone, write each description to say *when* the
+skill applies, with the symptoms and keywords a customer would actually use.
+
+Scripts inside skills (`.py`, `.sh`) cannot run in an automation; the bundle lists them so the
+automation can tell the model not to mention them.
+
 
 ## Updating skills (versioned)
 
@@ -153,84 +146,61 @@ Scripts inside skills (`.py`, `.sh`) are not executed. The bundle lists them, an
 2. Run `pip install pyyaml && python scripts/build_skills_bundle.py`. It copies the reply rules into every skill and rewrites the three files in `dist/`.
 3. Commit the result, including the updated SKILL.md files and `dist/`.
 4. Open a PR. CI runs `--check`, which fails if a skill is invalid (missing name or description, duplicate names), if a copy of the reply rules differs from the source, or if `dist/` was not rebuilt.
-5. Merge, then tag the release: `git tag skills-v1.3.0 && git push --tags`. The release page offers `skills_bundle.json`, `skills_all.md` and `system_prompt.md` for download.
-6. In n8n, set `SKILLS_REF` in the **Config** node to `skills-v1.3.0`.
+5. Merge, then tag the commit and push the tag (see below).
+6. Point each automation at the new tag.
 
-For rollback, set `SKILLS_REF` back to the previous tag. For testing, use a separate copy of the workflow with `SKILLS_REF = main` or a branch name, pointed at a test project.
+Automations read `dist/skills_bundle.json` at the tag directly. Tags named `skills-v*` also get a release page with `skills_bundle.json`, `skills_all.md` and `system_prompt.md` for download; other tags, such as `draft-v*`, do not.
 
-The reply contains only text for the customer. To trace a reply back to the skills that produced it, the workflow adds the label `skills-<hash>` (the bundle's content hash) to the issue, never anything in the reply.
+### Publish the skills with a tag
 
-## Setup in n8n
+Find the commit to publish:
 
-The workflow answers **new tickets only**: one reply per ticket. Later comments from the customer are not answered.
+```bash
+git log --oneline -5          # or: git rev-parse HEAD
+```
 
-**Flow:** Jira Automation → Config → Wait for Attachments → Get Issue → Normalize Ticket → Fetch Skills Bundle → Skill Router → Plan Attachments → Download Attachment → Read Attachments → Assemble Skill Context → Write Reply → Format Reply → Post Reply → Add Labels.
+**A new tag (recommended).** Old tags keep pointing where they did, so the tag in an old run still means the same skills.
 
-**Config node**
+```bash
+git tag draft-v0.0.3 0325fac
+git push origin draft-v0.0.3
+```
 
-- `JIRA_BASE_URL`: your Jira base URL.
-- `GITHUB_OWNER` and `GITHUB_REPO`: the skills repo.
-- `SKILLS_REF`: the tag, branch or commit to read skills from.
-- `COMMENT_MODE`: how the reply reaches the customer.
-  - `servicedesk` for a Jira Service Management project. The reply is posted through `/rest/servicedeskapi/request/{issueKey}/comment` with `public: true`, so the customer sees it.
-  - `plain` for a plain Jira project. The reply is posted through `/rest/api/2/issue/{issueKey}/comment` with no visibility restriction.
-- `PROCESSED_LABEL`: added after a reply is posted.
-- `HANDOFF_LABEL`: added instead of a reply when the model hands the ticket to an agent or the reply fails a check.
-- `ALWAYS_SKILLS`, `MAX_SKILLS` and `MAX_CONTEXT_CHARS`: which skills are always loaded, how many topic skills the router may add, and the limit on skill content in one prompt.
-- `WAIT_MINUTES`: how long to wait after the ticket is created before reading it, so files the customer adds in a first comment are included. Manual Test does not wait.
-- `MAX_ATTACHMENT_MB` and `MAX_IMAGES`: larger files are not downloaded; images beyond the limit are not shown to the model.
-- `DRY_RUN`: `true` posts the reply as an internal comment, visible to agents only, and adds the same labels; remove the labels to run the same ticket again. A handoff adds no label in a dry run. Set it to `false` to go live: the reply is then posted as a public comment.
+Then point the automations at `draft-v0.0.3`.
 
-**No n8n server settings are needed.** **Read Attachments** unpacks archives with its own code, so the workflow runs on an n8n instance where you can only edit workflows and credentials.
+**Move an existing tag.** Automations pick up the new commit without a configuration change, but the tag no longer identifies the skills of earlier runs; only the hash label does.
 
-**Credentials**
+```bash
+$ git tag -f draft-v0.0.2 0325fac97dbd135fb2908b9e3f0c6ec19d2dc784
+Updated tag 'draft-v0.0.2' (was db772e2)
+$ git push -f origin draft-v0.0.2
+To https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist.git
+ + db772e2...0325fac draft-v0.0.2 -> draft-v0.0.2 (forced update)
+```
 
-| Node | Credential |
-|---|---|
-| Jira Automation | n8n *Header Auth* credential: a header name and a long random value, the same as in the Automation rule |
-| Get Issue | Jira Server/DC PAT |
-| Download Attachment, Post Reply, Add Labels | HTTP Bearer Auth with a Jira PAT (the bot account; it must be an agent on the service desk) |
-| Fetch Skills Bundle | n8n *GitHub API* credential with a fine-grained token: read-only *Contents* on the skills repo |
-| Vertex Router Model, Vertex Answer Model | The credential of the LLM vendor you chose for each node |
+Other clones see a moved tag only after `git fetch --tags --force`.
 
-The n8n host must be able to reach `api.github.com`. If it cannot, mirror the repo to GCS or an internal Git server and change only the URL in **Fetch Skills Bundle**.
+For rollback, point the automations back at the previous tag. For testing, point a test copy at `main` or a branch.
 
-**Models.** Both models are set in their own nodes and can be switched independently. Use a small, fast model for the router and the strongest available model that reads images for the answer. **Write Reply** is an AI Agent node without tools: it makes one model call and passes every image on its input to the model. See *Using the skills with each LLM vendor*.
+### Trace a reply to its skills
 
-**Trigger: a Jira Automation rule.** In the SUP project, create a rule:
+A reply contains only text for the customer. To trace it, an automation records the bundle's `content_hash` outside the reply. The hash comes from the skills' content, so the same hash always means the same skills, even if a tag was moved later; a commit that changes only the README keeps the same hash.
 
-1. Trigger: *Issue created*.
-2. Action: *Send web request*.
-   - URL: the production URL of the **Jira Automation** node.
-   - HTTP method: `POST`.
-   - Headers: the header name and value from the n8n Header Auth credential.
-   - Web request body: *Custom data*, `{"issueKey": "{{issue.key}}"}`.
-3. Activate the workflow in n8n, then enable the rule.
+To find the commit and tag for a hash, run this in the repository:
 
-## What the model sees
+```bash
+{ echo "DATE COMMIT CONTENT_HASH TAGS"; for c in $(git rev-list --all); do echo "$(git log -1 --format='%ad %h' --date=short $c) $(git show $c:dist/skills_bundle.json 2>/dev/null | grep -m1 -o '"content_hash": *"[^"]*"' | cut -d'"' -f4) $(git tag --points-at $c | paste -sd, -)"; done; } | column -t
+```
 
-- The ticket description, and the comments the reporter added within `WAIT_MINUTES` (often only to attach files).
-- The reporter's attachments:
-  - PNG, JPEG and WebP images are passed to the model as images.
-  - Text files, in UTF-8 or UTF-16, go into the prompt. Long files are cut to their start, their lines that mention errors or warnings, and their end.
-  - Archives (.tar.gz, .tgz, .tar, .gz, .zip, and archives inside them) show their file list, and the most useful text files in them are read: logs first, then files about versions, status and errors. Only the first 200 MB of an archive's unpacked content is read; the model is told when the list is incomplete.
-  - Two archives are told apart by file name. A crash report (`Checkmk_Crash*.tar.gz`) contains `crash.info`, which is read first. A support diagnostics dump has `sddump` in its name (customers may rename it, so `sddump` is matched anywhere in the name, in any case). With the GUI's default ticks it also holds the latest crash report of each type, nested under `var/check_mk/crashes/`. Its `file_size.csv`, the list of every file in the site, is shown as a digest: the files and folders in `tmp/`, the files under `local/`, the most recently changed files under `etc/`, and the largest files.
-  - PDFs, other image formats, binaries, .xz/.bz2/.7z/.rar archives and files above `MAX_ATTACHMENT_MB` are listed by name, marked as not readable. The model never asks for them again.
+It prints one line per commit, newest first, for example:
 
-Nothing else goes in: no internal comments, no attachments added by agents, no other issues and no ticket history.
+```
+DATE        COMMIT   CONTENT_HASH  TAGS
+2026-12-04  0325fac  955180c6e909  draft-v0.0.2
+2026-12-02  db772e2  3156099af79f
+2026-12-02  54d27e5  e87b42c2a567
+2026-12-02  0a8c8e6  0f156803a976
+2026-11-26  dbd29ef  435e28fa9d03  draft-v0.0.1
+```
 
-## Problem statement before the support diagnostics dump
-
-A support diagnostics dump is analyzed only against a clear problem statement. The **Skill Router** checks the title, description and the reporter's comments for what happens, where and in which environment, since when, how to reproduce it and what was expected. If the statement is not clear and an sddump is attached, **Plan Attachments** does not download the dump, and the reply confirms that we received it and asks only for the missing parts of the problem statement, with no other data request. If the router returns no verdict, the statement counts as clear. The same rule is in `cmk-diagnostics-request`, so it also applies outside n8n.
-
-## Duplicate protection and handoff
-
-- A ticket that already has `PROCESSED_LABEL` or `HANDOFF_LABEL` is skipped.
-- Before posting, **Format Reply** blocks a reply that is empty, looks like JSON, mentions another ticket number, or refers to other customers or internal notes.
-- When the model cannot answer correctly without content it cannot see, such as a PDF, it answers `NO_REPLY`. Then nothing is posted and the ticket gets `HANDOFF_LABEL`, so an agent picks it up.
-
-## Later stages
-
-- **Follow-up comments.** Answer later customer comments with a second rule on *Issue commented*. The workflow then also needs public-comment filtering and a check that the bot never answers itself.
-- **PDFs.** Extract their text, for example with n8n's *Extract from File* node, and add it to **Read Attachments**.
-- **Quality loop.** Have agents rate posted replies, for example with a label `ai-reply-good` or `ai-reply-bad`, and review the bad ones alongside the recorded skills hash to see which skill needs work.
+Find the row with the label's hash; its commit holds the skills that wrote the reply. Several commits can share a hash when only non-skill files changed. Run `git fetch --tags --force` first, so the list includes the latest commits and tags. On GitHub, `https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist/blob/<commit or tag>/dist/skills_bundle.json` shows `content_hash` on line 2.
