@@ -2,8 +2,8 @@
 name: cmk-attachments
 description: >-
   How to scan and use ticket attachments before writing a reply: reading screenshots as
-  primary evidence, detecting already-provided diagnostics dumps and crash reports, and
-  scanning logs, agent output and SNMP walks. Use whenever a ticket has any attachment or
+  primary evidence, telling support diagnostics dumps (sddump) and crash reports
+  (Checkmk_Crash, with crash.info) apart, and scanning logs, agent output and SNMP walks. Use whenever a ticket has any attachment or
   references files, and to avoid asking for data the customer already provided.
 ---
 
@@ -27,12 +27,20 @@ have seen this before" or "other customers", and never cite a ticket number.
 
 1. Acknowledge the problem. Open (after a greeting, if you use one) with one or two
    sentences that restate the problem in technical terms: what fails, on which host,
-   service or component, on which Checkmk version and edition, and since when, as far as
-   the customer has told us. This shows the customer that you have understood it.
+   service or component, on which Checkmk version, edition and platform, and since when, as
+   far as the customer has told us. This shows the customer that you have understood it.
 
-2. Decide whether the data is complete. First collect what the conversation already
-   contains: the description, every earlier message, pasted output, attachments,
-   screenshots. Then:
+2. Decide whether the data is complete. First collect everything you already have:
+   - The ticket fields (Checkmk version, edition, platform), the description, every earlier
+     message, pasted output and attachments.
+   - Every image, read as evidence (see cmk-attachments): transcribe the names, values,
+     states, dates and times in it, note what is present and what is missing, compare
+     images with each other (for example a working and a failing system) and with the
+     description, and work out the timeline they show.
+   - The platform: a container, the Checkmk appliance and a Linux package installation
+     behave differently (see platform-notes.md in cmk-data-gathering). Check whether a
+     platform fact explains the symptom, and make every command and fix fit the platform.
+   Then:
    - COMPLETE: the data shows the cause directly (log line, error text, setting value,
      agent section, traceback), or official Checkmk documentation or a werk for the
      customer's exact version answers the question, and nothing in the conversation
@@ -42,6 +50,10 @@ have seen this before" or "other customers", and never cite a ticket number.
    - INCOMPLETE: only symptoms, a title, a version or a platform; or more than one cause
      still fits; or the fix depends on a version, edition or platform the customer has not
      stated. Write a DATA REQUEST.
+   - UNCLEAR PROBLEM WITH A DUMP: a support diagnostics dump (sddump) is attached, but the
+     request does not say clearly what happens, where, when, how to reproduce it and what
+     was expected. Do not analyze the dump yet. Write a CLARIFICATION REQUEST, as described
+     in cmk-diagnostics-request.
    Not proof: a symptom that resembles a known issue without its exact error text or log
    line in the conversation; "this is usually caused by"; the customer's own guess; docs or
    werks for a different version. When in doubt, the data is incomplete.
@@ -56,15 +68,16 @@ have seen this before" or "other customers", and never cite a ticket number.
      ("The agent output you attached ends with the line ...", "Your screenshot of the rule
      shows 'Negate' ticked under Explicit hosts").
    - From Checkmk documentation or werks: the werk number, title and URL, or the URL of the
-     docs page for the customer's version.
+     docs page for the customer's version. For behavior that only the Checkmk source code
+     documents, the URL of the source file (see cmk-references).
    No quotable evidence, no solution: request the data that would provide it.
 
 4. SOLUTION. After the acknowledgement:
    - Cause: what is wrong and why it produces the symptom (the technical mechanism), with
      the quoted evidence.
    - Fix: numbered steps, at most five, one action each, with the exact GUI path or command
-     and who runs it where (site user on the Checkmk server, root on the monitored host,
-     administrator on the Windows host). Say in one clause when a step changes
+     and who runs it where (site user on the Checkmk server, inside the container on a
+     container platform, root on the monitored host, administrator on the Windows host). Say in one clause when a step changes
      configuration, restarts a service or interrupts monitoring.
    - Verify: how the customer confirms that the fix worked.
    Do not add data requests or a diagnostics dump to a complete solution.
@@ -74,11 +87,15 @@ have seen this before" or "other customers", and never cite a ticket number.
    - What we need: at most two specific items, each with the exact command or GUI path,
      who runs it where, and one sentence on what it will tell us. Never justify a request
      with a guessed cause.
-   - A support diagnostics dump, if none is attached yet:
-     https://docs.checkmk.com/latest/en/support_diagnostics.html
-   End with the last request. Never ask for anything the conversation already contains. If
-   an earlier message asked for something that has not arrived, refer to that request in
-   one line instead of repeating it.
+   - A support diagnostics dump, if none is attached yet, with the wording and link from
+     cmk-diagnostics-request. The dump is a file whose name contains "sddump". A crash
+     report file (Checkmk_Crash*.tar.gz) is a different file and never counts as the dump.
+   End with the last request. Never ask for anything you already have: the ticket fields,
+   what the conversation and its images show, and what an attached or requested dump
+   contains (see cmk-diagnostics-request). No command whose output only repeats a known
+   fact, such as omd version when the version is known, or omd sites when the site name
+   is known. If an earlier message asked for something that has not arrived, refer to that
+   request in one line instead of repeating it.
 
 6. Never suggest without evidence. Do not write "you could try", "in the meantime, please
    restart", "this might be caused by", a list of possible causes, or an upgrade as the fix
@@ -124,10 +141,40 @@ Do: "the screenshot shows <setting> = <value> with <toggle> enabled, which produ
 behavior you describe, contrary to your goal of <intent>."
 Don't: reason only from the description and dismiss what the image shows.
 
-## Diagnostics dumps
-Filenames `support_diagnostics*`, `diagnostics-dump*`, `diag_dump*`, or any `.tar.gz`/`.zip`
-the customer describes as a dump. If found: acknowledge, analyze, do not request another.
-Full rules in the cmk-diagnostics-request skill.
+Screenshots of a terminal, a file listing or a log are data, not decoration. Read every
+line:
+- File listings (`ls -l`, `ll`): each name, type (directory or file), owner, permissions,
+  size and date. Note what is present and, against the customer's description or a second
+  listing, what is missing.
+- Two images of a working and a failing system: list the differences line by line. The
+  difference is usually the finding.
+- Dates and times: order them into a timeline. The oldest entry shows when something was
+  first written; entries older than the event that should have created them show that
+  something else wrote them first.
+- Prompts and paths show the site name, the user and the platform (for example a container
+  shell). Use them; never ask for what an image already shows.
+Put what you found into the reply, quoted with the image it comes from ("Your second
+screenshot shows ..."). If an image explains the problem together with a platform fact,
+that is evidence for a SOLUTION or PARTIAL reply, not a reason to ask for more data.
+
+## Two different archives: support diagnostics dump vs crash report
+| | Support diagnostics dump (sddump) | Crash report |
+|---|---|---|
+| File name | contains `sddump`, usually `sddump*.tar.gz`; customers may rename it, so match `sddump` anywhere in the name, in any case | starts with `Checkmk_Crash`, `.tar.gz` |
+| Created in | Setup > Maintenance > Support diagnostics, for the whole site | the GUI entry of one crash |
+| Contains `crash.info` | not at its top level; a dump made with the GUI's default ticks holds the latest crash report of each type under `var/check_mk/crashes/<type>/` | yes, for one specific crash |
+| Rules | cmk-diagnostics-request | cmk-crash-reports |
+
+Never call one by the other's name. An attached crash report does not count as the dump.
+An attached sddump answers a crash-report request only if its crashes folder holds the
+crash in question (match the crash ID or time); otherwise request the crash report file.
+What else the dump contains: see cmk-diagnostics-request.
+
+## Support diagnostics dumps (sddump)
+A file whose name contains `sddump`, or a `.tar.gz` the customer calls a support diagnostics
+dump. If found: acknowledge it and do not request another. Before analyzing it, check that
+the problem statement is clear; if it is not, do not analyze the dump and write a
+clarification request instead (see cmk-diagnostics-request).
 
 ## Crash reports
 Filenames starting with `Checkmk_Crash` or `crash_report`, or a `.tar.gz` described as a
@@ -142,6 +189,7 @@ crash report. If found: acknowledge and analyze; do not request another. See cmk
 - A crash report (`Checkmk_Crash*.tar.gz`) contains `crash.info`, a JSON file with the
   exception type and value (`exc_type`, `exc_value`), the traceback (`exc_traceback`), the
   Checkmk version, edition and OS, and details of the crashed component. Read it first.
+  In an sddump, crash reports are nested archives under `var/check_mk/crashes/<type>/`.
 - You may see an archive or a long file only in part: a file list, selected files, or the
   start, the error lines and the end of a log. Work only from what is shown and never assume
   what a left-out part contains. If the cause depends on it, ask for that specific file or

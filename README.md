@@ -164,7 +164,7 @@ The reply contains only text for the customer. To trace a reply back to the skil
 
 The workflow answers **new tickets only**: one reply per ticket. Later comments from the customer are not answered.
 
-**Flow:** Jira Automation → Config → Wait for Attachments → Get Issue → Normalize Ticket → Read Attachments → Fetch Skills Bundle → Skill Router → Assemble Skill Context → Write Reply → Format Reply → Post Reply → Add Labels.
+**Flow:** Jira Automation → Config → Wait for Attachments → Get Issue → Normalize Ticket → Fetch Skills Bundle → Skill Router → Plan Attachments → Download Attachment → Read Attachments → Assemble Skill Context → Write Reply → Format Reply → Post Reply → Add Labels.
 
 **Config node**
 
@@ -179,7 +179,7 @@ The workflow answers **new tickets only**: one reply per ticket. Later comments 
 - `ALWAYS_SKILLS`, `MAX_SKILLS` and `MAX_CONTEXT_CHARS`: which skills are always loaded, how many topic skills the router may add, and the limit on skill content in one prompt.
 - `WAIT_MINUTES`: how long to wait after the ticket is created before reading it, so files the customer adds in a first comment are included. Manual Test does not wait.
 - `MAX_ATTACHMENT_MB` and `MAX_IMAGES`: larger files are not downloaded; images beyond the limit are not shown to the model.
-- `DRY_RUN`: `true` writes nothing to Jira; the reply appears in **Format Reply**. Set it to `false` to go live.
+- `DRY_RUN`: `true` posts the reply as an internal comment, visible to agents only, and adds the same labels; remove the labels to run the same ticket again. A handoff adds no label in a dry run. Set it to `false` to go live: the reply is then posted as a public comment.
 
 **No n8n server settings are needed.** **Read Attachments** unpacks archives with its own code, so the workflow runs on an n8n instance where you can only edit workflows and credentials.
 
@@ -213,10 +213,15 @@ The n8n host must be able to reach `api.github.com`. If it cannot, mirror the re
 - The reporter's attachments:
   - PNG, JPEG and WebP images are passed to the model as images.
   - Text files, in UTF-8 or UTF-16, go into the prompt. Long files are cut to their start, their lines that mention errors or warnings, and their end.
-  - Archives (.tar.gz, .tgz, .tar, .gz, .zip, and archives inside them) show their file list. The most useful text files in them are read first: `crash.info`, logs, then files about versions, status and errors. Only the first 200 MB of an archive's unpacked content is read; the model is told when the list is incomplete.
+  - Archives (.tar.gz, .tgz, .tar, .gz, .zip, and archives inside them) show their file list, and the most useful text files in them are read: logs first, then files about versions, status and errors. Only the first 200 MB of an archive's unpacked content is read; the model is told when the list is incomplete.
+  - Two archives are told apart by file name. A crash report (`Checkmk_Crash*.tar.gz`) contains `crash.info`, which is read first. A support diagnostics dump has `sddump` in its name (customers may rename it, so `sddump` is matched anywhere in the name, in any case). With the GUI's default ticks it also holds the latest crash report of each type, nested under `var/check_mk/crashes/`. Its `file_size.csv`, the list of every file in the site, is shown as a digest: the files and folders in `tmp/`, the files under `local/`, the most recently changed files under `etc/`, and the largest files.
   - PDFs, other image formats, binaries, .xz/.bz2/.7z/.rar archives and files above `MAX_ATTACHMENT_MB` are listed by name, marked as not readable. The model never asks for them again.
 
 Nothing else goes in: no internal comments, no attachments added by agents, no other issues and no ticket history.
+
+## Problem statement before the support diagnostics dump
+
+A support diagnostics dump is analyzed only against a clear problem statement. The **Skill Router** checks the title, description and the reporter's comments for what happens, where and in which environment, since when, how to reproduce it and what was expected. If the statement is not clear and an sddump is attached, **Plan Attachments** does not download the dump, and the reply confirms that we received it and asks only for the missing parts of the problem statement, with no other data request. If the router returns no verdict, the statement counts as clear. The same rule is in `cmk-diagnostics-request`, so it also applies outside n8n.
 
 ## Duplicate protection and handoff
 

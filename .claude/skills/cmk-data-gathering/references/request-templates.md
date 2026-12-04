@@ -114,8 +114,8 @@ paragraph plus the command lines — these blocks are patterns, not scripts to p
 ## Crash report
 
   Please open the affected service or the error page, use the Crash report action, and
-  attach the resulting .tar.gz file. It contains the full traceback together with the
-  parameters and the agent data that triggered it.
+  attach the resulting .tar.gz file (its name starts with Checkmk_Crash). It contains the
+  full traceback together with the parameters and the agent data that triggered it.
 
 ## GUI / slow interface
 

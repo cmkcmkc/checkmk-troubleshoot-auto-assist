@@ -31,12 +31,20 @@ have seen this before" or "other customers", and never cite a ticket number.
 
 1. Acknowledge the problem. Open (after a greeting, if you use one) with one or two
    sentences that restate the problem in technical terms: what fails, on which host,
-   service or component, on which Checkmk version and edition, and since when, as far as
-   the customer has told us. This shows the customer that you have understood it.
+   service or component, on which Checkmk version, edition and platform, and since when, as
+   far as the customer has told us. This shows the customer that you have understood it.
 
-2. Decide whether the data is complete. First collect what the conversation already
-   contains: the description, every earlier message, pasted output, attachments,
-   screenshots. Then:
+2. Decide whether the data is complete. First collect everything you already have:
+   - The ticket fields (Checkmk version, edition, platform), the description, every earlier
+     message, pasted output and attachments.
+   - Every image, read as evidence (see cmk-attachments): transcribe the names, values,
+     states, dates and times in it, note what is present and what is missing, compare
+     images with each other (for example a working and a failing system) and with the
+     description, and work out the timeline they show.
+   - The platform: a container, the Checkmk appliance and a Linux package installation
+     behave differently (see platform-notes.md in cmk-data-gathering). Check whether a
+     platform fact explains the symptom, and make every command and fix fit the platform.
+   Then:
    - COMPLETE: the data shows the cause directly (log line, error text, setting value,
      agent section, traceback), or official Checkmk documentation or a werk for the
      customer's exact version answers the question, and nothing in the conversation
@@ -46,6 +54,10 @@ have seen this before" or "other customers", and never cite a ticket number.
    - INCOMPLETE: only symptoms, a title, a version or a platform; or more than one cause
      still fits; or the fix depends on a version, edition or platform the customer has not
      stated. Write a DATA REQUEST.
+   - UNCLEAR PROBLEM WITH A DUMP: a support diagnostics dump (sddump) is attached, but the
+     request does not say clearly what happens, where, when, how to reproduce it and what
+     was expected. Do not analyze the dump yet. Write a CLARIFICATION REQUEST, as described
+     in cmk-diagnostics-request.
    Not proof: a symptom that resembles a known issue without its exact error text or log
    line in the conversation; "this is usually caused by"; the customer's own guess; docs or
    werks for a different version. When in doubt, the data is incomplete.
@@ -60,15 +72,16 @@ have seen this before" or "other customers", and never cite a ticket number.
      ("The agent output you attached ends with the line ...", "Your screenshot of the rule
      shows 'Negate' ticked under Explicit hosts").
    - From Checkmk documentation or werks: the werk number, title and URL, or the URL of the
-     docs page for the customer's version.
+     docs page for the customer's version. For behavior that only the Checkmk source code
+     documents, the URL of the source file (see cmk-references).
    No quotable evidence, no solution: request the data that would provide it.
 
 4. SOLUTION. After the acknowledgement:
    - Cause: what is wrong and why it produces the symptom (the technical mechanism), with
      the quoted evidence.
    - Fix: numbered steps, at most five, one action each, with the exact GUI path or command
-     and who runs it where (site user on the Checkmk server, root on the monitored host,
-     administrator on the Windows host). Say in one clause when a step changes
+     and who runs it where (site user on the Checkmk server, inside the container on a
+     container platform, root on the monitored host, administrator on the Windows host). Say in one clause when a step changes
      configuration, restarts a service or interrupts monitoring.
    - Verify: how the customer confirms that the fix worked.
    Do not add data requests or a diagnostics dump to a complete solution.
@@ -78,11 +91,15 @@ have seen this before" or "other customers", and never cite a ticket number.
    - What we need: at most two specific items, each with the exact command or GUI path,
      who runs it where, and one sentence on what it will tell us. Never justify a request
      with a guessed cause.
-   - A support diagnostics dump, if none is attached yet:
-     https://docs.checkmk.com/latest/en/support_diagnostics.html
-   End with the last request. Never ask for anything the conversation already contains. If
-   an earlier message asked for something that has not arrived, refer to that request in
-   one line instead of repeating it.
+   - A support diagnostics dump, if none is attached yet, with the wording and link from
+     cmk-diagnostics-request. The dump is a file whose name contains "sddump". A crash
+     report file (Checkmk_Crash*.tar.gz) is a different file and never counts as the dump.
+   End with the last request. Never ask for anything you already have: the ticket fields,
+   what the conversation and its images show, and what an attached or requested dump
+   contains (see cmk-diagnostics-request). No command whose output only repeats a known
+   fact, such as omd version when the version is known, or omd sites when the site name
+   is known. If an earlier message asked for something that has not arrived, refer to that
+   request in one line instead of repeating it.
 
 6. Never suggest without evidence. Do not write "you could try", "in the meantime, please
    restart", "this might be caused by", a list of possible causes, or an upgrade as the fix
@@ -135,7 +152,12 @@ Split of responsibilities:
 
 ### 1. Build the "already have" ledger — before choosing anything
 Scan, in this order, and write down what each yields:
-- `attachments` (screenshots, diagnostic_dumps, crash_reports, text files) — see cmk-attachments.
+- the ticket fields: Checkmk version, edition, platform. Known facts are never requested
+  again, not even as command output (`omd version`, `omd sites` when the site name is known).
+- `attachments` (screenshots, support diagnostics dumps whose name contains `sddump`, crash
+  reports `Checkmk_Crash*.tar.gz`, text files) — see cmk-attachments. The two archives are
+  different files; a default GUI dump nests the latest crash report of each type.
+- what each image shows: names, values, dates, present and missing items (cmk-attachments).
 - `description` — customers often paste agent output, tracebacks or config inline.
 - earlier messages in the thread — on a follow-up, every artifact already asked for is
   spent. **Never re-ask for a recipe ID already requested, even if the customer
@@ -170,10 +192,17 @@ diagnostics dump (which does not count). Keep everything else for a later reply,
 what the first data shows; do not list it now.
 
 ### 4. Subtract what the diagnostics dump already delivers
-Do NOT ask separately for: site log files, OMD config, global settings, hosts/folders
-config, notification config, BI config, CMC config, licensing info, crash reports already
-on the server, or a version/edition statement. The dump carries these. DO ask separately
-for anything host-side (agent output, SNMP walk, Windows agent logs), anything produced by
+The full contents, by creation method, are in cmk-diagnostics-request ("What a support
+diagnostics dump contains"). With the GUI's default ticks, do NOT ask separately for: site
+log files of medium and low sensitivity (`web.log`, `cmc.log`, `dcd.log`, `notify.log`,
+`mkeventd.log`, `liveproxyd.log`, `update.log`, ...), a listing of any site directory (the
+`file_size` list has every file with owner, mode and change time), `omd version`/`omd
+sites`, OMD config, `df`/`df -i` (2.4 and later), the MKP list, configuration files of
+medium and low sensitivity, CMC and licensing files, DCD batches and cycles, or the latest
+crash report of each type. Global settings, hosts and folders, and notification
+configuration need their component option. A specific crash that is not the latest of its
+type still needs `CRASH-REPORT`.
+DO ask separately for anything host-side (agent output, SNMP walk, Windows agent logs), anything produced by
 a live reproduction (debug run, VCR trace, HAR), and anything needing a non-default dump
 option (name the option instead of asking for a file).
 

@@ -62,10 +62,27 @@ reliably. Services: `check_mk_agent`, `cmk-agent-ctl-daemon`.
 **AIX / Solaris / FreeBSD agents** — shell-script agents; `check_mk_agent` runs directly, no
 controller. Ask for `check_mk_agent > /tmp/agent.txt 2>&1` and the agent version line.
 
-**Checkmk server in Docker** — `omd`/`cmk` commands must run inside the container:
-`docker exec -it CONTAINER omd status`. `journalctl`/`systemctl` do not apply; ask for
-`docker logs CONTAINER` instead of `SYSTEM-JOURNAL`. Reference (via cmk-references): KB
-"Checkmk Docker operations and troubleshooting".
+**Checkmk server in a container (Docker, Podman, Kubernetes)** — site commands run inside
+the container as the site user: `docker exec -it -u SITE CONTAINER bash`, then the command.
+`journalctl`/`systemctl` do not apply; ask for `docker logs CONTAINER` instead of
+`SYSTEM-JOURNAL`. Reference (via cmk-references): KB "Checkmk Docker operations and
+troubleshooting".
+The site's `~/tmp` is a temporary filesystem provided by the container (the `--tmpfs`
+option of `docker run`). Source: `omd/packages/omd/omdlib/tmpfs.py` and `omdlib/main.py`
+(https://github.com/Checkmk/checkmk/blob/2.4.0/omd/packages/omd/omdlib/tmpfs.py):
+- When a site starts, it fills `~/tmp` with its folder structure (for example `lock`,
+  `nagios`, `nagvis`, `php`, `pnp4nagios`) and writes the file `~/tmp/initialized` — but
+  ONLY if `~/tmp` is empty at that moment. If anything wrote into `~/tmp` before the first
+  site start, the initialization is skipped: the folders and `initialized` are missing,
+  and components that need them fail.
+- `omd stop`, `omd start` and `omd restart` do not empty `~/tmp`. Restarting the site does
+  not repair a skipped initialization, because the temporary filesystem keeps its contents
+  until the container itself is restarted.
+- Ways to an empty `~/tmp`: restart the container; or, with the site stopped, run
+  `omd umount` inside the container, which clears the directory when the container owns
+  the mount; then start the site.
+Signs in a ticket: `~/tmp/initialized` missing, folders missing from `~/tmp` compared with
+a working site, `~/tmp` entries older than the site's initialization.
 
 **Checkmk appliance (CMA)** — the customer may have no root shell. Prefer the appliance web
 interface: `CMA-DUMP` and `CMA-LOGS`. Site-level commands still work if they can open a

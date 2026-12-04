@@ -16,7 +16,11 @@ Legend:
 
 ### DIAG-DUMP — support diagnostics dump
 Runs as: customer, in the GUI. Risk: read-only. Sensitive: yes.
-Proves: environment, versions, global settings, site logs, config — the shared baseline.
+Proves: environment, versions, site logs, config, every site file with owner, mode and
+change time, the latest crash report of each type — see "What a support diagnostics dump
+contains" in cmk-diagnostics-request. Recipes below marked "In a default dump" are not
+requested separately when a dump is attached or requested.
+File: `sddump_<uuid>.tar.gz` (customers may rename it; match `sddump` anywhere in the name).
 GUI: `Setup > Maintenance > Support diagnostics`, tick the defaults, Create dump, download.
 CLI equivalent (site user): `cmk --create-diagnostics-dump`
 Wording and the docs link live in `cmk-diagnostics-request` — follow that skill's policy.
@@ -32,9 +36,9 @@ Proves: the specific area the default dump omits. Ask for the OPTION, never a se
 - `Notifications` → notification-rule tickets
 - `Business Intelligence` → BI aggregation tickets
 - `Licensing information` → licensing tickets
-- `Crash Reports` → recurring crashes
 - `Hosts and Folders`, `Global Settings` → rule/config-matching tickets
-CLI flags: `--local-files`, `--omd-config`, `--checkmk-crashes`, `--checkmk-overview HOST`,
+- `Crash Reports` is ticked by default; on the command line it needs `--checkmk-crashes`
+CLI flags: `--local-files`, `--omd-config`, `--checkmk-overview HOST`, `--checkmk-crashes`,
 `--checkmk-config-files FILE,FILE…`, `--checkmk-log-files FILE,FILE…`,
 `--performance-graphs HOST`
 Example: `cmk --create-diagnostics-dump --local-files --omd-config --performance-graphs`
@@ -47,10 +51,10 @@ Runs as: site user. Risk: read-only.
 Proves: a stopped service vs a misbehaving one; version/edition mismatch across sites.
 ```
 omd status --bare
-omd version
-omd versions
-omd sites
 ```
+Add `omd version` / `omd sites` only when the version or the site name is NOT already known
+from the ticket. In a default dump: versions, sites and daemon states (Checkmk Overview,
+if the server is inventoried).
 On a distributed setup run it on the central site AND the affected remote site.
 
 ### OMD-DIFF — local modifications vs the version skeleton
@@ -441,8 +445,10 @@ evaluations, events created/s, processing time per message.
 Runs as: customer, in the GUI. Risk: read-only. Sensitive: yes (contains config context).
 Proves: the exact traceback, the check parameters and the agent section that caused it.
 GUI: open the crashed service/page → `Crash report` → download the `.tar.gz`.
-Crash reports also ship inside `DIAG-DUMP-OPTIONS` (`Crash Reports`) — prefer that when you
-are already asking for a dump and there are several crashes.
+File: `Checkmk_Crash*.tar.gz`, containing `crash.info`. It is not a support diagnostics dump
+(sddump). A default dump nests the latest crash report of each type: if an sddump is
+attached, check its `var/check_mk/crashes/` first; request this file only if the crash in
+question is not there.
 Full handling rules: see the `cmk-crash-reports` skill.
 
 ### CRASH-PAGE-SHOT — the error page itself
@@ -465,6 +471,7 @@ Pair it with a screenshot of the browser Console tab if the page renders broken.
 ### WEB-LOG — the GUI's own log
 Runs as: site user. Risk: read-only.
 File: `~/var/log/web.log` — GUI exceptions, LDAP debug output, REST API errors.
+In a default dump; request it separately only after a reproduction at a raised log level.
 Always ask for the timestamp window (see `REPRO-WINDOW`).
 
 ### APACHE-LOG — site Apache
@@ -539,6 +546,7 @@ Also screenshot `Setup > General > Distributed monitoring` showing the Status co
 ### LIVEPROXY-LOG — livestatus proxy
 Runs as: site user on the central site. Risk: read-only.
 Files: `~/var/log/liveproxyd.log`, `~/var/log/liveproxyd.state` (refreshes every 5 s).
+In a default dump.
 Raise verbosity in the Livestatus proxy settings if the log is empty at default level.
 
 ### SITES-MK — the connection definitions
@@ -549,6 +557,8 @@ Files: `~/etc/check_mk/multisite.d/sites.mk`, `~/etc/check_mk/liveproxyd.mk`
 Runs as: site user. Risk: read-only.
 File: `~/var/log/dcd.log`. Plus the per-connection Execution history: the clock icon in the
 Actions column of `Setup > Hosts > Dynamic host management`.
+In a default dump: `dcd.log`, and in every dump the DCD batches and cycles. With a dump
+attached or requested, ask only for the Execution history screenshot, if needed.
 Reference (via cmk-references): KB "Debug DCD issues".
 
 ---
@@ -599,6 +609,7 @@ common cause of post-update breakage.
 mkp list
 ls -laR ~/local/ | head -100
 ```
+In a default dump: the MKP lists, and every file under `~/local` in the `file_size` list.
 For the files themselves:
 ```
 tar czf /tmp/local-dir.tar.gz -C ~ local
