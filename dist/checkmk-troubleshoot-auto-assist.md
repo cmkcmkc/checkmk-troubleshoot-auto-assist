@@ -1,6 +1,6 @@
 # Checkmk troubleshoot-auto-assist
 
-Version 9ed56562513c (content hash). Generated from https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist; edit the skills there, not this file.
+Version c31eded6362b (content hash). Generated from https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist; edit the skills there, not this file.
 
 This is the whole checkmk-troubleshoot-auto-assist skill in one file, for apps that cannot import a skill. Its instructions come first. Every file of the skill follows under a heading "File: <path>"; where the instructions say to read a file, read the section with that path.
 
@@ -211,8 +211,8 @@ missing or unclear:
   expected behavior: propose one sentence from what the person said, in the form of step 8,
   and ask them to confirm or correct it.
 - If the person cannot give an item, or asks you to go on: continue with what you have, and
-  say in one sentence what the missing item leaves open. Without the version, the edition
-  and the product, cite no werk (see "Werks" in topic cmk-references).
+  say in one sentence what the missing item leaves open. Without the version, cite no werk
+  (see "Werks" in topic cmk-references).
 
 With a Checkmk support engineer who pasted a customer's ticket: ask the engineer. For an item
 only the customer can give, write the question to the customer, ready to send.
@@ -2399,7 +2399,8 @@ These files ship with this skill:
 
 ## Werks: from the customer's major version on, for their edition and product
 
-A werk applies to the customer only if all three match. Check them in this order:
+The version is required; the edition and the product narrow the choice when they are
+known. Check them in this order:
 1. Version: read werks from the customer's major version and later ones. The werk page
    lists under "Versions" the first version of each major version that has it (for example
    2.4.0p44, 2.5.0p22 and 3.0.0b1). Compare them with the customer's version (2.4.0p30):
@@ -2417,20 +2418,20 @@ A werk applies to the customer only if all three match. Check them in this order
    comes with it, and name the first released version with the fix, if there is one.
    Without the patch level, say which patch release brings the fix and ask for the
    customer's full version (2.4.0p30, not 2.4).
-2. Edition: the werk's edition must be the customer's or one the customer's edition
-   includes. Community werks apply to every edition; Pro werks to Pro, Ultimate, Ultimate
-   with Multi-Tenancy and Cloud (SaaS); Ultimate werks to Ultimate, Ultimate with
-   Multi-Tenancy and Cloud; Ultimate with Multi-Tenancy werks and Cloud werks only to that
-   edition. The werk page lists the editions next to each version. Older names: Raw is
+2. Edition, if known: the werk's edition must be the customer's or one the customer's
+   edition includes; if not known, say which editions a cited werk is for. Community werks
+   apply to every edition; Pro werks to Pro, Ultimate, Ultimate with Multi-Tenancy and
+   Cloud (SaaS); Ultimate werks to Ultimate, Ultimate with Multi-Tenancy and Cloud;
+   Ultimate with Multi-Tenancy werks and Cloud werks only to that edition. The werk page lists the editions next to each version. Older names: Raw is
    Community, Enterprise is Pro, the self-hosted Cloud Edition (up to 2.3) is Ultimate, MSP
    is Ultimate with Multi-Tenancy.
-3. Product: Checkmk (the software), Appliance or Cloud (SaaS Platform). Appliance werks carry
-   firmware versions (1.7.28): compare them with the appliance's firmware version the same
-   way. An appliance runs Checkmk, so Checkmk werks for its Checkmk version apply to it as
-   well.
+3. Product, if known: Checkmk (the software), Appliance or Cloud (SaaS Platform).
+   Appliance werks carry firmware versions (1.7.28): compare them with the appliance's
+   firmware version the same way. An appliance runs Checkmk, so Checkmk werks for its
+   Checkmk version apply to it as well. If not known, use Checkmk werks.
 
-If the version, edition or product is not known: in a chat, ask for it before citing a werk
-(INTAKE.md). Otherwise cite only werks given to you with the request, or none.
+If the version is not known: in a chat, ask for it before citing a werk (INTAKE.md);
+otherwise cite none. A missing edition or product does not hold a werk back.
 
 Where werks come from:
 - Werks given with the request (an automation may add a list already filtered by version,

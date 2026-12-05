@@ -67,8 +67,9 @@ find it, the possible values and an example:
 
 The model checks the answers and asks again only for what is missing, for example a version
 without its patch level. For a general question it asks only for what the answer depends
-on. It cites a werk only if it applies to the customer's version, edition and product: from
-their major version on, with the version that brings the fix.
+on. To cite a werk it needs the customer's version: werks from their major version on, with
+the version that brings the fix. It uses the edition and product when known; without them
+it says which editions a werk is for.
 
 ### Claude (claude.ai, desktop app)
 
@@ -204,13 +205,14 @@ that out of the skills, because chat users get the same skill text.
 
 Werks: a model without web access cites only werks given to it with the request. To give it
 current ones, download Checkmk's werk list (`https://download.checkmk.com/all_werks.json`,
-updated daily) per request. Keep the werks that meet all of these:
+updated daily) per request. The customer's version is required; the edition and product
+narrow the list when known. Keep the werks that meet these:
 - `versions` include the customer's major version or a later one (for 2.3: 2.3, 2.4, 2.5).
-- The customer's edition includes the werk's `edition`. Community werks apply to every
+- If the edition is known: the customer's edition includes the werk's `edition`. Community werks apply to every
   edition. Pro werks apply to Pro, Ultimate, Ultimate with Multi-Tenancy and Cloud (SaaS).
   Ultimate werks apply to Ultimate, Ultimate with Multi-Tenancy and Cloud. Ultimate with
   Multi-Tenancy werks and Cloud werks apply only to that edition.
-- `product` matches: `cmk`; on an appliance also `cma`, by firmware version.
+- `product` matches: `cmk`; on an appliance with a known firmware version also `cma`.
 Then pass the few that match the problem, each with its text. Add a note on whether the
 customer's version already has the fix, or which later patch or major version brings it.
 `https://download.checkmk.com/stable_downloads.json` lists the latest released version of

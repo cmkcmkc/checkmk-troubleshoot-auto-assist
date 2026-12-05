@@ -26,8 +26,8 @@ missing or unclear:
   expected behavior: propose one sentence from what the person said, in the form of step 8,
   and ask them to confirm or correct it.
 - If the person cannot give an item, or asks you to go on: continue with what you have, and
-  say in one sentence what the missing item leaves open. Without the version, the edition
-  and the product, cite no werk (see "Werks" in topic cmk-references).
+  say in one sentence what the missing item leaves open. Without the version, cite no werk
+  (see "Werks" in topic cmk-references).
 
 With a Checkmk support engineer who pasted a customer's ticket: ask the engineer. For an item
 only the customer can give, write the question to the customer, ready to send.
