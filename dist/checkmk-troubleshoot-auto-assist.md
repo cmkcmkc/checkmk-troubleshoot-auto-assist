@@ -1,6 +1,6 @@
 # Checkmk troubleshoot-auto-assist
 
-Version ccf4936adfd9 (content hash). Generated from https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist; edit the skills there, not this file.
+Version 347a2f232070 (content hash). Generated from https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist; edit the skills there, not this file.
 
 This is the whole checkmk-troubleshoot-auto-assist skill in one file, for apps that cannot import a skill. Its instructions come first. Every file of the skill follows under a heading "File: <path>"; where the instructions say to read a file, read the section with that path.
 
@@ -331,9 +331,11 @@ crash in question (match the crash ID or time); otherwise request the crash repo
 What else the dump contains: see cmk-diagnostics-request.
 
 ## Support diagnostics dumps (sddump)
-A file whose name contains `sddump`, or a `.tar.gz` the customer calls a support diagnostics
-dump. If found: acknowledge it, do not request another, and read it together with the
-description and the other attachments (see cmk-diagnostics-request).
+A file whose name contains `sddump`, a `.tar.gz` the customer calls a support diagnostics
+dump, or an archive with the dump's files (general.json next to file_size.csv). If found:
+acknowledge it, do not request another, and read it together with the description and the
+other attachments (see cmk-diagnostics-request). If the attachment list says a dump was not
+read, follow "An attached dump you cannot read" in cmk-diagnostics-request.
 
 ## Crash reports
 Filenames starting with `Checkmk_Crash` or `crash_report`, or a `.tar.gz` described as a
@@ -1843,6 +1845,8 @@ Never when one is attached. Otherwise:
   but customers may rename it.
 - A .tar.gz the customer calls a support diagnostics dump or package, or a message saying
   they attached one.
+- An archive whose files include general.json together with file_size.csv,
+  parameters_<time>.json or console_<time>.log in the same folder: a renamed dump.
 A crash report (Checkmk_Crash*.tar.gz, with crash.info at its top level) is not a dump and
 never counts as one; see cmk-crash-reports.
 
@@ -1857,6 +1861,21 @@ never counts as one; see cmk-crash-reports.
   logs, say so: reproduce it first, then create the dump.
 - It holds only the latest crash report of each type. Match the crash ID or time before
   asking for a crash report file.
+
+## An attached dump you cannot read
+A dump may be attached while its content is not available to you, for example because it
+is too large to be read here; the attachment list then says so. Then:
+- It still counts as attached: request no other dump, and nothing it holds (Limits 3).
+- Do not guess what it shows, and present no cause that only the dump could prove.
+- Answer from everything else: the description, the other attachments (a readable dump of
+  another site included) and official docs. Request only items that lie outside the dump.
+- Say in the reply, by file name, that a Checkmk support engineer reviews the dump, and
+  what this reply is based on, for example:
+    The support diagnostics dump FILE is reviewed separately by a Checkmk support
+    engineer. This reply is based on [the description, the screenshots, the dump of site
+    X].
+  This one statement about our next step is allowed (reply rule 7); add no timeline and no
+  promised result.
 
 ## What a dump contains
 Source: cmk/base/diagnostics.py and cmk/gui/wato/pages/diagnostics.py, Checkmk 2.2 to 2.5.

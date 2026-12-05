@@ -192,11 +192,16 @@ for the requests.
 3. Otherwise it requests exactly the data needed, at most two items plus a support
    diagnostics dump, with the commands to collect them.
 4. It never mentions past tickets, other customers or ticket numbers.
+5. If an attached support diagnostics dump cannot be read (for example, an automation does
+   not read dumps above a size it sets), it answers from everything else, requests nothing the
+   dump holds, and says by file name that a Checkmk support engineer reviews the dump.
 
 ## Before customers see replies
 
 Run a few test conversations through every new model, app or automation: one where the data
-proves the cause, one where it does not, and one informational question. Every reply must:
+proves the cause, one where it does not, one informational question, and, if your setup
+leaves large dumps unread, one with such a dump (the reply must name it as reviewed by a
+Checkmk support engineer and request nothing it holds). Every reply must:
 
 1. Open with a short technical restatement of the problem.
 2. Quote the evidence for every cause and fix, or request data instead of guessing.

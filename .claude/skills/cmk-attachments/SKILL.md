@@ -173,9 +173,11 @@ crash in question (match the crash ID or time); otherwise request the crash repo
 What else the dump contains: see cmk-diagnostics-request.
 
 ## Support diagnostics dumps (sddump)
-A file whose name contains `sddump`, or a `.tar.gz` the customer calls a support diagnostics
-dump. If found: acknowledge it, do not request another, and read it together with the
-description and the other attachments (see cmk-diagnostics-request).
+A file whose name contains `sddump`, a `.tar.gz` the customer calls a support diagnostics
+dump, or an archive with the dump's files (general.json next to file_size.csv). If found:
+acknowledge it, do not request another, and read it together with the description and the
+other attachments (see cmk-diagnostics-request). If the attachment list says a dump was not
+read, follow "An attached dump you cannot read" in cmk-diagnostics-request.
 
 ## Crash reports
 Filenames starting with `Checkmk_Crash` or `crash_report`, or a `.tar.gz` described as a
