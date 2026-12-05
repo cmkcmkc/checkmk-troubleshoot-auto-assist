@@ -26,13 +26,18 @@ Usually the highest-yield source.
   (url_rules.md). Deep-link to the section anchor when the page has one.
 
 ## Werks
-- Without web access: do not cite werk numbers.
-- With web access: find candidates with a search such as `site:checkmk.com/werk <error terms>`,
-  or in `references/werks_index.jsonl` if you can search files (filter to the customer's branch;
-  `fixed_in` gives the patch level that carried the fix on each branch). Open
-  https://checkmk.com/werk/<id> for each candidate before citing it.
+- Only werks from the customer's major version on, for their edition and product: see
+  "Werks" in SKILL.md.
+- Without web access: cite only werks given to you with the request; otherwise no werk
+  numbers (in a chat, give the werks.checkmk.com steps from SKILL.md if asked).
+- With web access: find candidates on https://werks.checkmk.com (filters: Product, Edition,
+  Major Version: the customer's and each later one) or with a search such as `site:checkmk.com/werk <error terms>`. Open
+  https://checkmk.com/werk/<id> for each candidate before citing it: its "Versions" list
+  gives the first version of each major version that has the fix, the editions, and "Not
+  yet released" for a version that is not out yet.
 - Cite only werks whose title and text explain this exact behavior. In the reply, give the
-  number, title, the fixed patch level for the customer's branch and the URL. Use security-class
+  number, title, the version that brings the fix (a later patch of the customer's major
+  version, or a later major version) and the URL. Use security-class
   werks for CVE/advisory tickets.
 
 ## GitHub source code

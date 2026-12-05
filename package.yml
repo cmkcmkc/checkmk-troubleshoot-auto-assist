@@ -32,6 +32,11 @@ always_skills:
   - cmk-attachments
   - cmk-version-lifecycle
 
+# What the model asks for in a chat before it troubleshoots (version, edition, product,
+# platform, the problem statement, ...). Only in the chat skill, as INTAKE.md, and in its
+# single-file version; not in the bundle, because a ticket has its own form.
+chat_intake: chat/INTAKE.md
+
 # Goes only into the chat outputs (the skill, its single-file version and system_prompt.md),
 # not into the bundle: an automation states its own situation.
 chat_note: >-

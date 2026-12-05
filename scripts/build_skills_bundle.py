@@ -11,7 +11,9 @@ Sources (edit these):
   .claude/skills/<skill>/  the skills. The reply rules live once, between the consultant-core
                            markers in cmk-consultant-reply/SKILL.md; this script copies that
                            block into every other SKILL.md, so each folder also works alone.
-  package.yml              name and description of the chat skill, always_skills, chat_note
+  package.yml              name and description of the chat skill, always_skills, chat_note,
+                           chat_intake
+  chat/INTAKE.md           what the model asks for in a chat before troubleshooting (chat only)
 
 Outputs (deterministic: the same sources always give the same files):
   dist/skills_bundle.json  for automations: every skill, always_skills, the reply rules and
@@ -80,6 +82,7 @@ HOW_TO = """## How to use this skill
 
 1. Before your first reply in a conversation, read these files in full. They apply to every
    request:
+   - {intake} (the facts to ask for in a chat before you troubleshoot)
 {always}
 2. In the topic list at the end, pick the topics whose "Use when" matches the request and
    read their TOPIC.md. Read a topic's other files when its text points to them.
@@ -213,7 +216,8 @@ def load_skills() -> list:
 
 
 def load_package(skills: list) -> dict:
-    """Read and check package.yml: the chat skill's name and description, always_skills, chat_note."""
+    """Read and check package.yml: the chat skill's name and description, always_skills, chat_note
+    and chat_intake (a Markdown file that goes only into the chat skill, as INTAKE.md)."""
     if not PACKAGE_YML.exists():
         sys.exit(f"{rel(PACKAGE_YML)} is missing")
     raw = yaml.safe_load(PACKAGE_YML.read_text(encoding="utf-8")) or {}
@@ -221,6 +225,11 @@ def load_package(skills: list) -> dict:
     pkg = {"name": flat("name"), "description": flat("description"), "homepage": flat("homepage"),
            "always_skills": raw.get("always_skills") or [], "chat_note": flat("chat_note")}
     errors = []
+    intake = REPO / flat("chat_intake") if flat("chat_intake") else None
+    if not intake or intake.suffix != ".md" or not intake.is_file():
+        errors.append("chat_intake: the path of an existing .md file, such as chat/INTAKE.md")
+    else:
+        pkg["chat_intake"] = intake.read_text(encoding="utf-8")
     name, description = pkg["name"], pkg["description"]
     # Claude, ChatGPT and Gemini accept a skill name like this; Claude rejects these two words
     if not NAME_RE.match(name) or len(name) > 64 or "claude" in name or "anthropic" in name:
@@ -289,9 +298,12 @@ def topic_title(skill: dict) -> str:
     return match.group(0)[2:].strip() if match else skill["name"]
 
 
+INTAKE = "INTAKE.md"  # path of the chat intake inside the chat skill
+
+
 def package_files(skills: list, pkg: dict) -> dict:
     """Every file of the chat skill except SKILL.md, by path inside the skill folder."""
-    files, errors = {}, []
+    files, errors = {INTAKE: pkg["chat_intake"]}, []
     for s in skills:
         base = f"topics/{s['name']}"
         files[f"{base}/TOPIC.md"] = (TOPIC_HEADER.format(name=s["name"], description=s["description"])
@@ -331,7 +343,7 @@ def render_skill_md(skills: list, pkg: dict, rules: str, chash: str, single_file
     parts = [TITLE, VERSION_LINE.format(hash=chash, homepage=pkg["homepage"])]
     if single_file:
         parts.append(SINGLE_FILE_INTRO.format(name=pkg["name"]))
-    parts += [pkg["chat_note"], HOW_TO.format(always="\n".join(always)).strip()]
+    parts += [pkg["chat_note"], HOW_TO.format(intake=INTAKE, always="\n".join(always)).strip()]
     if missing:
         parts.append(NOT_INCLUDED.format(files=", ".join(missing)))
     parts += [rules.strip(), TOPICS_HEADING, "\n".join(topics)]

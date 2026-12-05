@@ -17,8 +17,56 @@ These files ship with this skill:
 - references/sources_index.json: docs slugs, videos, blog posts and integrations slugs, with
   url_templates. Build docs URLs with the customer's version.
 - references/github_paths.json: Checkmk source file paths per branch.
-- references/werks_index.jsonl: every werk with the patch level that fixed it per branch.
-  It is about 7 MB, so many tools cannot load it. Use it only if you can search files.
+
+## Werks: from the customer's major version on, for their edition and product
+
+A werk applies to the customer only if all three match. Check them in this order:
+1. Version: read werks from the customer's major version and later ones. The werk page
+   lists under "Versions" the first version of each major version that has it (for example
+   2.4.0p44, 2.5.0p22 and 3.0.0b1). Compare them with the customer's version (2.4.0p30):
+   - In the customer's major version, at or below their patch level: the customer already
+     has it. It cannot be the fix for a problem they still have, but it may explain a
+     changed behavior.
+   - In the customer's major version, above their patch level: the update to that patch
+     release (2.4.0p44) brings the fix.
+   - Only in later major versions: the customer's major version does not get the fix; the
+     lowest of those versions brings it (2.5.0p22, or 2.5.0 for a werk first in 2.5.0b1).
+     Name the major-version update and its effort (see cmk-version-lifecycle and
+     cmk-updates).
+   - Only in major versions older than the customer's: it does not apply; never cite it.
+   A version the page marks "Not yet released" cannot be installed yet: say that the fix
+   comes with it, and name the first released version with the fix, if there is one.
+   Without the patch level, say which patch release brings the fix and ask for the
+   customer's full version (2.4.0p30, not 2.4).
+2. Edition: the werk's edition must be the customer's or one the customer's edition
+   includes. Community werks apply to every edition; Pro werks to Pro, Ultimate, Ultimate
+   with Multi-Tenancy and Cloud (SaaS); Ultimate werks to Ultimate, Ultimate with
+   Multi-Tenancy and Cloud; Ultimate with Multi-Tenancy werks and Cloud werks only to that
+   edition. The werk page lists the editions next to each version. Older names: Raw is
+   Community, Enterprise is Pro, the self-hosted Cloud Edition (up to 2.3) is Ultimate, MSP
+   is Ultimate with Multi-Tenancy.
+3. Product: Checkmk (the software), Appliance or Cloud (SaaS Platform). Appliance werks carry
+   firmware versions (1.7.28): compare them with the appliance's firmware version the same
+   way. An appliance runs Checkmk, so Checkmk werks for its Checkmk version apply to it as
+   well.
+
+If the version, edition or product is not known: in a chat, ask for it before citing a werk
+(INTAKE.md). Otherwise cite only werks given to you with the request, or none.
+
+Where werks come from:
+- Werks given with the request (an automation may add a list already filtered by version,
+  edition and product, with a note on each about the customer's version): use only those,
+  and check their text against the problem.
+- With web access: https://werks.checkmk.com filters by Product, Edition and Major Version;
+  select the customer's major version and each later one. Or search
+  `site:checkmk.com/werk <error terms>`. Open https://checkmk.com/werk/<id> and check the
+  three points above before citing it.
+- Without web access and without a given list: cite no werk numbers, and troubleshoot from
+  the data as usual. In a chat, if the person asks whether a fix exists, say once that you
+  cannot look up werks here, and give them the steps: open https://werks.checkmk.com, set
+  Product, Edition and Major Version (theirs and each later one), and search for the error
+  text or the component; or turn on web search in the chat app and ask again.
+Cite only werks whose title and text explain this exact behavior.
 
 ## Workflow
 
@@ -26,8 +74,8 @@ These files ship with this skill:
    "agent controller registration"), the technology (vSphere, Azure, LDAP) and the
    customer's version.
 2. Look in the local indexes first: KB, docs, videos, blog, integrations catalog.
-3. Only if you can search or open web pages: look up werks, GitHub file and line, and docs
-   pages the index does not list. Keep it to a few lookups per ticket.
+3. Werks: see "Werks" above. Only if you can search or open web pages: look up GitHub file
+   and line, and docs pages the index does not list. Keep it to a few lookups per ticket.
 4. Verify (next section), then cite in the reply.
 
 ## Verification
@@ -35,11 +83,12 @@ These files ship with this skill:
 Without web access:
 - Cite KB articles, docs pages, videos, blog posts and integrations slugs only when they are
   in the local indexes.
-- Do not cite werk numbers or GitHub paths and line numbers. Describe the fix or the
-  component in words instead.
+- Do not cite GitHub paths and line numbers, nor werk numbers other than werks given to you
+  with the request. Describe the fix or the component in words instead.
 
 With web access:
-- Open https://checkmk.com/werk/<id> before citing a werk, including IDs from the local index.
+- Open https://checkmk.com/werk/<id> before citing a werk, and check its versions (and
+  whether they are released), editions and product (see "Werks").
 - Open a GitHub file on release/<customer's full version> to confirm the path and read the
   current line number before citing it.
 - Open a docs URL after converting it to the customer's version path, to confirm it exists.

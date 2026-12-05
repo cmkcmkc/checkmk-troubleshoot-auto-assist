@@ -49,6 +49,27 @@ reads the topics that match each request. The person chatting can be the custome
 support engineer who pastes a ticket: the skill then writes the reply to the customer and
 answers the engineer's own questions directly.
 
+Before it troubleshoots, the model sends a numbered form with the steps the conversation
+does not already answer (`INTAKE.md`, chat only). Each step says what to give, where to
+find it, the possible values and an example:
+
+1. Version to the patch level: 2.4.0p30, not 2.4 (Help > About Checkmk, or `omd version`);
+   on an appliance also the firmware version.
+2. Edition: Community, Pro, Ultimate, Ultimate with Multi-Tenancy or Cloud (SaaS), with the
+   former names (Raw, Enterprise, self-hosted Cloud, MSP) and the edition codes.
+3. Product: Checkmk, Checkmk Appliance or Checkmk Cloud.
+4. Platform: self-hosted (operating system and version), container (Docker, Podman,
+   Kubernetes, OpenShift), Checkmk Cloud (SaaS), virtual appliance or hardware appliance;
+   and whether the setup is distributed.
+5. to 11. Observed behavior, prerequisites and environment, expected behavior, a
+   one-sentence problem statement (with a template), the detailed problem statement,
+   screenshots and steps to reproduce.
+
+The model checks the answers and asks again only for what is missing, for example a version
+without its patch level. For a general question it asks only for what the answer depends
+on. It cites a werk only if it applies to the customer's version, edition and product: from
+their major version on, with the version that brings the fix.
+
 ### Claude (claude.ai, desktop app)
 
 1. Turn on code execution: Settings > Capabilities > *Code execution and file creation*. On
@@ -104,8 +125,10 @@ Gems are being replaced by skills; do not set up new Gems.
 
 - **Images:** screenshots are primary evidence. Use a model that reads images; a model
   without image input treats them as missing data, so extract their text first.
-- **Web access (optional):** lets the model check werks, docs pages and source code. Without
-  it, the skills cite only their local indexes.
+- **Web access (optional):** lets the model look up current werks on werks.checkmk.com, and
+  check docs pages and source code. Without it, the model still troubleshoots from the
+  conversation and the skills' local indexes, but cites no werk numbers; asked whether a fix
+  exists, it gives the person the steps to filter werks.checkmk.com themselves.
 - **Temperature, when you can set it:** 0 to 0.3. Gemini 3 models: keep the default of 1, as
   Google recommends.
 - **Only the conversation:** never add past tickets or other customers' data.
@@ -179,6 +202,22 @@ After the skills, tell the model how requests reach it, in the automation's own 
 reads the reply, whether it can browse or open files, and how attachments are given. Keep
 that out of the skills, because chat users get the same skill text.
 
+Werks: a model without web access cites only werks given to it with the request. To give it
+current ones, download Checkmk's werk list (`https://download.checkmk.com/all_werks.json`,
+updated daily) per request. Keep the werks that meet all of these:
+- `versions` include the customer's major version or a later one (for 2.3: 2.3, 2.4, 2.5).
+- The customer's edition includes the werk's `edition`. Community werks apply to every
+  edition. Pro werks apply to Pro, Ultimate, Ultimate with Multi-Tenancy and Cloud (SaaS).
+  Ultimate werks apply to Ultimate, Ultimate with Multi-Tenancy and Cloud. Ultimate with
+  Multi-Tenancy werks and Cloud werks apply only to that edition.
+- `product` matches: `cmk`; on an appliance also `cma`, by firmware version.
+Then pass the few that match the problem, each with its text. Add a note on whether the
+customer's version already has the fix, or which later patch or major version brings it.
+`https://download.checkmk.com/stable_downloads.json` lists the latest released version of
+each major version, so it shows which fixing versions are not yet released.
+The rule is in topic `cmk-references` (*Werks*). The chat intake (`INTAKE.md`) is not in the
+bundle: a ticket form gives those facts.
+
 Vendor APIs that run skills themselves (for example Anthropic's and OpenAI's skills APIs) can
 use `checkmk-troubleshoot-auto-assist.zip` instead of the bundle: upload it once and enable it
 for the requests.
@@ -220,6 +259,7 @@ Checkmk support engineer and request nothing it holds). Every reply must:
 | The reply rules | Only between the `consultant-core` markers in `.claude/skills/cmk-consultant-reply/SKILL.md`; the build copies them into every skill | Chat and automations |
 | Skills for every request | `always_skills` in `package.yml` (see below) | Chat, and automations that do not override it |
 | Name, description and chat note of the chat skill | `package.yml` | Chat |
+| What the model asks for in a chat before troubleshooting | `chat/INTAKE.md` (`chat_intake` in `package.yml`) | Chat only, as `INTAKE.md` |
 | How requests reach an automation | The automation itself, never the skills | That automation |
 
 Rules for skill text, so one text works everywhere:
@@ -229,7 +269,8 @@ Rules for skill text, so one text works everywhere:
 - Write each `description` to say *when* the skill applies, with the symptoms and words
   customers use: the router and the chat skill's topic list choose by it.
 - Reference files must be `.md`, `.json` or `.txt`; the build stops on other types. A file
-  over 150 KB is left out of the bundle and the chat skill (like `werks_index.jsonl`, 7 MB).
+  over 150 KB is left out of the bundle and the chat skill. Do not ship data that goes out of
+  date, such as a copy of the werk list: tell the model where to look it up instead.
 
 ### Skills for every request (`always_skills`)
 
@@ -268,11 +309,11 @@ twice. An automation that reads a bundle built before `always_skills` existed
 
 ### Build, test, release
 
-Every change, to a skill or to `package.yml`, follows the same steps. One build makes it
+Every change, to a skill, `package.yml` or `chat/INTAKE.md`, follows the same steps. One build makes it
 ready for chat and for automations.
 
 1. **Prepare once:** `pip install pyyaml` (Python 3.10 or newer).
-2. **Edit** on a branch: the skills in `.claude/skills/`, or `package.yml`.
+2. **Edit** on a branch: the skills in `.claude/skills/`, `package.yml`, or `chat/INTAKE.md`.
 3. **Build:**
    ```bash
    python3 scripts/build_skills_bundle.py
@@ -281,7 +322,7 @@ ready for chat and for automations.
    the chat skill against the upload limits of Claude, ChatGPT and Gemini (one SKILL.md, at
    most 100 files and 100 MB, only `.md`, `.json` and `.txt`), and rewrites `dist/`:
    - `dist/skills_bundle.json` for automations;
-   - `dist/checkmk-troubleshoot-auto-assist/`, `.zip` and `.md` for chat;
+   - `dist/checkmk-troubleshoot-auto-assist/`, `.zip` and `.md` for chat, with `INTAKE.md`;
    - `dist/system_prompt.md`.
 
    It prints the new content hash; a stop names the file and what to fix.

@@ -42,11 +42,12 @@
 ## Werks
 - Canonical source: https://checkmk.com/werks . Link a specific werk as
   https://checkmk.com/werk/12345 .
-- In the reply: "Werk #12345 (<title>) fixes this in <patch level> for your branch:
-  https://checkmk.com/werk/12345".
-- Verify before citing: open https://checkmk.com/werk/<id> and confirm it resolves, even for
-  IDs read from werks_index.jsonl. Never cite a werk number from memory. Without web access,
-  cite no werk numbers.
+- In the reply: "Werk #12345 (<title>) fixes this in <version>: https://checkmk.com/werk/12345".
+  <version> is a later patch release of the customer's major version, or, if their major
+  version has no fix, the first later major version that has it (see "Werks" in SKILL.md).
+- Verify before citing: open https://checkmk.com/werk/<id> and confirm it resolves. Never
+  cite a werk number from memory. Without web access, cite only werks given to you with the
+  request, otherwise no werk numbers.
 - Do not use the GitHub .werks directory.
 
 ## Integrations catalog

@@ -54,8 +54,18 @@ EOL wording:
 | Revamped OpenTelemetry + new metrics backend | 2.5.0 | Ultimate only |
 | Podman monitoring | 2.5.0 | |
 
-Note: from 2.5 the editions are named Checkmk Pro (cse), Checkmk Ultimate (cce) and Checkmk
-Ultimate with Multi-Tenancy (managed); older tickets may still say CRE/CEE/CCE/CME.
+Editions, with their codes up to 2.4 and from 2.5 (source: cmk/ccc/version.py; the new names
+appear from 2.4):
+| Edition | Former name | Code up to 2.4 | Code from 2.5 |
+|---|---|---|---|
+| Checkmk Community | Raw | cre | community |
+| Checkmk Pro | Enterprise | cee | pro |
+| Checkmk Ultimate | Cloud (self-hosted) | cce | ultimate |
+| Checkmk Ultimate with Multi-Tenancy | MSP (managed) | cme | ultimatemt |
+| Checkmk Cloud (SaaS) | - | cse | cloud |
+"Cloud" is ambiguous: up to 2.3 it names the self-hosted edition, now Ultimate; from 2.4 it
+names the SaaS. Each edition includes the features of the ones above it in this table, except
+that Cloud (the SaaS) builds on Ultimate, not on Ultimate with Multi-Tenancy.
 
 ## Appliance (CMA) OS base — derive, don't ask
 The appliance runs a fixed Debian base tied to firmware. Do NOT ask for OS/kernel on an appliance.
