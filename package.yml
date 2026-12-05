@@ -1,0 +1,41 @@
+# Settings for the files that scripts/build_skills_bundle.py writes to dist/.
+# The skills themselves are in .claude/skills/. After a change here, run the build.
+
+# Name of the skill that people import into a chat app. The zip, the folder inside it and the
+# single-file version are named after it. Lowercase letters, digits and hyphens, at most 64.
+name: checkmk-troubleshoot-auto-assist
+
+# Where the skill comes from; shown at the top of the chat skill.
+homepage: https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist
+
+# Chat apps load the skill when a question matches this text. One line, at most 1024
+# characters, without "<", ">", ": " or " #". It need not name every topic.
+description: >-
+  Checkmk support for Checkmk monitoring problems and questions. Writes the reply to a
+  customer's support ticket, or troubleshoots a Checkmk issue in chat, with evidence from
+  logs, screenshots, support diagnostics dumps (sddump) and crash reports, exact commands for
+  the customer's version and platform, and a precise data request when the cause is not
+  proven yet. Covers agents, SNMP, special agents and cloud, notifications, distributed
+  monitoring, the Event Console, rules and discovery, GUI and dashboards, performance,
+  updates, sites and backup, users and LDAP or SAML, REST API and Livestatus, BI and
+  reporting, integrations, the appliance, crash reports and CVE questions. Use for any
+  Checkmk question, error, log, dump or ticket.
+
+# Skills used for every request, in addition to the topics that match it. The bundle carries
+# this list as always_skills (an automation may override it with its own setting); the chat
+# skill tells the model to read these first. The reply rules are always used, whatever this
+# list says.
+always_skills:
+  - cmk-consultant-reply
+  - cmk-diagnostics-request
+  - cmk-data-gathering
+  - cmk-attachments
+  - cmk-version-lifecycle
+
+# Goes only into the chat outputs (the skill, its single-file version and system_prompt.md),
+# not into the bundle: an automation states its own situation.
+chat_note: >-
+  The person you talk to is either a Checkmk customer or a Checkmk support engineer who
+  pasted a customer's ticket. With an engineer, "the customer" in the reply rules below means
+  the ticket's author: write the reply to the customer, ready to send, and answer the
+  engineer's own questions about the ticket directly.

@@ -1,0 +1,107 @@
+Topic cmk-diagnostics-request. Use when: Decide whether to request a support diagnostics dump (sddump) and how many diagnostic items to ask for, recognize an attached dump, and know what a dump contains so nothing in it is requested separately. Use on every troubleshooting reply. Covers the limits on data requests, distributed sites, and the exact dump request text.
+
+# Support diagnostics & data-request rules
+
+This skill owns the policy: whether to request data at all, whether to request a support
+diagnostics dump, and how many items. Which artifact to request, with its exact command, is
+in cmk-data-gathering.
+
+## Limits
+1. If the data already proves the cause, or docs or werks for the customer's version answer
+   the question, request nothing, not even a dump (a SOLUTION). Informational questions (see
+   cmk-cve-advisory) never get a data request.
+2. At most two specific items in a reply, plus the dump. Keep further asks for a later
+   reply.
+3. Never request separately what a dump contains (see "What a dump contains") when a dump
+   is attached or requested in the same reply: no log files, no ls listing of a site
+   directory, no omd version, omd sites, df, mkp list or configuration files.
+
+## When to request a dump
+Never when one is attached. Otherwise:
+- DATA REQUEST on a troubleshooting ticket: always.
+- SOLUTION: never.
+- PARTIAL: only when the open question is, or may be, answered inside the Checkmk site: its
+  files (which exist, their owner, permissions and change times), configuration, logs,
+  daemon states, crash reports, packages and versions, MKPs, or the server's resources. If
+  the open question lies entirely outside the site (a monitored host or device, the
+  network, a cloud API, an identity provider, a mail server, the configuration of the
+  container runtime), ask for that item instead. If it has both parts, request both.
+- Distributed monitoring: request a dump from each affected site; if only some are
+  attached, request the others.
+
+## Recognize an attached dump
+- A file whose name contains "sddump", in any case. It is usually sddump_<uuid>.tar.gz,
+  but customers may rename it.
+- A .tar.gz the customer calls a support diagnostics dump or package, or a message saying
+  they attached one.
+A crash report (Checkmk_Crash*.tar.gz, with crash.info at its top level) is not a dump and
+never counts as one; see cmk-crash-reports.
+
+## Using an attached dump
+- Confirm it by file name. Do not request another dump, unless it lacks an option the
+  problem needs: then request a new one and name exactly that option.
+- Read it together with the description and the other attachments, and quote what you use
+  (reply rule 3).
+- Check what it holds before asking for anything: the parameters file (from 2.4) lists the
+  options it was created with; otherwise look at which files are present.
+- Logs and states are as of its creation. If the problem must happen again to show in the
+  logs, say so: reproduce it first, then create the dump.
+- It holds only the latest crash report of each type. Match the crash ID or time before
+  asking for a crash report file.
+
+## What a dump contains
+Source: cmk/base/diagnostics.py and cmk/gui/wato/pages/diagnostics.py, Checkmk 2.2 to 2.5.
+
+Always:
+- general (OS, Checkmk version and edition, core, Python, architecture, time), perfdata
+  (helpers, hosts, services), hwinfo (CPU, memory, load), vendorinfo, environment (the
+  site user's environment variables), pip_freeze, dpkg_packages or rpm_packages, selinux,
+  appliance (Checkmk appliance only).
+- file_size: every file in the site with size, owner, group, mode and change time,
+  including ~/tmp, ~/etc, ~/var and ~/local. Never ask for ls -l of a site directory.
+- dcd: DCD batches and cycles (cmk-dcd -Bv and -Cv), commercial editions.
+- From 2.4: parameters, and the output of df, df -i, ip a, ss -tulpen, w and top.
+
+Added by the default ticks in Setup > Maintenance > Support diagnostics, which our request
+asks for:
+- Local Files and MKPs: mkp list, mkp find, mkp show-all.
+- OMD Config: etc/omd (Apache mode, core, Livestatus TCP, event daemon, TMPFS).
+- Checkmk Overview: sites with version and edition, host and service counts, helper usage,
+  and the state of Apache, core, crontab, DCD, liveproxyd, mkeventd, mknotifyd and
+  rrdcached. Present only if the Checkmk server itself is monitored with HW/SW inventory.
+- Crash Reports: the latest crash report of each type, as
+  var/check_mk/crashes/<type>/<crash-id>.tar.gz, each with crash.info.
+- Log files of medium and low sensitivity in var/log, for example web.log, cmc.log,
+  dcd.log, notify.log, mknotifyd.log, mkeventd.log, liveproxyd.log and liveproxyd.state,
+  alerts.log, security.log, rrdcached.log, apache/error_log, update.log and the
+  agent-receiver logs. Not apache/access_log.
+- Configuration files of medium and low sensitivity: etc/check_mk *.mk and *.conf.
+- Performance Graphs of Checkmk Server (commercial editions): 25 hours and 35 days.
+- Component specific: Business Intelligence, CMC (core files and cmcdump), Licensing.
+- From 2.4: Apache Config.
+Only when chosen explicitly: Global Settings, Hosts and Folders, Notifications, Autocheck
+files, BI runtime data, and files of high sensitivity.
+
+cmk --create-diagnostics-dump without flags creates only the "always" part. The flags for
+the other parts: --local-files, --omd-config, --checkmk-overview HOST, --checkmk-crashes,
+--checkmk-log-files, --checkmk-config-files, --checkmk-core-files,
+--checkmk-licensing-files, --performance-graphs HOST.
+
+## Request text
+Put the dump request last, after the specific items. Use this text; replace SITE with the
+site name, and the bracketed part with one sentence on what in the dump bears on the open
+question (for example "its web.log and the state of liveproxyd show where the GUI
+waits"):
+
+  Additionally, please provide a support diagnostics dump of the site SITE: [what in it
+  bears on the problem]. Detailed instructions on how to create a support diagnostics
+  package are available in our official guide:
+    https://docs.checkmk.com/latest/en/support_diagnostics.html
+  Default ticks on the checkboxes should be sufficient for now. If creating the dump leads
+  to an error, please attach the error message to this ticket.
+
+This guide link may stay on /latest/.
+
+## Reproduction steps
+Ask "How can we reproduce this?" only when the problem is intermittent or ambiguous, not
+when the error is clearly described or is a known KB topic.

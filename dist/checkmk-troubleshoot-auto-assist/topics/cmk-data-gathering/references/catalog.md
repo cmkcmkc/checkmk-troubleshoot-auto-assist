@@ -1,0 +1,706 @@
+# Data-gathering recipe catalog
+
+One recipe per artifact. Copy the command VERBATIM — do not reconstruct it from memory.
+Substitute the real host / site / service name from the ticket before emitting.
+
+Legend:
+- **Runs as** — who executes it and where. Always state this in the reply.
+- **Proves** — the hypotheses it separates. If you cannot use this line, do not ask for it.
+- **Risk** — `read-only` | `writes` (changes config/state) | `impact` (interrupts monitoring).
+- **Sensitive** — may contain credentials/PII; tell the customer they may redact.
+- Version-dependent paths are marked; cross-check `platform-notes.md`.
+
+---
+
+## A. Baseline / whole-site
+
+### DIAG-DUMP — support diagnostics dump
+Runs as: customer, in the GUI. Risk: read-only. Sensitive: yes.
+Proves: environment, versions, site logs, config, every site file with owner, mode and
+change time, the latest crash report of each type — see "What a dump contains" in
+cmk-diagnostics-request. Recipes below marked "In a default dump" are not
+requested separately when a dump is attached or requested.
+File: `sddump_<uuid>.tar.gz` (customers may rename it; match `sddump` anywhere in the name).
+GUI: `Setup > Maintenance > Support diagnostics`, tick the defaults, Create dump, download.
+CLI equivalent (site user): `cmk --create-diagnostics-dump`
+Wording and the docs link live in `cmk-diagnostics-request` — follow that skill's policy.
+Distributed: one dump PER affected site.
+
+### DIAG-DUMP-OPTIONS — dump with a non-default option
+Runs as: customer, in the GUI. Risk: read-only. Sensitive: yes.
+Proves: the specific area the default dump omits. Ask for the OPTION, never a second dump
+"to be safe". Name exactly one:
+- `Local files and MKPs` → custom checks, MKP conflicts, "worked before the update"
+- `Performance Graphs of Checkmk Server` (commercial editions) → site performance tickets
+- `CMC (Checkmk Microcore)` → core/helper/scheduling tickets
+- `Notifications` → notification-rule tickets
+- `Business Intelligence` → BI aggregation tickets
+- `Licensing information` → licensing tickets
+- `Hosts and Folders`, `Global Settings` → rule/config-matching tickets
+- `Crash Reports` is ticked by default; on the command line it needs `--checkmk-crashes`
+CLI flags: `--local-files`, `--omd-config`, `--checkmk-overview HOST`, `--checkmk-crashes`,
+`--checkmk-config-files FILE,FILE…`, `--checkmk-log-files FILE,FILE…`,
+`--performance-graphs HOST`
+Example: `cmk --create-diagnostics-dump --local-files --omd-config --performance-graphs`
+Note the sensitivity sub-options (`Pack only Low sensitivity files`, `Pack only Medium and
+Low sensitivity files`) — if the customer refused a dump on data-protection grounds, offer
+these instead of dropping the request.
+
+### OMD-STATUS — site state and versions
+Runs as: site user. Risk: read-only.
+Proves: a stopped service vs a misbehaving one; version/edition mismatch across sites.
+```
+omd status --bare
+```
+Add `omd version` / `omd sites` only when the version or the site name is NOT already known
+from the ticket. In a default dump: versions, sites and daemon states (Checkmk Overview,
+if the server is inventoried).
+On a distributed setup run it on the central site AND the affected remote site.
+
+### OMD-DIFF — local modifications vs the version skeleton
+Runs as: site user. Risk: read-only.
+Proves: "it broke after the update" caused by a hand-edited file that was not merged.
+```
+omd diff
+```
+Add `omd config show` when the question is about ports, core, or enabled site services.
+
+### ANALYZE-CONFIG — built-in configuration analysis
+Runs as: customer, in the GUI. Risk: read-only.
+Proves: known-bad settings (helper counts, livestatus connections, encryption, deprecated
+plug-ins) without any file transfer — cheapest possible ask.
+GUI: `Setup > Maintenance > Analyze configuration` — screenshot the WARN/CRIT rows only.
+
+### SITE-LOG-TAR — manual archive of the site logs
+Runs as: site user. Risk: read-only. Sensitive: moderate. Size: can be large.
+Proves: anything the dump would show — use ONLY when the dump cannot be created (site
+won't start, dump errors out).
+```
+tar czf /tmp/site-logs-$(date +%F).tar.gz -C ~ var/log
+```
+Ask for the dump's error message too when the dump itself failed.
+
+### SYSTEM-JOURNAL — OS-level service failure
+Runs as: root on the Checkmk server. Risk: read-only.
+Proves: site start failures, OOM kills, systemd unit errors — invisible from inside the site.
+```
+journalctl -u omd --since "2 hours ago" --no-pager | tail -100
+dmesg -T | tail -50
+```
+
+### DISK-SNAPSHOT — space and inodes
+Runs as: root on the Checkmk server. Risk: read-only.
+Proves: "no space left on device", RRD write failures, failed activations, failed backups.
+```
+df -h
+df -i
+du -sh ~/var/check_mk/rrd ~/var/log ~/var/check_mk/core 2>/dev/null
+```
+
+### PROC-SNAPSHOT — CPU / memory at the moment of the problem
+Runs as: root on the Checkmk server, WHILE the problem is happening. Risk: read-only.
+Proves: which process burns the CPU (cmc vs apache vs fetcher vs rrdcached vs a plug-in).
+```
+top -b -n 1 -o %CPU | head -40
+ps -eo pid,ppid,user,pcpu,pmem,etime,cmd --sort=-pcpu | head -30
+free -m
+uptime
+```
+Always pair with the exact timestamp + timezone (see `REPRO-WINDOW`).
+
+### IO-SNAPSHOT — disk saturation
+Runs as: root on the Checkmk server, during the problem. Risk: read-only.
+Proves: RRD/IO bottleneck vs CPU bottleneck.
+```
+iostat -x 5 3
+vmstat 5 5
+```
+
+---
+
+## B. Agent — server side
+
+### AGENT-FETCH-SERVER — what the site actually receives
+Runs as: site user. Risk: read-only. Size: large for big hosts — gzip it.
+Proves: agent reachable and returning sections vs check-side processing problem.
+```
+cmk -d myhost123 > /tmp/agent-myhost123.txt 2>&1
+gzip /tmp/agent-myhost123.txt
+```
+With processing and full errors (this is the one to ask for when the Check_MK service is
+CRIT/UNKNOWN):
+```
+cmk --debug -vvn myhost123
+```
+`-d` = raw agent output, no processing. `-vvn` = fetch + check, verbose, no core submission.
+
+### SPECIAL-AGENT-CMD — how the host is actually fetched
+Runs as: site user. Risk: read-only.
+Proves: which datasource the host uses and with which parameters; catches "the rule does
+not apply to this host" in one line.
+```
+cmk -D myhost123 | head -20
+```
+Look for `Type of agent:` — `Program:` means a special agent / datasource program.
+
+### HOST-CONFIG-DUMP — effective configuration of one host
+Runs as: site user. Risk: read-only.
+Proves: which tags, labels, check parameters and rules actually resolved for this host —
+the answer to almost every "my rule does not match" ticket.
+```
+cmk -D myhost123
+```
+
+### DISCOVERY-DEBUG — why a service is not found
+Runs as: site user. Risk: read-only (`-I` alone does not activate anything; `-II` DOES
+rediscover and change the configuration — do not ask for `-II` casually).
+```
+cmk --debug -vvI myhost123
+```
+
+### INVENTORY-DEBUG / INVENTORY-FILES — HW/SW inventory
+Runs as: site user. Risk: read-only.
+Proves: inventory plug-in missing on the host vs inventory data discarded on the server.
+```
+cmk --debug -vvn myhost123
+ls -la ~/var/check_mk/inventory/myhost123*
+```
+Check the `Check_MK HW/SW Inventory` service state first; the plug-in interval defaults to
+14400 s, so "missing right after deployment" is often just timing.
+
+---
+
+## C. Agent — host side
+
+### AGENT-CTL-STATUS — registration and TLS state (2.1+)
+Runs as: root on the monitored Linux host / elevated PowerShell on Windows. Risk: read-only.
+Proves: unregistered / expired / duplicate registration vs network problem.
+```
+cmk-agent-ctl status --json
+```
+Windows:
+```
+& "C:\Program Files (x86)\checkmk\service\cmk-agent-ctl.exe" status --json
+```
+
+### AGENT-OUTPUT-LOCAL — agent output taken on the host itself
+Runs as: root on the monitored host. Risk: read-only. Size: large — gzip.
+Proves: agent produces data locally → the problem is transport/registration, not the agent.
+Linux, as the monitoring path really runs it (2.1+):
+```
+cmk-agent-ctl dump > /tmp/agent-dump.txt 2>&1
+```
+Plain agent script, with STDERR and executed shell commands (2.0 and older, or when the
+controller is not installed):
+```
+check_mk_agent -d > /tmp/agent-debug.txt 2>&1
+```
+
+### AGENT-PORT-TEST — is anything listening / reachable
+Runs as: root on the monitored host, then from the Checkmk server. Risk: read-only.
+Proves: firewall/socket problem vs agent problem.
+On the host:
+```
+ss -tulpn | grep 6556
+systemctl status check-mk-agent.socket cmk-agent-ctl-daemon
+```
+From the Checkmk server:
+```
+echo | nc 10.76.23.189 6556
+```
+A response of `16` means the TLS handshake started — the port is fine.
+
+### AGENT-CTL-REGISTER-DEBUG — registration failures
+Runs as: root on the monitored host. Risk: writes (creates a registration). Sensitive: yes
+(contains a user/password on the command line — tell the customer to redact).
+```
+cmk-agent-ctl -vv register --hostname myhost123 --server mycmkserver --site mysite --user agent_registration --password 'PASSWORD'
+```
+
+### AGENT-OUTPUT-WINDOWS — Windows agent output
+Runs as: elevated PowerShell on the Windows host. Risk: read-only.
+```
+& "C:\Program Files (x86)\checkmk\service\cmk-agent-ctl.exe" dump | Out-File -Encoding utf8 C:\Temp\agent-dump.txt
+```
+
+### AGENT-WIN-SHOWCONFIG — effective Windows agent configuration
+Runs as: elevated PowerShell. Risk: read-only.
+Proves: which of the three YAML layers actually won (default / bakery / user).
+```
+& "C:\Program Files (x86)\checkmk\service\check_mk_agent.exe" showconfig ps
+```
+Config layers, in precedence order:
+`C:\Program Files (x86)\checkmk\service\check_mk.yml` (read-only default) →
+`C:\ProgramData\checkmk\agent\bakery\check_mk.bakery.yml` →
+`C:\ProgramData\checkmk\agent\check_mk.user.yml`
+
+### AGENT-WIN-LOGS — Windows agent logs
+Runs as: customer on the Windows host. Risk: read-only.
+Path: `C:\ProgramData\checkmk\agent\log\` — `check_mk.log` is the live one.
+Ask them to zip the whole `log` directory; services involved: `check_mk_agent`,
+`cmk-agent-ctl-daemon`.
+
+### AGENT-PLUGIN-MANUAL — run one plug-in by hand
+Runs as: root on the monitored host. Risk: read-only (for read-only plug-ins).
+Proves: plug-in crash / missing dependency / permission problem vs Checkmk-side parsing.
+```
+/usr/lib/check_mk_agent/plugins/mk_oracle
+```
+Prefix the run with the same environment the agent uses if the plug-in reads a config file;
+ask for STDERR too:
+```
+/usr/lib/check_mk_agent/plugins/PLUGINNAME > /tmp/plugin-out.txt 2>&1
+```
+Windows plug-in directory: `C:\ProgramData\checkmk\agent\plugins`
+
+### AGENT-PLUGIN-CFG — plug-in configuration files
+Runs as: root on the monitored host. Risk: read-only. Sensitive: yes (DB credentials).
+Linux: `/etc/check_mk/` (e.g. `mk_oracle.cfg`, `mssql.ini`, `logwatch.cfg`)
+Windows: `C:\ProgramData\checkmk\agent\config\`
+Ask for the file with secrets redacted.
+
+### AGENT-PLUGIN-TIMING — plug-in makes the agent slow / time out
+Runs as: root on the monitored host. Risk: read-only.
+```
+time /usr/lib/check_mk_agent/plugins/PLUGINNAME > /dev/null
+```
+Compare against the fetcher timeout; a plug-in slower than the timeout truncates the whole
+agent output, which looks like "random sections missing".
+
+### LOGWATCH-STATE — log file monitoring
+Runs as: root on the monitored host. Risk: read-only.
+Proves: logwatch already consumed the lines (state file) vs pattern not matching.
+Plug-in on the server: `~/share/check_mk/agents/plugins/mk_logwatch.py`
+Config: Linux `/etc/check_mk/logwatch.cfg` · Windows `C:\ProgramData\checkmk\agent\config\logwatch.cfg`
+Example config on the server: `~/share/check_mk/agents/cfg_examples/logwatch.cfg`
+State: Linux `/var/lib/check_mk_agent/logwatch.state.*` and `/var/lib/check_mk_agent/logwatch-batches/`
+Windows `C:\ProgramData\checkmk\agent\state\` and `…\state\logwatch-batches\`
+
+### AGENT-UPDATER-STATE / BAKERY-LOG — automatic agent updates
+Runs as: root on the monitored host / site user on the server. Risk: read-only.
+Proves: updater cannot reach the site, certificate/TLS mismatch, or the bake failed.
+On the host, the updater's own state is reported by the `Check_MK Agent` service — ask for
+that service's full output first (a screenshot of the service detail page is enough).
+On the server, ask for the bakery/agent-updater area via `DIAG-DUMP-OPTIONS`
+(`Local files and MKPs` + `Checkmk Log files`).
+Relevant KB (via cmk-references): Agent Updater; TLS agent updater Windows 2.3.
+
+---
+
+## D. SNMP
+
+### SNMP-WALK — the walk
+Runs as: customer in the GUI, or site user. Risk: read-only. Size: large — gzip.
+Proves: the device does/doesn't expose the OIDs the check needs.
+GUI: `Monitor > All hosts > [host] > Check_MK service > hamburger menu > Download SNMP walk`
+CLI:
+```
+cmk -v --snmpwalk myswitch123
+```
+Result lands in `~/var/check_mk/snmpwalks/myswitch123`.
+
+### SNMP-DISCOVERY-DEBUG — why no services were found
+Runs as: site user. Risk: read-only.
+```
+cmk --debug -vvI myswitch123
+```
+
+### SNMP-CLI-PROBE — credentials and reachability outside Checkmk
+Runs as: site user on the Checkmk server. Risk: read-only. Sensitive: community string.
+Proves: SNMP itself is broken (ACL, community, v3 auth) vs Checkmk config is wrong.
+```
+snmpwalk -v2c -c COMMUNITY 10.1.2.3 .1.3.6.1.2.1.1
+snmpwalk -v3 -l authPriv -u USER -a SHA -A 'AUTHPASS' -x AES -X 'PRIVPASS' 10.1.2.3 .1.3.6.1.2.1.1
+```
+Ask them to redact the community/passwords.
+
+### SNMP-TRANSLATE — make a walk readable
+Runs as: site user. Risk: read-only.
+```
+cmk --snmptranslate myswitch123
+```
+Useful when the customer sends a numeric walk and the check expects a vendor MIB.
+
+---
+
+## E. Special agents / cloud / virtualization
+
+### SPECIAL-AGENT-DEBUG — run the datasource program by hand
+Runs as: site user. Risk: read-only. Sensitive: YES — the command line contains API
+credentials and the output contains API payloads.
+Proves: API-side error (auth, permissions, throttling, TLS) vs Checkmk parsing.
+Step 1 — get the exact command:
+```
+cmk -D myhost123 | grep -A2 "Type of agent"
+```
+Step 2 — run that command manually, appending `--debug --verbose`, capturing everything:
+```
+/omd/sites/mysite/share/check_mk/agents/special/agent_aws … --debug --verbose &> /omd/sites/mysite/tmp/debug/debug.txt
+```
+If `cmk -D` shows `Program stdin:`, pipe that content in:
+```
+echo '<stdin content>' | <program command> --debug --verbose &> /tmp/debug.txt
+```
+
+### VCR-TRACE — recorded API conversation
+Runs as: site user. Risk: read-only. Sensitive: YES — contains full API responses; the
+customer must review/redact before attaching.
+Proves: exactly which API call fails or returns unexpected data. This is THE artifact for
+AWS/Azure/GCP/VMware "no data / partial data / permission" tickets.
+Append `--vcrtrace TRACEFILE` to the manual run:
+```
+… --debug --verbose --vcrtrace /omd/sites/mysite/tmp/debug/vcrtrace.txt &> /omd/sites/mysite/tmp/debug/debug.txt
+```
+Trace directory by version:
+- 2.2.0p42 – 2.4.0p22: `/omd/sites/mysite/tmp/debug/`
+- 2.5.0 and newer: `/omd/sites/mysite/tmp/check_mk/debug/`
+Collect BOTH `debug.txt` and `vcrtrace.txt`.
+Reference (via cmk-references): KB "Debugging Checkmk Special Agents (Combined)".
+
+### PIGGYBACK-DATA — piggyback host mapping
+Runs as: site user. Risk: read-only.
+Proves: the source host emits piggyback data under a name that does not match a configured
+host — the cause of most "VMs/pods not appearing" tickets.
+```
+ls -la ~/tmp/check_mk/piggyback/
+ls -la ~/tmp/check_mk/piggyback/EXPECTED_HOSTNAME/
+```
+
+### RULE-SCREENSHOT — the rule as configured
+Runs as: customer, in the GUI. Risk: read-only. Sensitive: may show secrets — tell them to
+blur credential fields.
+Ask with the FULL navigation path, e.g.
+`Setup > Agents > VM, cloud, container > VMware ESX via vSphere > [the rule for this host]`
+Ask for the whole rule page including the conditions section, not a crop.
+
+---
+
+## F. Notifications
+
+### NOTIFY-LOG-FULL — the notification log at maximum verbosity
+Runs as: customer (setting) + site user (file). Risk: writes (log level change — tell them
+to set it back afterwards; it is verbose).
+Proves: rule matched / did not match, and what the plug-in returned.
+1. `Setup > General > Global settings > Notifications > Notification log level` →
+   `Full dump of all variables and command`
+2. Reproduce the alert (or wait for the next one) — note the exact time + timezone
+3. Collect `~/var/log/notify.log`
+4. Set the log level back to default
+For CMC-side "why was no notification triggered at all":
+`Global settings > Monitoring Core > Logging of the notification mechanics` → then `~/var/log/cmc.log`
+
+### NOTIFY-ANALYSE — replay without touching production
+Runs as: customer, in the GUI. Risk: read-only (the replay re-sends a test notification).
+Proves: which rule chain a real event took — often enough on its own, no log needed.
+GUI: `Setup > Analyze recent notifications` — screenshot the rule-matching table for the
+failed notification (green/grey indicators) and the notification context.
+
+### MKNOTIFYD-LOG — notification spooler (distributed / forwarded notifications)
+Runs as: site user. Risk: read-only.
+Files: `~/var/log/mknotifyd.log` and `~/var/log/mknotifyd.state` (state refreshes every 20 s).
+Default spooler port: 6555.
+
+### NOTIFY-SPOOL — stuck notifications
+Runs as: site user. Risk: read-only.
+```
+ls -la ~/var/check_mk/notify/spool/ ~/var/check_mk/notify/deferred/ ~/var/check_mk/notify/corrupted/
+```
+Anything in `deferred/` or `corrupted/` names the failing step directly. `backlog.mk` in
+`~/var/check_mk/notify/` holds the recent notification context.
+
+---
+
+## G. Event Console
+
+### EC-LOG-DEBUG — why a rule did not match
+Runs as: customer (setting) + site user (file). Risk: writes (very verbose — revert after).
+1. `Setup > Events > Event Console > Settings` → `Debug rule execution` = on
+2. Reproduce, note the timestamp
+3. Collect `~/var/log/mkeventd.log`
+4. Turn the setting off again
+
+### EC-TEST-EVENT — inject a known message
+Runs as: site user (pipe) or from the sending host (syslog). Risk: writes (creates an event).
+Proves: the EC receives and processes messages → the problem is upstream (network/device).
+```
+echo 'Your test message' > ~/tmp/run/mkeventd/events
+```
+From another host over syslog:
+```
+echo '<78>test message from support' | nc -w 0 -u CHECKMK_SERVER 514
+```
+Also available: the rule-pack simulator in `Setup > Events > Event Console > [rule pack]`,
+which tests matching against a sample message without creating an event.
+
+### EC-STATS — throughput and bottlenecks
+Runs as: customer, in the GUI. Risk: read-only.
+Add the `Event Console Performance` sidebar snap-in and screenshot it: messages/s, rule
+evaluations, events created/s, processing time per message.
+
+---
+
+## H. Crashes
+
+### CRASH-REPORT — the crash report file
+Runs as: customer, in the GUI. Risk: read-only. Sensitive: yes (contains config context).
+Proves: the exact traceback, the check parameters and the agent section that caused it.
+GUI: open the crashed service/page → `Crash report` → download the `.tar.gz`.
+File: `Checkmk_Crash*.tar.gz`, containing `crash.info`. It is not a support diagnostics dump
+(sddump). A default dump nests the latest crash report of each type: if an sddump is
+attached, check its `var/check_mk/crashes/` first; request this file only if the crash in
+question is not there.
+Full handling rules: see the `cmk-crash-reports` skill.
+
+### CRASH-PAGE-SHOT — the error page itself
+Runs as: customer. Risk: read-only.
+Ask for a full-window screenshot including the Crash ID and the complete traceback (scrolled
+out), not a crop of the first line.
+
+---
+
+## I. GUI / web / performance
+
+### HAR-FILE — browser-side network trace
+Runs as: customer, in the browser. Risk: read-only. Sensitive: YES — contains cookies and
+session tokens; tell them to attach it to the ticket only.
+Proves: which request is slow/failing, and whether it is server-side or rendering.
+Instruction: open DevTools (F12) → Network tab → tick "Preserve log" → reproduce → right
+click → `Save all as HAR with content`.
+Pair it with a screenshot of the browser Console tab if the page renders broken.
+
+### WEB-LOG — the GUI's own log
+Runs as: site user. Risk: read-only.
+File: `~/var/log/web.log` — GUI exceptions, LDAP debug output, REST API errors.
+In a default dump; request it separately only after a reproduction at a raised log level.
+Always ask for the timestamp window (see `REPRO-WINDOW`).
+
+### APACHE-LOG — site Apache
+Runs as: site user. Risk: read-only.
+Files under `~/var/log/apache/` (`error_log`, `access_log`).
+Relevant for 110-second timeouts, 502/503s, and high Apache memory — see the KB article
+"Troubleshooting 110 second timeouts and high memory consumption by apache" via cmk-references.
+
+### GUI-CONTEXT-SHOTS — the right screenshots
+Runs as: customer. Risk: read-only.
+A single cropped screenshot is usually not enough. Ask for the pair that shows intent vs
+result, and name both pages explicitly. Typical pairs:
+- broken view → the view AND `Customize > Views > [view] > edit` (its filters/columns)
+- wrong graph → the graph AND `Setup > Hosts > [host] > [service] > Parameters`
+- rule not matching → the rule AND the host's `Effective parameters` page
+- dashboard problem → the dashboard AND the dashlet's edit dialog
+Always ask for the full browser window (URL bar and breadcrumb visible) and the timestamp.
+
+### SELF-MON-GRAPHS — the site monitoring itself
+Runs as: customer, in the GUI. Risk: read-only.
+Proves: which subsystem saturates, over time — far better than one live snapshot.
+Ask for screenshots of these services on the Checkmk server's own host, over a window that
+contains the problem (4 h or 24 h):
+`Check_MK Helper Usage` / `Fetcher Helper Usage` / `Checker Helper Usage`,
+`OMD <site> performance`, `OMD <site> apache`, `Livestatus`, `CPU load`, `Memory`.
+If the site does not monitor itself, that is itself the first finding.
+
+### LIVESTATUS-STATUS — core/livestatus counters
+Runs as: site user. Risk: read-only.
+```
+lq "GET status"
+```
+Equivalent without `lq`:
+```
+printf "GET status\n" | unixcat ~/tmp/run/live
+```
+Reference (via cmk-references): KB "Debug Livestatus performance", KB "Livestatus queries".
+
+### LIVESTATUS-QUERY — a specific LQL question
+Runs as: site user. Risk: read-only.
+```
+lq "GET services\nColumns: host_name description state last_check\nFilter: host_name = myhost123"
+```
+Ask for the customer's failing query verbatim plus its error message — most LQL tickets are
+a header/column-name problem visible in the query itself.
+
+### RRD-INSPECT / RRD-LOG — graphs and metric storage
+Runs as: site user. Risk: read-only.
+```
+ls -la ~/var/check_mk/rrd/myhost123/
+du -sh ~/var/check_mk/rrd
+```
+Plus `~/var/log/rrdcached.log`. For "Error creating RRD: Too many links" see the KB article
+of that name via cmk-references. On 2.5+ check whether the site uses the new metrics
+backend before assuming per-service `.rrd` files exist (see `platform-notes.md`).
+
+---
+
+## J. Distributed monitoring
+
+### SITE-CONN-TEST — reach the remote site the way Checkmk does
+Runs as: site user on the CENTRAL site. Risk: read-only.
+Proves: network/proxy/TLS problem vs credentials vs remote-site outage.
+```
+curl -vk https://REMOTE_HOST/REMOTESITE/check_mk/login.py
+nc -zv REMOTE_HOST 6557
+```
+Ports in play: 6557 Livestatus (TCP), 5672 message broker (RabbitMQ, 2.4+),
+6555 notification spooler, 443/8000/8080 web.
+Also screenshot `Setup > General > Distributed monitoring` showing the Status column.
+
+### LIVEPROXY-LOG — livestatus proxy
+Runs as: site user on the central site. Risk: read-only.
+Files: `~/var/log/liveproxyd.log`, `~/var/log/liveproxyd.state` (refreshes every 5 s).
+In a default dump.
+Raise verbosity in the Livestatus proxy settings if the log is empty at default level.
+
+### SITES-MK — the connection definitions
+Runs as: site user. Risk: read-only. Sensitive: yes (may contain secrets).
+Files: `~/etc/check_mk/multisite.d/sites.mk`, `~/etc/check_mk/liveproxyd.mk`
+
+### DCD-LOG — dynamic host management
+Runs as: site user. Risk: read-only.
+File: `~/var/log/dcd.log`. Plus the per-connection Execution history: the clock icon in the
+Actions column of `Setup > Hosts > Dynamic host management`.
+In a default dump: `dcd.log`, and in every dump the DCD batches and cycles. With a dump
+attached or requested, ask only for the Execution history screenshot, if needed.
+Reference (via cmk-references): KB "Debug DCD issues".
+
+---
+
+## K. Users / authentication
+
+### LDAP-DEBUG — LDAP/AD sync
+Runs as: customer (setting) + site user (file). Risk: writes (log level — revert after).
+1. `Setup > General > Global settings > User management > LDAP debug logging` → on
+2. `Setup > Users > Users > Synchronize users` (or wait for the sync)
+3. Collect `~/var/log/web.log`
+4. Turn the setting off again
+Config files: `~/etc/check_mk/multisite.d/wato/user_connections.mk`
+
+### AUTH-CONN-SHOT — the connection test
+Runs as: customer, in the GUI. Risk: read-only.
+`Setup > Users > LDAP & Active Directory > [connection] > Save & test` — screenshot the full
+diagnosis output. For SAML, ask instead for a SAML-tracer / HAR of the login attempt
+(`HAR-FILE`) plus `~/var/log/web.log`.
+Reference (via cmk-references): KB "LDAPS certificate Issues", KB "Troubleshooting Azure
+SAML authentication failure".
+
+---
+
+## L. Updates / packages / licensing
+
+### UPDATE-LOG — the update itself
+Runs as: root on the Checkmk server. Risk: impact (this IS the update).
+Proves: which conflict or which `cmk-update-config` step failed.
+Ask for the FULL terminal output, captured:
+```
+omd -V 2.4.0p23 update mysite 2>&1 | tee /tmp/update.log
+```
+Plus `~/var/log/update.log` afterwards. If the failure was in the config-conversion step,
+ask for the `cmk-update-config` output specifically.
+State in the ask which exact version transition was attempted (from → to).
+
+### PRE-UPDATE-SHOT — what the conflict dialogue offered
+Runs as: customer. Risk: read-only.
+Screenshot / paste of the conflict prompts and the choices made (`Merged`, `Keep`, `Install`),
+and any `omd update --conflict=…` / `--skeleton=` / `--pre-flight=` options used.
+
+### MKP-LIST / LOCAL-DIR-TAR — extensions and local customisations
+Runs as: site user. Risk: read-only.
+Proves: an MKP or a `~/local/` file incompatible with the new version — the single most
+common cause of post-update breakage.
+```
+mkp list
+ls -laR ~/local/ | head -100
+```
+In a default dump: the MKP lists, and every file under `~/local` in the `file_size` list.
+For the files themselves:
+```
+tar czf /tmp/local-dir.tar.gz -C ~ local
+```
+
+### BACKUP-JOB-SHOT — backup / restore configuration and result
+Runs as: customer, in the GUI, plus site user for the log. Risk: read-only.
+Proves: target unreachable / out of space / encryption key missing vs a Checkmk-side error.
+Screenshot `Setup > Maintenance > Backup` showing the job list and the failed job's state,
+then open the job and screenshot its full output/log. Ask for the backup target
+configuration too (without the credentials). Pair with `DISK-SNAPSHOT` — a failed backup is
+a full filesystem more often than anything else.
+
+### LICENSE-SHOT — licensing state
+Runs as: customer, in the GUI. Risk: read-only.
+Screenshot `Setup > Maintenance > Licensing` including the state banner and the reported
+host/service counts. Licensing details are also in `DIAG-DUMP-OPTIONS`
+(`Licensing information`).
+
+---
+
+## M. API / integrations
+
+### REST-CURL-VERBOSE — reproduce the API call
+Runs as: customer, from the machine that makes the call. Risk: depends on the endpoint —
+for a failing GET it is read-only; never ask them to replay a failing POST/DELETE blindly.
+Sensitive: YES — the Authorization header contains the automation secret; tell them to
+redact it.
+```
+curl -v \
+  --request GET \
+  --write-out "\nxxx-status_code=%{http_code}\n" \
+  --header "Authorization: Bearer AUTOMATION_USER AUTOMATION_SECRET" \
+  --header "Accept: application/json" \
+  "http://myserver/mysite/check_mk/api/1.0/domain-types/host_config/collections/all"
+```
+Ask for the full request AND the full response body — the REST API returns a detailed JSON
+error object that usually names the field at fault. Pair with `WEB-LOG` for 500s.
+
+---
+
+## N. Appliance (CMA)
+
+### CMA-DUMP — appliance support diagnostics
+Runs as: customer, in the appliance web interface. Risk: read-only. Sensitive: yes.
+`Main menu > Support diagnostics` → enable `Disk performance` only for disk/IO issues →
+`Create dump` → download at the bottom of the page.
+This is SEPARATE from the site-level `DIAG-DUMP`. For a problem inside the monitoring site,
+ask for both; for firmware/hardware/device-access problems, the appliance dump alone.
+
+### CMA-LOGS — appliance logs
+Runs as: customer. Risk: read-only.
+`Main menu > View Log Files` in the appliance web interface. Note the system log is
+reinitialised on each boot — if the problem predates a reboot, the log is gone; say so
+instead of asking.
+Local console: Ctrl+Alt+F2 = system log, Ctrl+Alt+F3 = kernel messages, Ctrl+Alt+F1 = status.
+
+---
+
+## O. Config archives (only when nothing else will do)
+
+### WATO-CONFIG-TAR — targeted configuration archive
+Runs as: site user. Risk: read-only. Sensitive: yes. Size: moderate.
+Ask ONLY when the dump's config options are insufficient and you need the raw files.
+Name the narrowest directory that answers the question:
+```
+tar czf /tmp/wato-conf.tar.gz -C ~ etc/check_mk/conf.d/wato
+tar czf /tmp/wato-multisite.tar.gz -C ~ etc/check_mk/multisite.d/wato
+```
+Other targets, by question: `~/etc/check_mk/mkeventd.d/wato` (EC rules),
+`~/etc/check_mk/conf.d/wato/rules.mk` (rules only), `~/etc/apache/` (site Apache config),
+`~/var/check_mk/history` (alert/notification history).
+Never ask for "a zip of the site" — name the directory and say what you will look for in it.
+
+---
+
+## P. Universal, free add-ons (do not consume an item)
+
+### REPRO-WINDOW — make any log searchable
+Fold into the same sentence as the log request:
+"…and the exact date, time and timezone of the most recent occurrence, plus the host and
+service name it affected."
+Without this a log file is unusable. It costs the customer nothing.
+
+### REPRO-STEPS — only when genuinely ambiguous
+Ask "how can we reproduce this?" ONLY when the issue is intermittent or the description is
+ambiguous. Do not ask when the error is clearly described or is a known KB topic — it reads
+as not having read the ticket.
+
+### SCREENSHOT-SPEC — how to ask for an image
+Name the exact page by its full navigation path, ask for the full browser window (URL and
+breadcrumb visible), and say what must be visible in it ("including the Conditions section",
+"scrolled to show the whole traceback"). A screenshot request without a named page produces
+a useless crop.

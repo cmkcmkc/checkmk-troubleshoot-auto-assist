@@ -1,0 +1,3 @@
+{
+  "_note": "populate with scripts/refresh_github_paths.py; keyed by branch then file-basename -> [paths]. A branch that is absent, or a name that is not listed under it, means NO cached answer for that version — resolve it live (scoped WebSearch + WebFetch on release/<VERSION>) and never fall back to a path remembered from another version. Paths move between releases: e.g. the AWS constants are cmk/plugins/aws/constants.py on 2.4, and cmk/utils/aws_constants.py does not exist there at all."
+}

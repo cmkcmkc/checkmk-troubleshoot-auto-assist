@@ -2,7 +2,7 @@ name: skills-bundle
 
 on:
   pull_request:
-    paths: [".claude/skills/**", "dist/**", "scripts/build_skills_bundle.py"]
+    paths: [".claude/skills/**", "dist/**", "package.yml", "scripts/build_skills_bundle.py"]
   push:
     branches: [main]
     tags: ["skills-v*"]
@@ -16,7 +16,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pyyaml
-      # Fails the PR if a skill is invalid or dist/skills_bundle.json was not rebuilt
+      # Fails if a skill or package.yml is invalid, a copy of the reply rules differs, or dist/
+      # (bundle, chat skill folder, zip, single file, system prompt) was not rebuilt
       - run: python scripts/build_skills_bundle.py --check
 
   release:
@@ -27,8 +28,12 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      # A release page per skills version, with the files people download for other assistants.
-      # n8n does not need this; it reads dist/skills_bundle.json at the tag directly.
-      - run: gh release create "$GITHUB_REF_NAME" dist/skills_bundle.json dist/skills_all.md dist/system_prompt.md --generate-notes
+      # A release page per skills version, with the files the check job has just verified:
+      # the chat skill (zip), its single-file version, the system prompt and the bundle.
+      # Automations can also read dist/skills_bundle.json at the tag directly.
+      - run: |
+          hash=$(python3 -c "import json; print(json.load(open('dist/skills_bundle.json'))['content_hash'])")
+          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.md dist/skills_bundle.json \
+            --generate-notes --notes "Content hash: $hash (the version line at the top of SKILL.md shows the same)."
         env:
           GH_TOKEN: ${{ github.token }}
