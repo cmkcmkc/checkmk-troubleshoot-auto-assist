@@ -12,8 +12,6 @@ Priority data:
 - For firmware/OS/kernel CVE questions route to cmk-cve-advisory (appliance patched via
   firmware, never apt).
 
-Common KB (via cmk-references): Appliance category.
-
 ## Relevant docs (use the customer's version path)
 - https://docs.checkmk.com/latest/en/appliance_usage.html
 - https://docs.checkmk.com/latest/en/appliance_install_virt1.html

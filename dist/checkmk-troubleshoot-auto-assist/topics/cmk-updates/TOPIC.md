@@ -16,9 +16,6 @@ Priority data:
 Check the update matrix for supported version jumps and known regressions via werks. Call it
 a regression only when a verified werk matches the customer's version and symptom.
 
-Common KB (via cmk-references): Upgrade 2.3 to 2.4 "ui-job-scheduler" error, "cmk.influxdb"
-KeyError during update 2.2.0, "incompatible user IDs", "omd.service exited status=2".
-
 ## Relevant docs (use the customer's version path)
 - https://docs.checkmk.com/2.4.0/en/update.html
 - https://docs.checkmk.com/latest/en/update_major.html

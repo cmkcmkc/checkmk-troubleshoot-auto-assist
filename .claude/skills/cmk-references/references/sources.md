@@ -7,15 +7,13 @@ can search or open web pages; without it, use only the local indexes.
 ---
 
 ## KB articles
-The KB is a fixed allowlist in `references/kb_index.json`. Match the ticket's symptom or error
-against `articles[].keywords` and `title`. On a hit, build the URL from `_meta.url_template` and
-the entry's `page_id` (the Confluence page ID resolves without the title slug, so it survives
-retitling). Never cite a KB URL whose page_id is not in this file.
-- If no article matches but a category is relevant, the category page (category == "Category
-  pages") can serve as further reading.
-- Cite a KB article that describes a fix only when the ticket's data matches its symptom and
-  error text.
-- Cite nothing when nothing in the file is related; cite the docs instead.
+Live only, no local list: see "KB articles" in SKILL.md.
+- Given with the request: copy the URL exactly as given.
+- With web access: search `site:checkmk.atlassian.net/wiki/spaces/KB <terms>`, open the page,
+  and take a section anchor only from the page's table of contents.
+- Without either: no KB link.
+- Only a section that solves the problem or gives the steps for requested data; never a
+  category page or the KB home page. Otherwise cite nothing.
 
 ## Documentation (docs.checkmk.com)
 Usually the highest-yield source.

@@ -11,10 +11,6 @@ Priority data:
 - For licensing: edition + registration state (see cmk-version-lifecycle for edition names).
 - For MKPs: which package misbehaves (`mkp list` is in a default dump).
 
-Common KB (via cmk-references): Licensing & Customer Portal, "no space left on device",
-"omd.service exited status=2 INVALIDARGUMENT", Apache service not starting,
-Error running automation call restart.
-
 ## Relevant docs (use the customer's version path)
 - https://docs.checkmk.com/2.3.0/en/omd_basics.html
 - https://docs.checkmk.com/2.3.0/en/cmk_processes.html

@@ -17,9 +17,6 @@ assignment, disabled rules, and known method-specific breakages (e.g. Jira API c
 Name one to the customer only when notify.log, the notification analysis or a rule
 screenshot shows it.
 
-Common KB (via cmk-references): Notifications category, Custom notification attributes,
-Notifications not working due to multiple tagIDs, Jira notifications not working.
-
 ## Relevant docs (use the customer's version path)
 - https://docs.checkmk.com/2.3.0/en/notifications.html
 - https://docs.checkmk.com/2.3.0/en/notification_rules.html

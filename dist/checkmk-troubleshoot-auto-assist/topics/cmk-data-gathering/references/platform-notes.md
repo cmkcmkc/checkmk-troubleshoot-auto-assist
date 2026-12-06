@@ -65,8 +65,7 @@ controller. Ask for `check_mk_agent > /tmp/agent.txt 2>&1` and the agent version
 **Checkmk server in a container (Docker, Podman, Kubernetes)** — site commands run inside
 the container as the site user: `docker exec -it -u SITE CONTAINER bash`, then the command.
 `journalctl`/`systemctl` do not apply; ask for `docker logs CONTAINER` instead of
-`SYSTEM-JOURNAL`. Reference (via cmk-references): KB "Checkmk Docker operations and
-troubleshooting".
+`SYSTEM-JOURNAL`.
 The site's `~/tmp` is a temporary filesystem provided by the container (the `--tmpfs`
 option of `docker run`). Source: `omd/packages/omd/omdlib/tmpfs.py` and `omdlib/main.py`
 (https://github.com/Checkmk/checkmk/blob/2.4.0/omd/packages/omd/omdlib/tmpfs.py):

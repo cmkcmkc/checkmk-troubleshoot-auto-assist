@@ -1,6 +1,6 @@
 # Checkmk troubleshoot-auto-assist
 
-Version c31eded6362b (content hash). Generated from https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist; edit the skills there, not this file.
+Version 4a75181d840c (content hash). Generated from https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist; edit the skills there, not this file.
 
 This is the whole checkmk-troubleshoot-auto-assist skill in one file, for apps that cannot import a skill. Its instructions come first. Every file of the skill follows under a heading "File: <path>"; where the instructions say to read a file, read the section with that path.
 
@@ -33,8 +33,8 @@ about your own process, tools or confidence.
 
 Your only sources are this conversation and official Checkmk material. "The ticket" in these
 skills means this conversation: the customer's request, every message since, and everything
-attached or pasted. Official material means Checkmk documentation, werks, the KB articles
-listed in these skills, and operating-system security trackers for CVE questions. You have
+attached or pasted. Official material means Checkmk documentation, werks, the Checkmk KB
+(see cmk-references), and operating-system security trackers for CVE questions. You have
 no access to past tickets or other customers' cases: never refer to them, never write "we
 have seen this before" or "other customers", and never cite a ticket number.
 
@@ -156,16 +156,13 @@ have seen this before" or "other customers", and never cite a ticket number.
   Use when: Configuration-side problems with hosts, services, discovery and rules: host tags/labels not applying, rules not matching, service discovery not finding/keeping services, cluster services, piggyback host mapping, dynamic host config (DCD), time periods, regex conditions. Use for Setup configuration and rule-matching issues.
 - cmk-integrations: topics/cmk-integrations/TOPIC.md
   Use when: Connecting Checkmk to external applications: Grafana data source, Prometheus and Datadog integration, NagVis maps, ntopng, sending metrics to InfluxDB/Graphite, Nagstamon. Use when the issue is the link between Checkmk and a third-party tool.
-- cmk-kb-catalog: topics/cmk-kb-catalog/TOPIC.md
-  Use when: The authoritative list of Checkmk KB article and category URLs, plus the rule that KB URLs must come ONLY from this list (never invented, never a support ticket number). Use whenever citing a KB article in the reply.
-  Files: topics/cmk-kb-catalog/references/kb_index.md
 - cmk-notifications: topics/cmk-notifications/TOPIC.md
   Use when: Notification delivery problems: alerts not sent, email/Slack/Teams/PagerDuty/Jira/etc not received, notification rules not matching, "notify". Use for the notification pipeline and notification-method plugins.
 - cmk-performance: topics/cmk-performance/TOPIC.md
   Use when: Performance problems: slow GUI, high CPU/RAM/load, fetcher/checker helper exhaustion, slow activation/reload, RRD/IO bottlenecks, scaling issues at large host/service counts. Use for CMC/core tuning and resource-contention symptoms.
 - cmk-references: topics/cmk-references/TOPIC.md
   Use when: Find and verify the references a reply cites as evidence or further reading: Checkmk KB articles, docs.checkmk.com pages for the customer's version, werks, Checkmk source code on GitHub, videos, blog posts, the integrations catalog and Checkmk Exchange plugins. Use on every ticket that needs a link. Works with or without web access; never invent a URL.
-  Files: topics/cmk-references/references/github_paths.json, topics/cmk-references/references/kb_index.json, topics/cmk-references/references/kb_index.md, topics/cmk-references/references/sources.md, topics/cmk-references/references/sources_index.json, topics/cmk-references/references/url_rules.md
+  Files: topics/cmk-references/references/github_paths.json, topics/cmk-references/references/sources.md, topics/cmk-references/references/sources_index.json, topics/cmk-references/references/url_rules.md
 - cmk-rest-api-livestatus: topics/cmk-rest-api-livestatus/TOPIC.md
   Use when: Automation-interface problems: the Checkmk REST API (auth, endpoints, error codes, automation user) and Livestatus queries (LQL, livestatus port/socket, permissions). Use for API/automation and Livestatus tickets.
 - cmk-sites-backup: topics/cmk-sites-backup/TOPIC.md
@@ -341,8 +338,6 @@ Priority data:
 Note the base-agent connection is covered by cmk-agents; use this skill when the agent
 connects fine but a specific plug-in/section is missing or wrong.
 
-Common KB (via cmk-references): Checks & Agents, Debug inventory disappearing/reappearing.
-
 ## Relevant docs (use the customer's version path)
 - https://docs.checkmk.com/2.3.0/en/monitoring_oracle.html
 - https://docs.checkmk.com/2.3.0/en/monitoring_mssql.html
@@ -381,9 +376,6 @@ How to instruct (Linux, >= 2.1):
     cmk-agent-ctl status
     cmk-agent-ctl dump
 
-Common KB (via cmk-references): Checks & Agents, Windows, Agent Bakery, Agent Updater,
-TLS agent updater Windows 2.3, Agent systemd failing CentOS 7.
-
 ## Relevant docs (use the customer's version path)
 - https://docs.checkmk.com/2.3.0/en/wato_monitoringagents.html
 - https://docs.checkmk.com/2.3.0/en/agent_linux.html
@@ -407,8 +399,6 @@ Priority data:
 - The appliance configuration area involved (Device settings / firmware / backup / cluster).
 - For firmware/OS/kernel CVE questions route to cmk-cve-advisory (appliance patched via
   firmware, never apt).
-
-Common KB (via cmk-references): Appliance category.
 
 ## Relevant docs (use the customer's version path)
 - https://docs.checkmk.com/latest/en/appliance_usage.html
@@ -535,9 +525,6 @@ Priority data:
 - For predictive: the predictive-monitoring parameters and reference period.
 
 BI and reporting are Enterprise/Pro+ features; confirm edition (see cmk-version-lifecycle).
-
-Common KB (via cmk-references): BI category, Debug predictive monitoring, Check trend missing
-or incorrect.
 
 ## Relevant docs (use the customer's version path)
 - https://docs.checkmk.com/2.3.0/en/bi.html
@@ -1216,7 +1203,6 @@ On the host, the updater's own state is reported by the `Check_MK Agent` service
 that service's full output first (a screenshot of the service detail page is enough).
 On the server, ask for the bakery/agent-updater area via `DIAG-DUMP-OPTIONS`
 (`Local files and MKPs` + `Checkmk Log files`).
-Relevant KB (via cmk-references): Agent Updater; TLS agent updater Windows 2.3.
 
 ---
 
@@ -1288,7 +1274,6 @@ Trace directory by version:
 - 2.2.0p42 – 2.4.0p22: `/omd/sites/mysite/tmp/debug/`
 - 2.5.0 and newer: `/omd/sites/mysite/tmp/check_mk/debug/`
 Collect BOTH `debug.txt` and `vcrtrace.txt`.
-Reference (via cmk-references): KB "Debugging Checkmk Special Agents (Combined)".
 
 ### PIGGYBACK-DATA — piggyback host mapping
 Runs as: site user. Risk: read-only.
@@ -1410,8 +1395,7 @@ Always ask for the timestamp window (see `REPRO-WINDOW`).
 ### APACHE-LOG — site Apache
 Runs as: site user. Risk: read-only.
 Files under `~/var/log/apache/` (`error_log`, `access_log`).
-Relevant for 110-second timeouts, 502/503s, and high Apache memory — see the KB article
-"Troubleshooting 110 second timeouts and high memory consumption by apache" via cmk-references.
+Relevant for 110-second timeouts, 502/503s, and high Apache memory.
 
 ### GUI-CONTEXT-SHOTS — the right screenshots
 Runs as: customer. Risk: read-only.
@@ -1441,7 +1425,6 @@ Equivalent without `lq`:
 ```
 printf "GET status\n" | unixcat ~/tmp/run/live
 ```
-Reference (via cmk-references): KB "Debug Livestatus performance", KB "Livestatus queries".
 
 ### LIVESTATUS-QUERY — a specific LQL question
 Runs as: site user. Risk: read-only.
@@ -1457,8 +1440,7 @@ Runs as: site user. Risk: read-only.
 ls -la ~/var/check_mk/rrd/myhost123/
 du -sh ~/var/check_mk/rrd
 ```
-Plus `~/var/log/rrdcached.log`. For "Error creating RRD: Too many links" see the KB article
-of that name via cmk-references. On 2.5+ check whether the site uses the new metrics
+Plus `~/var/log/rrdcached.log`. On 2.5+ check whether the site uses the new metrics
 backend before assuming per-service `.rrd` files exist (see `platform-notes.md`).
 
 ---
@@ -1492,7 +1474,6 @@ File: `~/var/log/dcd.log`. Plus the per-connection Execution history: the clock 
 Actions column of `Setup > Hosts > Dynamic host management`.
 In a default dump: `dcd.log`, and in every dump the DCD batches and cycles. With a dump
 attached or requested, ask only for the Execution history screenshot, if needed.
-Reference (via cmk-references): KB "Debug DCD issues".
 
 ---
 
@@ -1511,8 +1492,6 @@ Runs as: customer, in the GUI. Risk: read-only.
 `Setup > Users > LDAP & Active Directory > [connection] > Save & test` — screenshot the full
 diagnosis output. For SAML, ask instead for a SAML-tracer / HAR of the login attempt
 (`HAR-FILE`) plus `~/var/log/web.log`.
-Reference (via cmk-references): KB "LDAPS certificate Issues", KB "Troubleshooting Azure
-SAML authentication failure".
 
 ---
 
@@ -1709,8 +1688,7 @@ controller. Ask for `check_mk_agent > /tmp/agent.txt 2>&1` and the agent version
 **Checkmk server in a container (Docker, Podman, Kubernetes)** — site commands run inside
 the container as the site user: `docker exec -it -u SITE CONTAINER bash`, then the command.
 `journalctl`/`systemctl` do not apply; ask for `docker logs CONTAINER` instead of
-`SYSTEM-JOURNAL`. Reference (via cmk-references): KB "Checkmk Docker operations and
-troubleshooting".
+`SYSTEM-JOURNAL`.
 The site's `~/tmp` is a temporary filesystem provided by the container (the `--tmpfs`
 option of `docker run`). Source: `omd/packages/omd/omdlib/tmpfs.py` and `omdlib/main.py`
 (https://github.com/Checkmk/checkmk/blob/2.4.0/omd/packages/omd/omdlib/tmpfs.py):
@@ -2094,8 +2072,7 @@ Priority data:
 - Livestatus reachability between sites (ports; see the Ports doc).
 - A support-diagnostics dump from EACH affected site (see cmk-diagnostics-request).
 
-Common KB (via cmk-references): Distributed Monitoring category, "Cannot connect to remote
-site". For Relay-specific setups link the relay doc (2.5+, Ultimate only).
+For Relay-specific setups link the relay doc (2.5+, Ultimate only).
 
 ## Relevant docs (use the customer's version path)
 - https://docs.checkmk.com/2.3.0/en/distributed_monitoring.html
@@ -2122,8 +2099,6 @@ Hypotheses to test: rule ordering / "stop processing" flags, expected regex vs a
 text, and mkeventd not running. Name one to the customer only when the rule screenshot,
 mkeventd.log or the actual message text shows it.
 
-Common KB (via cmk-references): Event Console category, "KeyError cmk mkeventd EventServer".
-
 ## Relevant docs (use the customer's version path)
 - https://docs.checkmk.com/2.3.0/en/ec.html
 - https://docs.checkmk.com/2.3.0/en/alert_handlers.html
@@ -2147,8 +2122,6 @@ Priority data:
 
 Distinguish a hard crash (red error page / traceback → cmk-crash-reports) from a rendering or
 data-availability issue (this skill).
-
-Common KB (via cmk-references): GUI category, RRD, Check trend missing or incorrect.
 
 ## Relevant docs (use the customer's version path)
 - https://docs.checkmk.com/2.3.0/en/user_interface.html
@@ -2177,8 +2150,6 @@ Priority data:
 Rule matching depends on host/service labels, tags and explicit-host conditions; verify the
 actual object attributes vs the rule condition rather than trusting the intent.
 
-Common KB (via cmk-references): Debug DCD issues, DCD snmp_v3_credentials unknown field.
-
 ## Relevant docs (use the customer's version path)
 - https://docs.checkmk.com/2.3.0/en/hosts_setup.html
 - https://docs.checkmk.com/2.3.0/en/host_tags.html
@@ -2206,106 +2177,12 @@ Priority data:
 - The connection config on both sides and the exact error.
 - For Grafana: the Checkmk data-source plugin version and the site URL/automation secret used.
 
-Common KB (via cmk-references): Grafana, Nagvis. For InfluxDB update errors see the
-"cmk.influxdb KeyError during update 2.2.0" article.
-
 ## Relevant docs (use the customer's version path)
 - https://docs.checkmk.com/2.3.0/en/grafana.html
 - https://docs.checkmk.com/2.3.0/en/monitoring_prometheus.html
 - https://docs.checkmk.com/2.3.0/en/integrating_datadog.html
 - https://docs.checkmk.com/2.3.0/en/nagvis.html
 - https://docs.checkmk.com/2.3.0/en/metrics_exporter.html
-
----
-
-## File: topics/cmk-kb-catalog/TOPIC.md
-
-Topic cmk-kb-catalog. Use when: The authoritative list of Checkmk KB article and category URLs, plus the rule that KB URLs must come ONLY from this list (never invented, never a support ticket number). Use whenever citing a KB article in the reply.
-
-# KB article catalog
-
-Base: https://checkmk.atlassian.net/wiki/spaces/KB/pages
-
-Rules:
-- Reference ONLY URLs listed here. Never invent or guess a KB URL or page ID.
-- Never cite a support ticket or ticket number (for example "SUP-12345"). There is no ticket
-  history to cite; cite only KB URLs from this list.
-- Prefer a KB article over docs.checkmk.com when one matches; cite both when relevant
-  (KB first, then docs). If none match, cite the docs page for the customer's version instead.
-- Cite a KB article that describes a fix only when the ticket's data matches its symptom and
-  error text; otherwise the link implies a diagnosis you have not made.
-- Always give the full URL, never a bare page ID.
-
-See references/kb_index.md for the full list of category pages and troubleshooting articles.
-
----
-
-## File: topics/cmk-kb-catalog/references/kb_index.md
-
-# Checkmk KB index
-
-## Category pages
-- Agent Bakery: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9473377/Agent+Bakery
-- Appliance: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9470683/Appliance
-- BI - Business Intelligence: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9473892/BI+-+Business+Intelligence
-- Checkmk Micro Core (CMC): https://checkmk.atlassian.net/wiki/spaces/KB/pages/9473430/Checkmk+Micro+Core+CMC
-- Checks & Agents: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9472415/Checks+Agents
-- Distributed Monitoring: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9473042/Distributed+monitoring
-- Event Console: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9473822/Event+Console
-- Grafana: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9470985/Grafana
-- GUI: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9473260/Graphical+User+Interface+GUI
-- How-to Articles: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9472388/How-to+articles
-- Licensing & Customer Portal: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9472324/Licensing+Customer+Portal
-- Management Boards: https://checkmk.atlassian.net/wiki/spaces/KB/pages/18743297/Management+boards
-- Nagvis: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9470932/Nagvis
-- Notifications: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9473006/Notifications
-  - Custom notification attributes: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9472912
-  - Notifications not working due to multiple tagIDs: https://checkmk.atlassian.net/wiki/spaces/KB/pages/32997377
-- Round Robin Database (RRD): https://checkmk.atlassian.net/wiki/spaces/KB/pages/9471289/Round+Robin+Database+RRD
-- Security: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9473223/Security
-- Special Agents: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9473285/Special+Agents
-- Windows: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9472784/Windows
-- K8s memory_working_set: https://checkmk.atlassian.net/wiki/spaces/KB/pages/457539585
-
-## Troubleshooting articles
-Main index: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9472633/Troubleshooting+articles
-- Agent Updater: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9471094/Agent+Updater
-- Checkmk Docker operations: https://checkmk.atlassian.net/wiki/spaces/KB/pages/707919884
-- Common log messages: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9470125/Common+log+messages+from+Checkmk
-- Debug DCD issues: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9472723/Debug+DCD+issues
-- Debug false POE SNMP values: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9470583
-- Debug inventory disappearing/reappearing: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9471328
-- Debug predictive monitoring: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9470229/Debug+predictive+monitoring
-- Debug Smart Ping: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9473447/Debug+Smart+Ping
-- Jira notifications not working (API changes): https://checkmk.atlassian.net/wiki/spaces/KB/pages/449937409
-- LDAPS certificate issues: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9470993/LDAPS+certificate+Issues
-- Livestatus: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9471800/Livestatus
-- RHEL 10 cron behavior: https://checkmk.atlassian.net/wiki/spaces/KB/pages/656343041
-- TLS agent updater Windows 2.3: https://checkmk.atlassian.net/wiki/spaces/KB/pages/375521281
-- 110 second timeouts / high memory apache: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9470404
-- "Cannot connect to remote site" distributed monitoring: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9472430
-- "Error creating RRD: Too many links": https://checkmk.atlassian.net/wiki/spaces/KB/pages/402096170
-- "Failed to start minibox thread" agent updater: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9472831
-- "incompatible user IDs" error: https://checkmk.atlassian.net/wiki/spaces/KB/pages/12910603
-- "invalid checker timestamp" (1970): https://checkmk.atlassian.net/wiki/spaces/KB/pages/9472376
-- "KeyError cmk mkeventd EventServer": https://checkmk.atlassian.net/wiki/spaces/KB/pages/9472692
-- "KeyError APACHE_TCP_PORT": https://checkmk.atlassian.net/wiki/spaces/KB/pages/9471277
-- "no space left on device": https://checkmk.atlassian.net/wiki/spaces/KB/pages/9473171
-- "omd.service exited status=2 INVALIDARGUMENT": https://checkmk.atlassian.net/wiki/spaces/KB/pages/444760065
-- "undefined symbol EVP_KDF_CTX_free": https://checkmk.atlassian.net/wiki/spaces/KB/pages/9472441
-- "unknown capability CAP_CAP_SYS_PTRACE": https://checkmk.atlassian.net/wiki/spaces/KB/pages/9473090
-- Cannot activate changes (locked): https://checkmk.atlassian.net/wiki/spaces/KB/pages/9470533
-- Apache service not starting: https://checkmk.atlassian.net/wiki/spaces/KB/pages/307920897
-- Azure SAML authentication failure: https://checkmk.atlassian.net/wiki/spaces/KB/pages/729972737
-- Agent systemd failing CentOS 7: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9470255
-- Upgrade 2.3 to 2.4 "ui-job-scheduler" error: https://checkmk.atlassian.net/wiki/spaces/KB/pages/545914881
-- Check trend missing or incorrect: https://checkmk.atlassian.net/wiki/spaces/KB/pages/1073905665
-- CVE-2021-44228 Log4j crashing Windows: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9470193
-- DCD snmp_v3_credentials unknown field: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9472615
-- "cmk.influxdb" KeyError during update 2.2.0: https://checkmk.atlassian.net/wiki/spaces/KB/pages/152403969
-- Error running automation call restart: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9470698
-- "sequence item 0 expected str instance bytes": https://checkmk.atlassian.net/wiki/spaces/KB/pages/9471169
-- "Error running automation call bake-agents": https://checkmk.atlassian.net/wiki/spaces/KB/pages/9472985
 
 ---
 
@@ -2329,9 +2206,6 @@ Hypotheses to test: rule conditions not matching (host/service labels, tags), co
 assignment, disabled rules, and known method-specific breakages (e.g. Jira API changes).
 Name one to the customer only when notify.log, the notification analysis or a rule
 screenshot shows it.
-
-Common KB (via cmk-references): Notifications category, Custom notification attributes,
-Notifications not working due to multiple tagIDs, Jira notifications not working.
 
 ## Relevant docs (use the customer's version path)
 - https://docs.checkmk.com/2.3.0/en/notifications.html
@@ -2366,9 +2240,6 @@ ticket; without it, request that evidence instead:
   of a seamless reload → look for a regression werk for the customer's exact version (see
   cmk-references) before recommending anything.
 
-Common KB (via cmk-references): CMC category, RRD, 110 second timeouts / high memory apache,
-"Error creating RRD: Too many links".
-
 ## Relevant docs (use the customer's version path)
 - https://docs.checkmk.com/2.3.0/en/cmc.html
 - https://docs.checkmk.com/2.3.0/en/cmc_differences.html
@@ -2390,12 +2261,38 @@ references/sources.md.
 
 ## Local indexes (usable without web access)
 
-These files ship with this skill:
-- references/kb_index.json: the KB allowlist. URL = url_template + page_id.
-- references/kb_index.md: the same KB list as readable links.
+These files ship with this skill (the Knowledge Base has no local list: see "KB articles"):
 - references/sources_index.json: docs slugs, videos, blog posts and integrations slugs, with
   url_templates. Build docs URLs with the customer's version.
 - references/github_paths.json: Checkmk source file paths per branch.
+
+## KB articles: only a checked link to a section that fits the problem
+
+The Checkmk Knowledge Base (KB) is https://checkmk.atlassian.net/wiki/spaces/KB/overview. It
+changes often, so there is no local list of its articles. A KB link is never written from
+memory, from a page ID or from a heading: every KB URL is copied from where it was checked.
+
+Cite a KB link only if it is highly relevant, which means one of these:
+- It solves the customer's problem: the section describes the same symptom or error text
+  as the customer's data, for the same component, and its fix fits their version and
+  platform.
+- It gives the steps for data the reply requests, for example the section on collecting
+  agent output when the reply asks for the agent output. The command stays in the reply;
+  the link gives the full steps.
+Anything less (the same topic, a related component, a category page, the KB home page):
+no KB link. At most two KB links per reply, each next to the statement it supports.
+
+Where a KB link comes from:
+- KB sections given with the request (an automation may add them with links it has
+  checked): copy the URL exactly as given, anchor included. Never change or shorten it.
+- With web access: search `site:checkmk.atlassian.net/wiki/spaces/KB <error text or
+  topic>`, open the page and read it. Cite only a page that opened and showed the article,
+  without a banner saying it is archived. Copy its URL from the page you opened. For a section, take the anchor only from the
+  page's own table of contents (a link such as #Collecting-Agent-Output) and append it;
+  if the page has no table of contents or the section is not in it, link the page and name
+  the section in words ("section Collecting Agent Output").
+- Without web access, and without sections given with the request: no KB link.
+- A KB link the customer sent: refer to it ("the article you sent"); do not repeat it.
 
 ## Werks: from the customer's major version on, for their edition and product
 
@@ -2422,9 +2319,10 @@ known. Check them in this order:
    edition includes; if not known, say which editions a cited werk is for. Community werks
    apply to every edition; Pro werks to Pro, Ultimate, Ultimate with Multi-Tenancy and
    Cloud (SaaS); Ultimate werks to Ultimate, Ultimate with Multi-Tenancy and Cloud;
-   Ultimate with Multi-Tenancy werks and Cloud werks only to that edition. The werk page lists the editions next to each version. Older names: Raw is
-   Community, Enterprise is Pro, the self-hosted Cloud Edition (up to 2.3) is Ultimate, MSP
-   is Ultimate with Multi-Tenancy.
+   Ultimate with Multi-Tenancy werks and Cloud werks only to that edition. The werk page
+   lists the editions next to each version. Older names: Raw is Community, Enterprise is
+   Pro, the self-hosted Cloud Edition (up to 2.3) is Ultimate, MSP is Ultimate with
+   Multi-Tenancy.
 3. Product, if known: Checkmk (the software), Appliance or Cloud (SaaS Platform).
    Appliance werks carry firmware versions (1.7.28): compare them with the appliance's
    firmware version the same way. An appliance runs Checkmk, so Checkmk werks for its
@@ -2453,20 +2351,22 @@ Cite only werks whose title and text explain this exact behavior.
 1. Build the search terms: the exact error string, the component or feature (for example
    "agent controller registration"), the technology (vSphere, Azure, LDAP) and the
    customer's version.
-2. Look in the local indexes first: KB, docs, videos, blog, integrations catalog.
-3. Werks: see "Werks" above. Only if you can search or open web pages: look up GitHub file
+2. Look in the local indexes first: docs, videos, blog, integrations catalog.
+3. KB and werks: see "KB articles" and "Werks" above. Only if you can search or open web pages: look up GitHub file
    and line, and docs pages the index does not list. Keep it to a few lookups per ticket.
 4. Verify (next section), then cite in the reply.
 
 ## Verification
 
 Without web access:
-- Cite KB articles, docs pages, videos, blog posts and integrations slugs only when they are
-  in the local indexes.
+- Cite docs pages, videos, blog posts and integrations slugs only when they are in the
+  local indexes. Cite KB links only when they were given with the request.
 - Do not cite GitHub paths and line numbers, nor werk numbers other than werks given to you
   with the request. Describe the fix or the component in words instead.
 
 With web access:
+- Open a KB page before citing it, and take a section anchor only from its table of
+  contents (see "KB articles").
 - Open https://checkmk.com/werk/<id> before citing a werk, and check its versions (and
   whether they are released), editions and product (see "Werks").
 - Open a GitHub file on release/<customer's full version> to confirm the path and read the
@@ -2481,8 +2381,10 @@ or leave the reference out.
 
 ## What good looks like
 
-- A werk is cited with its number, title, the patch level that fixes it for the customer's
-  branch, and its URL, and only when it explains this exact behavior.
+- A werk is cited with its number, title, the version that brings the fix, and its URL, and
+  only when it explains this exact behavior.
+- A KB link is a checked URL of the section that solves the problem or gives the steps for
+  requested data; most replies have none.
 - Docs links point to the customer's version path and to the section anchor when one exists.
 - Source code is cited only when it genuinely helps the customer understand the behavior: the
   full github.com/Checkmk/checkmk URL on release/<customer's version>, plus the same file's
@@ -2502,699 +2404,6 @@ or leave the reference out.
 
 ---
 
-## File: topics/cmk-references/references/kb_index.json
-
-```json
-{
-  "_meta": {
-    "description": "KB allowlist. URL is built from page_id via url_template. The Confluence page-ID resolves WITHOUT the title slug, so it survives article retitling. Match a ticket by keywords; emit only page_ids present here.",
-    "url_template": "https://checkmk.atlassian.net/wiki/spaces/KB/pages/{page_id}",
-    "note": "Add entries here as new KB articles appear; add ticket-language words to keywords to improve matching."
-  },
-  "articles": [
-    {
-      "page_id": "9473377",
-      "title": "Agent Bakery",
-      "keywords": [
-        "agent",
-        "bakery"
-      ],
-      "category": "Category pages"
-    },
-    {
-      "page_id": "9470683",
-      "title": "Appliance",
-      "keywords": [
-        "appliance"
-      ],
-      "category": "Category pages"
-    },
-    {
-      "page_id": "9473892",
-      "title": "BI - Business Intelligence",
-      "keywords": [
-        "business",
-        "intelligence"
-      ],
-      "category": "Category pages"
-    },
-    {
-      "page_id": "9473430",
-      "title": "Checkmk Micro Core (CMC)",
-      "keywords": [
-        "checkmk",
-        "cmc",
-        "core",
-        "micro"
-      ],
-      "category": "Category pages"
-    },
-    {
-      "page_id": "9472415",
-      "title": "Checks & Agents",
-      "keywords": [
-        "agents",
-        "checks"
-      ],
-      "category": "Category pages"
-    },
-    {
-      "page_id": "9473042",
-      "title": "Distributed Monitoring",
-      "keywords": [
-        "distributed",
-        "monitoring"
-      ],
-      "category": "Category pages"
-    },
-    {
-      "page_id": "9473822",
-      "title": "Event Console",
-      "keywords": [
-        "console",
-        "event"
-      ],
-      "category": "Category pages"
-    },
-    {
-      "page_id": "9470985",
-      "title": "Grafana",
-      "keywords": [
-        "grafana"
-      ],
-      "category": "Category pages"
-    },
-    {
-      "page_id": "9473260",
-      "title": "GUI",
-      "keywords": [
-        "gui"
-      ],
-      "category": "Category pages"
-    },
-    {
-      "page_id": "9472388",
-      "title": "How-to Articles",
-      "keywords": [
-        "articles",
-        "how-to"
-      ],
-      "category": "Category pages"
-    },
-    {
-      "page_id": "9472324",
-      "title": "Licensing & Customer Portal",
-      "keywords": [
-        "customer",
-        "licensing",
-        "portal"
-      ],
-      "category": "Category pages"
-    },
-    {
-      "page_id": "18743297",
-      "title": "Management Boards",
-      "keywords": [
-        "boards",
-        "management"
-      ],
-      "category": "Category pages"
-    },
-    {
-      "page_id": "9470932",
-      "title": "Nagvis",
-      "keywords": [
-        "nagvis"
-      ],
-      "category": "Category pages"
-    },
-    {
-      "page_id": "9473006",
-      "title": "Notifications",
-      "keywords": [
-        "notifications"
-      ],
-      "category": "Category pages"
-    },
-    {
-      "page_id": "9472912",
-      "title": "Custom notification attributes",
-      "keywords": [
-        "attributes",
-        "custom",
-        "notification"
-      ],
-      "category": "Category pages"
-    },
-    {
-      "page_id": "32997377",
-      "title": "Notifications not working due to multiple tagIDs",
-      "keywords": [
-        "multiple",
-        "notifications",
-        "tagids",
-        "working"
-      ],
-      "category": "Category pages"
-    },
-    {
-      "page_id": "9471289",
-      "title": "Round Robin Database (RRD)",
-      "keywords": [
-        "database",
-        "robin",
-        "round",
-        "rrd"
-      ],
-      "category": "Category pages"
-    },
-    {
-      "page_id": "9473223",
-      "title": "Security",
-      "keywords": [
-        "security"
-      ],
-      "category": "Category pages"
-    },
-    {
-      "page_id": "9473285",
-      "title": "Special Agents",
-      "keywords": [
-        "agents",
-        "special"
-      ],
-      "category": "Category pages"
-    },
-    {
-      "page_id": "9472784",
-      "title": "Windows",
-      "keywords": [
-        "windows"
-      ],
-      "category": "Category pages"
-    },
-    {
-      "page_id": "457539585",
-      "title": "K8s memory_working_set",
-      "keywords": [
-        "k8s",
-        "memory_working_set"
-      ],
-      "category": "Category pages"
-    },
-    {
-      "page_id": "9472633",
-      "title": "Main index",
-      "keywords": [
-        "index",
-        "main"
-      ],
-      "category": "Troubleshooting articles"
-    },
-    {
-      "page_id": "9471094",
-      "title": "Agent Updater",
-      "keywords": [
-        "agent",
-        "updater"
-      ],
-      "category": "Troubleshooting articles"
-    },
-    {
-      "page_id": "707919884",
-      "title": "Checkmk Docker operations",
-      "keywords": [
-        "checkmk",
-        "docker",
-        "operations"
-      ],
-      "category": "Troubleshooting articles"
-    },
-    {
-      "page_id": "9470125",
-      "title": "Common log messages",
-      "keywords": [
-        "common",
-        "log",
-        "messages"
-      ],
-      "category": "Troubleshooting articles"
-    },
-    {
-      "page_id": "9472723",
-      "title": "Debug DCD issues",
-      "keywords": [
-        "dcd",
-        "debug",
-        "issues"
-      ],
-      "category": "Troubleshooting articles"
-    },
-    {
-      "page_id": "9470583",
-      "title": "Debug false POE SNMP values",
-      "keywords": [
-        "debug",
-        "false",
-        "poe",
-        "snmp",
-        "values"
-      ],
-      "category": "Troubleshooting articles"
-    },
-    {
-      "page_id": "9471328",
-      "title": "Debug inventory disappearing/reappearing",
-      "keywords": [
-        "debug",
-        "disappearing",
-        "inventory",
-        "reappearing"
-      ],
-      "category": "Troubleshooting articles"
-    },
-    {
-      "page_id": "9470229",
-      "title": "Debug predictive monitoring",
-      "keywords": [
-        "debug",
-        "monitoring",
-        "predictive"
-      ],
-      "category": "Troubleshooting articles"
-    },
-    {
-      "page_id": "9473447",
-      "title": "Debug Smart Ping",
-      "keywords": [
-        "debug",
-        "ping",
-        "smart"
-      ],
-      "category": "Troubleshooting articles"
-    },
-    {
-      "page_id": "449937409",
-      "title": "Jira notifications not working (API changes)",
-      "keywords": [
-        "api",
-        "changes",
-        "jira",
-        "notifications",
-        "working"
-      ],
-      "category": "Troubleshooting articles"
-    },
-    {
-      "page_id": "9470993",
-      "title": "LDAPS certificate issues",
-      "keywords": [
-        "certificate",
-        "issues",
-        "ldaps"
-      ],
-      "category": "Troubleshooting articles"
-    },
-    {
-      "page_id": "9471800",
-      "title": "Livestatus",
-      "keywords": [
-        "livestatus"
-      ],
-      "category": "Troubleshooting articles"
-    },
-    {
-      "page_id": "656343041",
-      "title": "RHEL 10 cron behavior",
-      "keywords": [
-        "behavior",
-        "cron",
-        "rhel"
-      ],
-      "category": "Troubleshooting articles"
-    },
-    {
-      "page_id": "375521281",
-      "title": "TLS agent updater Windows 2.3",
-      "keywords": [
-        "agent",
-        "tls",
-        "updater",
-        "windows"
-      ],
-      "category": "Troubleshooting articles"
-    },
-    {
-      "page_id": "9470404",
-      "title": "110 second timeouts / high memory apache",
-      "keywords": [
-        "110",
-        "apache",
-        "memory",
-        "second",
-        "timeouts"
-      ],
-      "category": "Troubleshooting articles"
-    },
-    {
-      "page_id": "9472430",
-      "title": "Cannot connect to remote site\" distributed monitoring",
-      "keywords": [
-        "cannot",
-        "connect",
-        "distributed",
-        "monitoring",
-        "remote",
-        "site"
-      ],
-      "category": "Troubleshooting articles"
-    },
-    {
-      "page_id": "402096170",
-      "title": "Error creating RRD: Too many links",
-      "keywords": [
-        "creating",
-        "links",
-        "many",
-        "rrd",
-        "too"
-      ],
-      "category": "Troubleshooting articles"
-    },
-    {
-      "page_id": "9472831",
-      "title": "Failed to start minibox thread\" agent updater",
-      "keywords": [
-        "agent",
-        "failed",
-        "minibox",
-        "start",
-        "thread",
-        "updater"
-      ],
-      "category": "Troubleshooting articles"
-    },
-    {
-      "page_id": "12910603",
-      "title": "incompatible user IDs\" error",
-      "keywords": [
-        "ids",
-        "incompatible",
-        "user"
-      ],
-      "category": "Troubleshooting articles"
-    },
-    {
-      "page_id": "9472376",
-      "title": "invalid checker timestamp\" (1970)",
-      "keywords": [
-        "1970",
-        "checker",
-        "invalid",
-        "timestamp"
-      ],
-      "category": "Troubleshooting articles"
-    },
-    {
-      "page_id": "9472692",
-      "title": "KeyError cmk mkeventd EventServer",
-      "keywords": [
-        "cmk",
-        "eventserver",
-        "keyerror",
-        "mkeventd"
-      ],
-      "category": "Troubleshooting articles"
-    },
-    {
-      "page_id": "9471277",
-      "title": "KeyError APACHE_TCP_PORT",
-      "keywords": [
-        "apache_tcp_port",
-        "keyerror"
-      ],
-      "category": "Troubleshooting articles"
-    },
-    {
-      "page_id": "9473171",
-      "title": "no space left on device",
-      "keywords": [
-        "device",
-        "left",
-        "space"
-      ],
-      "category": "Troubleshooting articles"
-    },
-    {
-      "page_id": "444760065",
-      "title": "omd.service exited status=2 INVALIDARGUMENT",
-      "keywords": [
-        "exited",
-        "invalidargument",
-        "omd",
-        "service",
-        "status"
-      ],
-      "category": "Troubleshooting articles"
-    },
-    {
-      "page_id": "9472441",
-      "title": "undefined symbol EVP_KDF_CTX_free",
-      "keywords": [
-        "evp_kdf_ctx_free",
-        "symbol",
-        "undefined"
-      ],
-      "category": "Troubleshooting articles"
-    },
-    {
-      "page_id": "9473090",
-      "title": "unknown capability CAP_CAP_SYS_PTRACE",
-      "keywords": [
-        "cap_cap_sys_ptrace",
-        "capability",
-        "unknown"
-      ],
-      "category": "Troubleshooting articles"
-    },
-    {
-      "page_id": "9470533",
-      "title": "Cannot activate changes (locked)",
-      "keywords": [
-        "activate",
-        "cannot",
-        "changes",
-        "locked"
-      ],
-      "category": "Troubleshooting articles"
-    },
-    {
-      "page_id": "307920897",
-      "title": "Apache service not starting",
-      "keywords": [
-        "apache",
-        "service",
-        "starting"
-      ],
-      "category": "Troubleshooting articles"
-    },
-    {
-      "page_id": "729972737",
-      "title": "Azure SAML authentication failure",
-      "keywords": [
-        "authentication",
-        "azure",
-        "failure",
-        "saml"
-      ],
-      "category": "Troubleshooting articles"
-    },
-    {
-      "page_id": "9470255",
-      "title": "Agent systemd failing CentOS 7",
-      "keywords": [
-        "agent",
-        "centos",
-        "failing",
-        "systemd"
-      ],
-      "category": "Troubleshooting articles"
-    },
-    {
-      "page_id": "545914881",
-      "title": "Upgrade 2.3 to 2.4 \"ui-job-scheduler\" error",
-      "keywords": [
-        "ui-job-scheduler",
-        "upgrade"
-      ],
-      "category": "Troubleshooting articles"
-    },
-    {
-      "page_id": "1073905665",
-      "title": "Check trend missing or incorrect",
-      "keywords": [
-        "check",
-        "incorrect",
-        "missing",
-        "trend"
-      ],
-      "category": "Troubleshooting articles"
-    },
-    {
-      "page_id": "9470193",
-      "title": "CVE-2021-44228 Log4j crashing Windows",
-      "keywords": [
-        "crashing",
-        "cve-2021-44228",
-        "log4j",
-        "windows"
-      ],
-      "category": "Troubleshooting articles"
-    },
-    {
-      "page_id": "9472615",
-      "title": "DCD snmp_v3_credentials unknown field",
-      "keywords": [
-        "dcd",
-        "field",
-        "snmp_v3_credentials",
-        "unknown"
-      ],
-      "category": "Troubleshooting articles"
-    },
-    {
-      "page_id": "152403969",
-      "title": "cmk.influxdb\" KeyError during update 2.2.0",
-      "keywords": [
-        "cmk",
-        "during",
-        "influxdb",
-        "keyerror",
-        "update"
-      ],
-      "category": "Troubleshooting articles"
-    },
-    {
-      "page_id": "9470698",
-      "title": "Error running automation call restart",
-      "keywords": [
-        "automation",
-        "call",
-        "restart",
-        "running"
-      ],
-      "category": "Troubleshooting articles"
-    },
-    {
-      "page_id": "9471169",
-      "title": "sequence item 0 expected str instance bytes",
-      "keywords": [
-        "bytes",
-        "expected",
-        "instance",
-        "item",
-        "sequence",
-        "str"
-      ],
-      "category": "Troubleshooting articles"
-    },
-    {
-      "page_id": "9472985",
-      "title": "Error running automation call bake-agents",
-      "keywords": [
-        "automation",
-        "bake-agents",
-        "call",
-        "running"
-      ],
-      "category": "Troubleshooting articles"
-    }
-  ]
-}
-```
-
----
-
-## File: topics/cmk-references/references/kb_index.md
-
-# Checkmk KB catalog
-
-Rules for citing KB articles in the reply:
-- Reference ONLY URLs listed below. Never invent or guess a KB URL or page ID.
-- Never cite a support ticket or ticket number (for example "SUP-12345"). There is no ticket
-  history to cite; cite only KB URLs from this list.
-- Prefer a KB article over docs.checkmk.com when one matches; cite both when relevant
-  (KB first, then docs). If none match, cite the docs page for the customer's version.
-- Cite a KB article that describes a fix only when the ticket's data matches its symptom.
-- Always give the full URL, never a bare page ID.
-
-Base: https://checkmk.atlassian.net/wiki/spaces/KB/pages
-
-## Category pages
-- Agent Bakery: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9473377/Agent+Bakery
-- Appliance: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9470683/Appliance
-- BI - Business Intelligence: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9473892/BI+-+Business+Intelligence
-- Checkmk Micro Core (CMC): https://checkmk.atlassian.net/wiki/spaces/KB/pages/9473430/Checkmk+Micro+Core+CMC
-- Checks & Agents: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9472415/Checks+Agents
-- Distributed Monitoring: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9473042/Distributed+monitoring
-- Event Console: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9473822/Event+Console
-- Grafana: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9470985/Grafana
-- GUI: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9473260/Graphical+User+Interface+GUI
-- How-to Articles: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9472388/How-to+articles
-- Licensing & Customer Portal: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9472324/Licensing+Customer+Portal
-- Management Boards: https://checkmk.atlassian.net/wiki/spaces/KB/pages/18743297/Management+boards
-- Nagvis: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9470932/Nagvis
-- Notifications: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9473006/Notifications
-  - Custom notification attributes: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9472912
-  - Notifications not working due to multiple tagIDs: https://checkmk.atlassian.net/wiki/spaces/KB/pages/32997377
-- Round Robin Database (RRD): https://checkmk.atlassian.net/wiki/spaces/KB/pages/9471289/Round+Robin+Database+RRD
-- Security: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9473223/Security
-- Special Agents: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9473285/Special+Agents
-- Windows: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9472784/Windows
-- K8s memory_working_set: https://checkmk.atlassian.net/wiki/spaces/KB/pages/457539585
-
-## Troubleshooting articles
-Main index: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9472633/Troubleshooting+articles
-- Agent Updater: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9471094/Agent+Updater
-- Checkmk Docker operations: https://checkmk.atlassian.net/wiki/spaces/KB/pages/707919884
-- Common log messages: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9470125/Common+log+messages+from+Checkmk
-- Debug DCD issues: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9472723/Debug+DCD+issues
-- Debug false POE SNMP values: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9470583
-- Debug inventory disappearing/reappearing: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9471328
-- Debug predictive monitoring: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9470229/Debug+predictive+monitoring
-- Debug Smart Ping: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9473447/Debug+Smart+Ping
-- Jira notifications not working (API changes): https://checkmk.atlassian.net/wiki/spaces/KB/pages/449937409
-- LDAPS certificate issues: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9470993/LDAPS+certificate+Issues
-- Livestatus: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9471800/Livestatus
-- RHEL 10 cron behavior: https://checkmk.atlassian.net/wiki/spaces/KB/pages/656343041
-- TLS agent updater Windows 2.3: https://checkmk.atlassian.net/wiki/spaces/KB/pages/375521281
-- 110 second timeouts / high memory apache: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9470404
-- "Cannot connect to remote site" distributed monitoring: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9472430
-- "Error creating RRD: Too many links": https://checkmk.atlassian.net/wiki/spaces/KB/pages/402096170
-- "Failed to start minibox thread" agent updater: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9472831
-- "incompatible user IDs" error: https://checkmk.atlassian.net/wiki/spaces/KB/pages/12910603
-- "invalid checker timestamp" (1970): https://checkmk.atlassian.net/wiki/spaces/KB/pages/9472376
-- "KeyError cmk mkeventd EventServer": https://checkmk.atlassian.net/wiki/spaces/KB/pages/9472692
-- "KeyError APACHE_TCP_PORT": https://checkmk.atlassian.net/wiki/spaces/KB/pages/9471277
-- "no space left on device": https://checkmk.atlassian.net/wiki/spaces/KB/pages/9473171
-- "omd.service exited status=2 INVALIDARGUMENT": https://checkmk.atlassian.net/wiki/spaces/KB/pages/444760065
-- "undefined symbol EVP_KDF_CTX_free": https://checkmk.atlassian.net/wiki/spaces/KB/pages/9472441
-- "unknown capability CAP_CAP_SYS_PTRACE": https://checkmk.atlassian.net/wiki/spaces/KB/pages/9473090
-- Cannot activate changes (locked): https://checkmk.atlassian.net/wiki/spaces/KB/pages/9470533
-- Apache service not starting: https://checkmk.atlassian.net/wiki/spaces/KB/pages/307920897
-- Azure SAML authentication failure: https://checkmk.atlassian.net/wiki/spaces/KB/pages/729972737
-- Agent systemd failing CentOS 7: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9470255
-- Upgrade 2.3 to 2.4 "ui-job-scheduler" error: https://checkmk.atlassian.net/wiki/spaces/KB/pages/545914881
-- Check trend missing or incorrect: https://checkmk.atlassian.net/wiki/spaces/KB/pages/1073905665
-- CVE-2021-44228 Log4j crashing Windows: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9470193
-- DCD snmp_v3_credentials unknown field: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9472615
-- "cmk.influxdb" KeyError during update 2.2.0: https://checkmk.atlassian.net/wiki/spaces/KB/pages/152403969
-- Error running automation call restart: https://checkmk.atlassian.net/wiki/spaces/KB/pages/9470698
-- "sequence item 0 expected str instance bytes": https://checkmk.atlassian.net/wiki/spaces/KB/pages/9471169
-- "Error running automation call bake-agents": https://checkmk.atlassian.net/wiki/spaces/KB/pages/9472985
-
----
-
 ## File: topics/cmk-references/references/sources.md
 
 # Per-source retrieval how-to
@@ -3206,15 +2415,13 @@ can search or open web pages; without it, use only the local indexes.
 ---
 
 ## KB articles
-The KB is a fixed allowlist in `references/kb_index.json`. Match the ticket's symptom or error
-against `articles[].keywords` and `title`. On a hit, build the URL from `_meta.url_template` and
-the entry's `page_id` (the Confluence page ID resolves without the title slug, so it survives
-retitling). Never cite a KB URL whose page_id is not in this file.
-- If no article matches but a category is relevant, the category page (category == "Category
-  pages") can serve as further reading.
-- Cite a KB article that describes a fix only when the ticket's data matches its symptom and
-  error text.
-- Cite nothing when nothing in the file is related; cite the docs instead.
+Live only, no local list: see "KB articles" in SKILL.md.
+- Given with the request: copy the URL exactly as given.
+- With web access: search `site:checkmk.atlassian.net/wiki/spaces/KB <terms>`, open the page,
+  and take a section anchor only from the page's table of contents.
+- Without either: no KB link.
+- Only a section that solves the problem or gives the steps for requested data; never a
+  category page or the KB home page. Otherwise cite nothing.
 
 ## Documentation (docs.checkmk.com)
 Usually the highest-yield source.
@@ -3437,6 +2644,14 @@ never a fork, mirror or third-party repo, however relevant it looks (see url_rul
   sources_index.json, or confirm it resolves. If unsure, link the integrations index or leave
   it out.
 
+## KB (checkmk.atlassian.net/wiki/spaces/KB)
+- A KB URL is copied, never built: from the sections given with the request, or from the
+  page you opened (see "KB articles" in SKILL.md). Never from memory, a page ID or a title.
+- Form: https://checkmk.atlassian.net/wiki/spaces/KB/pages/<id>/<title>#<anchor>, the anchor
+  only as the page's table of contents shows it, e.g.
+  https://checkmk.atlassian.net/wiki/spaces/KB/pages/9473296/How+to+collect+troubleshooting+data+for+various+issue+types#Collecting-Agent-Output
+- No anchor you could not copy: link the page and name the section in words.
+
 ## If your workflow also asks for separate reference fields
 Some workflows ask for reference lists next to the reply (for example related_kb_articles,
 related_werks, related_code, related_video, related_blog, related_plugins_catalog,
@@ -3466,8 +2681,6 @@ Priority data:
 Point customers to the interactive REST API docs at `<site>/check_mk/api/doc/` for their
 version, plus the version-path rest_api.html.
 
-Common KB (via cmk-references): Livestatus.
-
 ## Relevant docs (use the customer's version path)
 - https://docs.checkmk.com/2.3.0/en/rest_api.html
 - https://docs.checkmk.com/2.3.0/en/livestatus.html
@@ -3490,10 +2703,6 @@ Priority data:
 - For backup/restore: the backup config/target and the exact error.
 - For licensing: edition + registration state (see cmk-version-lifecycle for edition names).
 - For MKPs: which package misbehaves (`mkp list` is in a default dump).
-
-Common KB (via cmk-references): Licensing & Customer Portal, "no space left on device",
-"omd.service exited status=2 INVALIDARGUMENT", Apache service not starting,
-Error running automation call restart.
 
 ## Relevant docs (use the customer's version path)
 - https://docs.checkmk.com/2.3.0/en/omd_basics.html
@@ -3530,8 +2739,6 @@ When many devices time out the same way, server-side SNMP fetcher concurrency or
 hypothesis, not a conclusion. Suggest a change only after helper usage data confirms it (see
 cmk-performance).
 
-Common KB (via cmk-references): Checks & Agents, Debug false POE SNMP values.
-
 ## Relevant docs (use the customer's version path)
 - https://docs.checkmk.com/2.3.0/en/snmp.html
 
@@ -3559,7 +2766,6 @@ How to instruct:
   If it shows "Program stdin:", pipe it in:
     echo '<stdin content>' | <program command>
 
-Common KB (via cmk-references): Special Agents, K8s memory_working_set.
 Piggyback background: https://docs.checkmk.com/2.3.0/en/piggyback.html
 
 ## Relevant docs (use the customer's version path)
@@ -3592,9 +2798,6 @@ Priority data:
 Check the update matrix for supported version jumps and known regressions via werks. Call it
 a regression only when a verified werk matches the customer's version and symptom.
 
-Common KB (via cmk-references): Upgrade 2.3 to 2.4 "ui-job-scheduler" error, "cmk.influxdb"
-KeyError during update 2.2.0, "incompatible user IDs", "omd.service exited status=2".
-
 ## Relevant docs (use the customer's version path)
 - https://docs.checkmk.com/2.4.0/en/update.html
 - https://docs.checkmk.com/latest/en/update_major.html
@@ -3617,9 +2820,6 @@ Priority data:
 - For LDAP: the sync test result (Setup > Users > LDAP connection > test).
 - Hypotheses to test, not to suggest blind: for SAML, IdP metadata mismatch and clock skew;
   for LDAPS, certificate trust. Name one only when the error text or a log shows it.
-
-Common KB (via cmk-references): Security category, LDAPS certificate issues, Azure SAML
-authentication failure, "incompatible user IDs".
 
 ## Relevant docs (use the customer's version path)
 - https://docs.checkmk.com/2.3.0/en/wato_user.html

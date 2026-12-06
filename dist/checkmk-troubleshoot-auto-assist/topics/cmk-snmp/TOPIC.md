@@ -22,7 +22,5 @@ When many devices time out the same way, server-side SNMP fetcher concurrency or
 hypothesis, not a conclusion. Suggest a change only after helper usage data confirms it (see
 cmk-performance).
 
-Common KB (via cmk-references): Checks & Agents, Debug false POE SNMP values.
-
 ## Relevant docs (use the customer's version path)
 - https://docs.checkmk.com/2.3.0/en/snmp.html

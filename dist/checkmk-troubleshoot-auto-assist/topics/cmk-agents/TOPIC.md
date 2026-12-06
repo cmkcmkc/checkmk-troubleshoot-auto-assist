@@ -23,9 +23,6 @@ How to instruct (Linux, >= 2.1):
     cmk-agent-ctl status
     cmk-agent-ctl dump
 
-Common KB (via cmk-references): Checks & Agents, Windows, Agent Bakery, Agent Updater,
-TLS agent updater Windows 2.3, Agent systemd failing CentOS 7.
-
 ## Relevant docs (use the customer's version path)
 - https://docs.checkmk.com/2.3.0/en/wato_monitoringagents.html
 - https://docs.checkmk.com/2.3.0/en/agent_linux.html

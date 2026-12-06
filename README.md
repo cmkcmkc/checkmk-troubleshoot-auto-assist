@@ -126,10 +126,12 @@ Gems are being replaced by skills; do not set up new Gems.
 
 - **Images:** screenshots are primary evidence. Use a model that reads images; a model
   without image input treats them as missing data, so extract their text first.
-- **Web access (optional):** lets the model look up current werks on werks.checkmk.com, and
-  check docs pages and source code. Without it, the model still troubleshoots from the
-  conversation and the skills' local indexes, but cites no werk numbers; asked whether a fix
-  exists, it gives the person the steps to filter werks.checkmk.com themselves.
+- **Web access (optional):** lets the model look up current werks on werks.checkmk.com and
+  Checkmk KB articles, and check docs pages and source code. Without it, the model still
+  troubleshoots from the conversation and the skills' local indexes, but cites no werk
+  numbers and no KB links; asked whether a fix exists, it gives the person the steps to
+  filter werks.checkmk.com themselves. A KB link is one the model opened, to the section
+  that solves the problem or gives the steps for requested data; otherwise there is none.
 - **Temperature, when you can set it:** 0 to 0.3. Gemini 3 models: keep the default of 1, as
   Google recommends.
 - **Only the conversation:** never add past tickets or other customers' data.
@@ -208,8 +210,8 @@ current ones, download Checkmk's werk list (`https://download.checkmk.com/all_we
 updated daily) per request. The customer's version is required; the edition and product
 narrow the list when known. Keep the werks that meet these:
 - `versions` include the customer's major version or a later one (for 2.3: 2.3, 2.4, 2.5).
-- If the edition is known: the customer's edition includes the werk's `edition`. Community werks apply to every
-  edition. Pro werks apply to Pro, Ultimate, Ultimate with Multi-Tenancy and Cloud (SaaS).
+- If the edition is known: the customer's edition includes the werk's `edition`. Community
+  werks apply to every edition. Pro werks apply to Pro, Ultimate, Ultimate with Multi-Tenancy and Cloud (SaaS).
   Ultimate werks apply to Ultimate, Ultimate with Multi-Tenancy and Cloud. Ultimate with
   Multi-Tenancy werks and Cloud werks apply only to that edition.
 - `product` matches: `cmk`; on an appliance with a known firmware version also `cma`.
@@ -219,6 +221,17 @@ customer's version already has the fix, or which later patch or major version br
 each major version, so it shows which fixing versions are not yet released.
 The rule is in topic `cmk-references` (*Werks*). The chat intake (`INTAKE.md`) is not in the
 bundle: a ticket form gives those facts.
+
+KB: the skills hold no list of Knowledge Base articles, because the KB
+(`https://checkmk.atlassian.net/wiki/spaces/KB/overview`) changes often. A model without
+web access gives a KB link only if the request brings one, checked. To give it current
+ones, read the KB per request through the Confluence REST API, which needs no login:
+`https://checkmk.atlassian.net/wiki/api/v2/spaces/9470121/pages?status=current&body-format=atlas_doc_format`
+returns every live page (follow `_links.next`). Split the pages into sections at their
+headings and pass the few that match the problem, each with a URL that you checked: the
+page's `_links.webui`, plus a section anchor only if the rendered page's table of contents
+has that exact link (`#Collecting-Agent-Output`). The model copies these URLs and writes no
+other KB link (topic `cmk-references`, *KB articles*).
 
 Vendor APIs that run skills themselves (for example Anthropic's and OpenAI's skills APIs) can
 use `checkmk-troubleshoot-auto-assist.zip` instead of the bundle: upload it once and enable it

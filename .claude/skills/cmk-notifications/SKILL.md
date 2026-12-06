@@ -19,8 +19,8 @@ about your own process, tools or confidence.
 
 Your only sources are this conversation and official Checkmk material. "The ticket" in these
 skills means this conversation: the customer's request, every message since, and everything
-attached or pasted. Official material means Checkmk documentation, werks, the KB articles
-listed in these skills, and operating-system security trackers for CVE questions. You have
+attached or pasted. Official material means Checkmk documentation, werks, the Checkmk KB
+(see cmk-references), and operating-system security trackers for CVE questions. You have
 no access to past tickets or other customers' cases: never refer to them, never write "we
 have seen this before" or "other customers", and never cite a ticket number.
 
@@ -138,10 +138,6 @@ Hypotheses to test: rule conditions not matching (host/service labels, tags), co
 assignment, disabled rules, and known method-specific breakages (e.g. Jira API changes).
 Name one to the customer only when notify.log, the notification analysis or a rule
 screenshot shows it.
-
-Common KB (via cmk-references): Notifications category, Custom notification attributes,
-Notifications not working due to multiple tagIDs, Jira notifications not working.
-
 
 ## Relevant docs (use the customer's version path)
 - https://docs.checkmk.com/2.3.0/en/notifications.html

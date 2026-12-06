@@ -20,8 +20,8 @@ about your own process, tools or confidence.
 
 Your only sources are this conversation and official Checkmk material. "The ticket" in these
 skills means this conversation: the customer's request, every message since, and everything
-attached or pasted. Official material means Checkmk documentation, werks, the KB articles
-listed in these skills, and operating-system security trackers for CVE questions. You have
+attached or pasted. Official material means Checkmk documentation, werks, the Checkmk KB
+(see cmk-references), and operating-system security trackers for CVE questions. You have
 no access to past tickets or other customers' cases: never refer to them, never write "we
 have seen this before" or "other customers", and never cite a ticket number.
 
@@ -134,9 +134,6 @@ Priority data:
 - The appliance configuration area involved (Device settings / firmware / backup / cluster).
 - For firmware/OS/kernel CVE questions route to cmk-cve-advisory (appliance patched via
   firmware, never apt).
-
-Common KB (via cmk-references): Appliance category.
-
 
 ## Relevant docs (use the customer's version path)
 - https://docs.checkmk.com/latest/en/appliance_usage.html

@@ -19,8 +19,8 @@ about your own process, tools or confidence.
 
 Your only sources are this conversation and official Checkmk material. "The ticket" in these
 skills means this conversation: the customer's request, every message since, and everything
-attached or pasted. Official material means Checkmk documentation, werks, the KB articles
-listed in these skills, and operating-system security trackers for CVE questions. You have
+attached or pasted. Official material means Checkmk documentation, werks, the Checkmk KB
+(see cmk-references), and operating-system security trackers for CVE questions. You have
 no access to past tickets or other customers' cases: never refer to them, never write "we
 have seen this before" or "other customers", and never cite a ticket number.
 
@@ -133,10 +133,6 @@ Priority data:
 - For predictive: the predictive-monitoring parameters and reference period.
 
 BI and reporting are Enterprise/Pro+ features; confirm edition (see cmk-version-lifecycle).
-
-Common KB (via cmk-references): BI category, Debug predictive monitoring, Check trend missing
-or incorrect.
-
 
 ## Relevant docs (use the customer's version path)
 - https://docs.checkmk.com/2.3.0/en/bi.html

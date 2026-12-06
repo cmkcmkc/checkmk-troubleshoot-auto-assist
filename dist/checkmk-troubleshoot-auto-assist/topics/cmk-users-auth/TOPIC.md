@@ -12,9 +12,6 @@ Priority data:
 - Hypotheses to test, not to suggest blind: for SAML, IdP metadata mismatch and clock skew;
   for LDAPS, certificate trust. Name one only when the error text or a log shows it.
 
-Common KB (via cmk-references): Security category, LDAPS certificate issues, Azure SAML
-authentication failure, "incompatible user IDs".
-
 ## Relevant docs (use the customer's version path)
 - https://docs.checkmk.com/2.3.0/en/wato_user.html
 - https://docs.checkmk.com/2.3.0/en/ldap.html

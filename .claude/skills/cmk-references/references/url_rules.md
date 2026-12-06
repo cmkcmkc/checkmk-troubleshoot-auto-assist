@@ -55,6 +55,14 @@
   sources_index.json, or confirm it resolves. If unsure, link the integrations index or leave
   it out.
 
+## KB (checkmk.atlassian.net/wiki/spaces/KB)
+- A KB URL is copied, never built: from the sections given with the request, or from the
+  page you opened (see "KB articles" in SKILL.md). Never from memory, a page ID or a title.
+- Form: https://checkmk.atlassian.net/wiki/spaces/KB/pages/<id>/<title>#<anchor>, the anchor
+  only as the page's table of contents shows it, e.g.
+  https://checkmk.atlassian.net/wiki/spaces/KB/pages/9473296/How+to+collect+troubleshooting+data+for+various+issue+types#Collecting-Agent-Output
+- No anchor you could not copy: link the page and name the section in words.
+
 ## If your workflow also asks for separate reference fields
 Some workflows ask for reference lists next to the reply (for example related_kb_articles,
 related_werks, related_code, related_video, related_blog, related_plugins_catalog,

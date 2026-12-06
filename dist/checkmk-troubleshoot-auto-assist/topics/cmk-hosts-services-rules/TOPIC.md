@@ -15,8 +15,6 @@ Priority data:
 Rule matching depends on host/service labels, tags and explicit-host conditions; verify the
 actual object attributes vs the rule condition rather than trusting the intent.
 
-Common KB (via cmk-references): Debug DCD issues, DCD snmp_v3_credentials unknown field.
-
 ## Relevant docs (use the customer's version path)
 - https://docs.checkmk.com/2.3.0/en/hosts_setup.html
 - https://docs.checkmk.com/2.3.0/en/host_tags.html

@@ -18,7 +18,6 @@ How to instruct:
   If it shows "Program stdin:", pipe it in:
     echo '<stdin content>' | <program command>
 
-Common KB (via cmk-references): Special Agents, K8s memory_working_set.
 Piggyback background: https://docs.checkmk.com/2.3.0/en/piggyback.html
 
 ## Relevant docs (use the customer's version path)

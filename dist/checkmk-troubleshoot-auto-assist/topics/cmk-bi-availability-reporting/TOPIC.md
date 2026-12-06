@@ -12,9 +12,6 @@ Priority data:
 
 BI and reporting are Enterprise/Pro+ features; confirm edition (see cmk-version-lifecycle).
 
-Common KB (via cmk-references): BI category, Debug predictive monitoring, Check trend missing
-or incorrect.
-
 ## Relevant docs (use the customer's version path)
 - https://docs.checkmk.com/2.3.0/en/bi.html
 - https://docs.checkmk.com/2.3.0/en/availability.html

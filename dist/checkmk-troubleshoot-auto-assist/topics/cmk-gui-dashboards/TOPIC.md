@@ -14,8 +14,6 @@ Priority data:
 Distinguish a hard crash (red error page / traceback → cmk-crash-reports) from a rendering or
 data-availability issue (this skill).
 
-Common KB (via cmk-references): GUI category, RRD, Check trend missing or incorrect.
-
 ## Relevant docs (use the customer's version path)
 - https://docs.checkmk.com/2.3.0/en/user_interface.html
 - https://docs.checkmk.com/2.3.0/en/views.html

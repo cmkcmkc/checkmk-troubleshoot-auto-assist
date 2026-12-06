@@ -14,8 +14,6 @@ Priority data:
 Point customers to the interactive REST API docs at `<site>/check_mk/api/doc/` for their
 version, plus the version-path rest_api.html.
 
-Common KB (via cmk-references): Livestatus.
-
 ## Relevant docs (use the customer's version path)
 - https://docs.checkmk.com/2.3.0/en/rest_api.html
 - https://docs.checkmk.com/2.3.0/en/livestatus.html

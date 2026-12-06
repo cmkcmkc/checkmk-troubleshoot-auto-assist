@@ -283,7 +283,6 @@ On the host, the updater's own state is reported by the `Check_MK Agent` service
 that service's full output first (a screenshot of the service detail page is enough).
 On the server, ask for the bakery/agent-updater area via `DIAG-DUMP-OPTIONS`
 (`Local files and MKPs` + `Checkmk Log files`).
-Relevant KB (via cmk-references): Agent Updater; TLS agent updater Windows 2.3.
 
 ---
 
@@ -355,7 +354,6 @@ Trace directory by version:
 - 2.2.0p42 – 2.4.0p22: `/omd/sites/mysite/tmp/debug/`
 - 2.5.0 and newer: `/omd/sites/mysite/tmp/check_mk/debug/`
 Collect BOTH `debug.txt` and `vcrtrace.txt`.
-Reference (via cmk-references): KB "Debugging Checkmk Special Agents (Combined)".
 
 ### PIGGYBACK-DATA — piggyback host mapping
 Runs as: site user. Risk: read-only.
@@ -477,8 +475,7 @@ Always ask for the timestamp window (see `REPRO-WINDOW`).
 ### APACHE-LOG — site Apache
 Runs as: site user. Risk: read-only.
 Files under `~/var/log/apache/` (`error_log`, `access_log`).
-Relevant for 110-second timeouts, 502/503s, and high Apache memory — see the KB article
-"Troubleshooting 110 second timeouts and high memory consumption by apache" via cmk-references.
+Relevant for 110-second timeouts, 502/503s, and high Apache memory.
 
 ### GUI-CONTEXT-SHOTS — the right screenshots
 Runs as: customer. Risk: read-only.
@@ -508,7 +505,6 @@ Equivalent without `lq`:
 ```
 printf "GET status\n" | unixcat ~/tmp/run/live
 ```
-Reference (via cmk-references): KB "Debug Livestatus performance", KB "Livestatus queries".
 
 ### LIVESTATUS-QUERY — a specific LQL question
 Runs as: site user. Risk: read-only.
@@ -524,8 +520,7 @@ Runs as: site user. Risk: read-only.
 ls -la ~/var/check_mk/rrd/myhost123/
 du -sh ~/var/check_mk/rrd
 ```
-Plus `~/var/log/rrdcached.log`. For "Error creating RRD: Too many links" see the KB article
-of that name via cmk-references. On 2.5+ check whether the site uses the new metrics
+Plus `~/var/log/rrdcached.log`. On 2.5+ check whether the site uses the new metrics
 backend before assuming per-service `.rrd` files exist (see `platform-notes.md`).
 
 ---
@@ -559,7 +554,6 @@ File: `~/var/log/dcd.log`. Plus the per-connection Execution history: the clock 
 Actions column of `Setup > Hosts > Dynamic host management`.
 In a default dump: `dcd.log`, and in every dump the DCD batches and cycles. With a dump
 attached or requested, ask only for the Execution history screenshot, if needed.
-Reference (via cmk-references): KB "Debug DCD issues".
 
 ---
 
@@ -578,8 +572,6 @@ Runs as: customer, in the GUI. Risk: read-only.
 `Setup > Users > LDAP & Active Directory > [connection] > Save & test` — screenshot the full
 diagnosis output. For SAML, ask instead for a SAML-tracer / HAR of the login attempt
 (`HAR-FILE`) plus `~/var/log/web.log`.
-Reference (via cmk-references): KB "LDAPS certificate Issues", KB "Troubleshooting Azure
-SAML authentication failure".
 
 ---
 

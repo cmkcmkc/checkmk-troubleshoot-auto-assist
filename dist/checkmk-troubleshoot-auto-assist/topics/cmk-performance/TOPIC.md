@@ -23,9 +23,6 @@ ticket; without it, request that evidence instead:
   of a seamless reload → look for a regression werk for the customer's exact version (see
   cmk-references) before recommending anything.
 
-Common KB (via cmk-references): CMC category, RRD, 110 second timeouts / high memory apache,
-"Error creating RRD: Too many links".
-
 ## Relevant docs (use the customer's version path)
 - https://docs.checkmk.com/2.3.0/en/cmc.html
 - https://docs.checkmk.com/2.3.0/en/cmc_differences.html
