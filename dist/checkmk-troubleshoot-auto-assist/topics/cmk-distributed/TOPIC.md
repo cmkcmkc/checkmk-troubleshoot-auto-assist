@@ -12,7 +12,3 @@ Priority data:
 - A support-diagnostics dump from EACH affected site (see cmk-diagnostics-request).
 
 For Relay-specific setups link the relay doc (2.5+, Ultimate only).
-
-## Relevant docs (use the customer's version path)
-- https://docs.checkmk.com/2.3.0/en/distributed_monitoring.html
-- https://docs.checkmk.com/latest/en/relay.html

@@ -126,12 +126,14 @@ Gems are being replaced by skills; do not set up new Gems.
 
 - **Images:** screenshots are primary evidence. Use a model that reads images; a model
   without image input treats them as missing data, so extract their text first.
-- **Web access (optional):** lets the model look up current werks on werks.checkmk.com and
-  Checkmk KB articles, and check docs pages and source code. Without it, the model still
-  troubleshoots from the conversation and the skills' local indexes, but cites no werk
-  numbers and no KB links; asked whether a fix exists, it gives the person the steps to
-  filter werks.checkmk.com themselves. A KB link is one the model opened, to the section
-  that solves the problem or gives the steps for requested data; otherwise there is none.
+- **Web access (optional):** lets the model look up current werks on werks.checkmk.com,
+  Checkmk KB articles and pages of the latest User Guide on docs.checkmk.com, and check
+  source code. Without it, the model still troubleshoots from the conversation and the
+  skills' local indexes, but cites no werk numbers, no KB links and no docs links other
+  than the two the skills write out (the support diagnostics guide and the version
+  lifecycle overview); asked whether a fix exists, it gives the person the steps to filter
+  werks.checkmk.com themselves. A KB or docs link is one the model opened, to the section
+  that fits the problem or gives the steps for requested data; otherwise there is none.
 - **Temperature, when you can set it:** 0 to 0.3. Gemini 3 models: keep the default of 1, as
   Google recommends.
 - **Only the conversation:** never add past tickets or other customers' data.
@@ -205,6 +207,14 @@ After the skills, tell the model how requests reach it, in the automation's own 
 reads the reply, whether it can browse or open files, and how attachments are given. Keep
 that out of the skills, because chat users get the same skill text.
 
+References: build one list of keywords per request and use it for every source (werks, KB,
+docs): up to eight short phrases that name the problem by meaning (error text, component
+or feature, symptom, task, in the customer's and in Checkmk's words), plus up to two kinds
+of data the reply will request. A keyword search matches words, not meaning, so let a model
+judge each candidate by meaning (a small one is enough: give it the request and a short
+excerpt of each candidate) and pass only those it keeps, often none. Then refuse a reply
+that has a werk, KB or docs link you did not pass.
+
 Werks: a model without web access cites only werks given to it with the request. To give it
 current ones, download Checkmk's werk list (`https://download.checkmk.com/all_werks.json`,
 updated daily) per request. The customer's version is required; the edition and product
@@ -233,6 +243,18 @@ page's `_links.webui`, plus a section anchor only if the rendered page's table o
 has that exact link (`#Collecting-Agent-Output`). The model copies these URLs and writes no
 other KB link (topic `cmk-references`, *KB articles*).
 
+Docs: the skills hold no list of User Guide pages either. Every docs link is on
+`https://docs.checkmk.com/latest/en/` whatever the customer's version (`saas/en/` for a
+Checkmk Cloud customer), never on a version path or in another language. A model without
+web access gives a docs link only if the request brings one, checked, or the skills write it
+out. To give it current ones, download the User Guide's own search index per request
+(`https://docs.checkmk.com/latest/lunr.index.en.js`; `master` instead of `latest` for pages
+only the version in development has, `saas` for Checkmk Cloud). Rank its pages with the
+keywords, open the best ones, split them at their headings, and pass the few sections that
+fit, each with a URL that you checked: the page opened with the title the index gives, plus
+a section anchor only if the page's table of contents ("On this page") links it
+(`#registration`). The model copies these URLs (topic `cmk-references`, *Docs*).
+
 Vendor APIs that run skills themselves (for example Anthropic's and OpenAI's skills APIs) can
 use `checkmk-troubleshoot-auto-assist.zip` instead of the bundle: upload it once and enable it
 for the requests.
@@ -241,8 +263,8 @@ for the requests.
 
 1. It restates the problem in technical terms, so the customer knows it was understood.
 2. It gives a solution only when the evidence is in the conversation (log line, error text,
-   screenshot value, agent output) or in Checkmk docs or werks for the customer's version, and
-   quotes that evidence for every cause and fix.
+   screenshot value, agent output) or in Checkmk docs or werks that apply to the customer's
+   version, and quotes that evidence for every cause and fix.
 3. Otherwise it requests exactly the data needed, at most two items plus a support
    diagnostics dump, with the commands to collect them.
 4. It never mentions past tickets, other customers or ticket numbers.

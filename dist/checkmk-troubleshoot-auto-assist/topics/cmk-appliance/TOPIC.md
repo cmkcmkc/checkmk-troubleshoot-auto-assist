@@ -11,10 +11,3 @@ Priority data:
 - The appliance configuration area involved (Device settings / firmware / backup / cluster).
 - For firmware/OS/kernel CVE questions route to cmk-cve-advisory (appliance patched via
   firmware, never apt).
-
-## Relevant docs (use the customer's version path)
-- https://docs.checkmk.com/latest/en/appliance_usage.html
-- https://docs.checkmk.com/latest/en/appliance_install_virt1.html
-- https://docs.checkmk.com/latest/en/appliance_backup.html
-- https://docs.checkmk.com/latest/en/appliance_cluster.html
-- https://docs.checkmk.com/latest/en/appliance_rack_config.html

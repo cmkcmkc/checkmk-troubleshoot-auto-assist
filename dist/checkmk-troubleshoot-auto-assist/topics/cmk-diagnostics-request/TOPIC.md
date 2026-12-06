@@ -7,9 +7,9 @@ diagnostics dump, and how many items. Which artifact to request, with its exact 
 in cmk-data-gathering.
 
 ## Limits
-1. If the data already proves the cause, or docs or werks for the customer's version answer
-   the question, request nothing, not even a dump (a SOLUTION). Informational questions (see
-   cmk-cve-advisory) never get a data request.
+1. If the data already proves the cause, or docs or werks that apply to the customer's
+   version answer the question, request nothing, not even a dump (a SOLUTION).
+   Informational questions (see cmk-cve-advisory) never get a data request.
 2. At most two specific items in a reply, plus the dump. Keep further asks for a later
    reply.
 3. Never request separately what a dump contains (see "What a dump contains") when a dump
@@ -116,8 +116,6 @@ waits"):
     https://docs.checkmk.com/latest/en/support_diagnostics.html
   Default ticks on the checkboxes should be sufficient for now. If creating the dump leads
   to an error, please attach the error message to this ticket.
-
-This guide link may stay on /latest/.
 
 ## Reproduction steps
 Ask "How can we reproduce this?" only when the problem is intermittent or ambiguous, not

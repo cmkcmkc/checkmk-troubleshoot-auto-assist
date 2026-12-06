@@ -14,14 +14,3 @@ Priority data:
 
 Rule matching depends on host/service labels, tags and explicit-host conditions; verify the
 actual object attributes vs the rule condition rather than trusting the intent.
-
-## Relevant docs (use the customer's version path)
-- https://docs.checkmk.com/2.3.0/en/hosts_setup.html
-- https://docs.checkmk.com/2.3.0/en/host_tags.html
-- https://docs.checkmk.com/2.3.0/en/labels.html
-- https://docs.checkmk.com/2.3.0/en/wato_rules.html
-- https://docs.checkmk.com/2.3.0/en/wato_services.html
-- https://docs.checkmk.com/2.3.0/en/clustered_services.html
-- https://docs.checkmk.com/2.3.0/en/dcd.html
-- https://docs.checkmk.com/2.3.0/en/regexes.html
-- https://docs.checkmk.com/2.3.0/en/timeperiods.html

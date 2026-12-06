@@ -17,13 +17,3 @@ How to instruct:
   Copy the full command under "Type of agent: Program:" and run it manually to see errors.
   If it shows "Program stdin:", pipe it in:
     echo '<stdin content>' | <program command>
-
-Piggyback background: https://docs.checkmk.com/2.3.0/en/piggyback.html
-
-## Relevant docs (use the customer's version path)
-- https://docs.checkmk.com/2.3.0/en/special_agents.html
-- https://docs.checkmk.com/2.3.0/en/datasource_programs.html
-- https://docs.checkmk.com/2.3.0/en/monitoring_vmware.html
-- https://docs.checkmk.com/2.3.0/en/monitoring_aws.html
-- https://docs.checkmk.com/2.3.0/en/monitoring_azure.html
-- https://docs.checkmk.com/2.3.0/en/monitoring_kubernetes.html

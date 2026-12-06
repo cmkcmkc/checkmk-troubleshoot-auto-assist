@@ -1,6 +1,6 @@
 # Checkmk troubleshoot-auto-assist
 
-Version 4a75181d840c (content hash). Generated from https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist; edit the skills there, not this file.
+Version 14f85e7799c4 (content hash). Generated from https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist; edit the skills there, not this file.
 
 This is the whole checkmk-troubleshoot-auto-assist skill in one file, for apps that cannot import a skill. Its instructions come first. Every file of the skill follows under a heading "File: <path>"; where the instructions say to read a file, read the section with that path.
 
@@ -55,9 +55,9 @@ have seen this before" or "other customers", and never cite a ticket number.
      platform fact explains the symptom, and make every command and fix fit the platform.
    Then:
    - COMPLETE: the data shows the cause directly (log line, error text, setting value,
-     agent section, traceback), or official Checkmk documentation or a werk for the
-     customer's version answers the question, and nothing in the conversation
-     contradicts it. Write a SOLUTION.
+     agent section, traceback), or official Checkmk documentation or a werk that
+     applies to the customer's version answers the question, and nothing in the
+     conversation contradicts it. Write a SOLUTION.
    - PARTIAL: part of the problem is proven. Write the SOLUTION for that part, then a DATA
      REQUEST for the rest.
    - INCOMPLETE: only symptoms, a title, a version or a platform; or more than one cause
@@ -65,8 +65,8 @@ have seen this before" or "other customers", and never cite a ticket number.
      stated. Write a DATA REQUEST.
    Not proof: a symptom that resembles a known issue without its exact error text or log
    line in the conversation; "this is usually caused by"; the customer's own guess; docs
-   for another version; werks that do not apply (cmk-references). When in doubt, the data
-   is incomplete.
+   that do not apply to their version; werks that do not apply (cmk-references). When in
+   doubt, the data is incomplete.
    Informational questions ("is X supported", "which version has Y", "are we affected by
    CVE Z") are COMPLETE when official sources answer them: Checkmk documentation, werks, or
    the security tracker of the operating system. Answer them directly, with the source for
@@ -78,7 +78,7 @@ have seen this before" or "other customers", and never cite a ticket number.
      ("The agent output you attached ends with the line ...", "Your screenshot of the rule
      shows 'Negate' ticked under Explicit hosts").
    - From Checkmk documentation or werks: the werk number, title and URL, or the URL of the
-     docs page for the customer's version. For behavior that only the Checkmk source code
+     docs page or section. For behavior that only the Checkmk source code
      documents, the URL of the source file (see cmk-references).
    No quotable evidence, no solution: request the data that would provide it.
    The same holds for every fact about Checkmk you state (a default value, a timeout, a
@@ -161,7 +161,7 @@ have seen this before" or "other customers", and never cite a ticket number.
 - cmk-performance: topics/cmk-performance/TOPIC.md
   Use when: Performance problems: slow GUI, high CPU/RAM/load, fetcher/checker helper exhaustion, slow activation/reload, RRD/IO bottlenecks, scaling issues at large host/service counts. Use for CMC/core tuning and resource-contention symptoms.
 - cmk-references: topics/cmk-references/TOPIC.md
-  Use when: Find and verify the references a reply cites as evidence or further reading: Checkmk KB articles, docs.checkmk.com pages for the customer's version, werks, Checkmk source code on GitHub, videos, blog posts, the integrations catalog and Checkmk Exchange plugins. Use on every ticket that needs a link. Works with or without web access; never invent a URL.
+  Use when: Find and verify the references a reply cites as evidence or further reading: Checkmk KB articles, the latest Checkmk User Guide on docs.checkmk.com, werks, Checkmk source code on GitHub, videos, blog posts, the integrations catalog and Checkmk Exchange plugins. Use on every ticket that needs a link. Works with or without web access; never invent a URL.
   Files: topics/cmk-references/references/github_paths.json, topics/cmk-references/references/sources.md, topics/cmk-references/references/sources_index.json, topics/cmk-references/references/url_rules.md
 - cmk-rest-api-livestatus: topics/cmk-rest-api-livestatus/TOPIC.md
   Use when: Automation-interface problems: the Checkmk REST API (auth, endpoints, error codes, automation user) and Livestatus queries (LQL, livestatus port/socket, permissions). Use for API/automation and Livestatus tickets.
@@ -338,15 +338,6 @@ Priority data:
 Note the base-agent connection is covered by cmk-agents; use this skill when the agent
 connects fine but a specific plug-in/section is missing or wrong.
 
-## Relevant docs (use the customer's version path)
-- https://docs.checkmk.com/2.3.0/en/monitoring_oracle.html
-- https://docs.checkmk.com/2.3.0/en/monitoring_mssql.html
-- https://docs.checkmk.com/2.3.0/en/monitoring_mysql.html
-- https://docs.checkmk.com/2.3.0/en/monitoring_logfiles.html
-- https://docs.checkmk.com/2.3.0/en/mk_filestats.html
-- https://docs.checkmk.com/2.3.0/en/monitoring_jobs.html
-- https://docs.checkmk.com/2.3.0/en/inventory.html
-
 ---
 
 ## File: topics/cmk-agents/TOPIC.md
@@ -376,12 +367,6 @@ How to instruct (Linux, >= 2.1):
     cmk-agent-ctl status
     cmk-agent-ctl dump
 
-## Relevant docs (use the customer's version path)
-- https://docs.checkmk.com/2.3.0/en/wato_monitoringagents.html
-- https://docs.checkmk.com/2.3.0/en/agent_linux.html
-- https://docs.checkmk.com/2.3.0/en/agent_windows.html
-- https://docs.checkmk.com/2.3.0/en/agent_deployment.html
-
 ---
 
 ## File: topics/cmk-appliance/TOPIC.md
@@ -399,13 +384,6 @@ Priority data:
 - The appliance configuration area involved (Device settings / firmware / backup / cluster).
 - For firmware/OS/kernel CVE questions route to cmk-cve-advisory (appliance patched via
   firmware, never apt).
-
-## Relevant docs (use the customer's version path)
-- https://docs.checkmk.com/latest/en/appliance_usage.html
-- https://docs.checkmk.com/latest/en/appliance_install_virt1.html
-- https://docs.checkmk.com/latest/en/appliance_backup.html
-- https://docs.checkmk.com/latest/en/appliance_cluster.html
-- https://docs.checkmk.com/latest/en/appliance_rack_config.html
 
 ---
 
@@ -525,14 +503,6 @@ Priority data:
 - For predictive: the predictive-monitoring parameters and reference period.
 
 BI and reporting are Enterprise/Pro+ features; confirm edition (see cmk-version-lifecycle).
-
-## Relevant docs (use the customer's version path)
-- https://docs.checkmk.com/2.3.0/en/bi.html
-- https://docs.checkmk.com/2.3.0/en/availability.html
-- https://docs.checkmk.com/2.3.0/en/sla.html
-- https://docs.checkmk.com/2.3.0/en/reporting.html
-- https://docs.checkmk.com/2.3.0/en/predictive_monitoring.html
-- https://docs.checkmk.com/2.3.0/en/forecast_graphs.html
 
 ---
 
@@ -1939,9 +1909,9 @@ diagnostics dump, and how many items. Which artifact to request, with its exact 
 in cmk-data-gathering.
 
 ## Limits
-1. If the data already proves the cause, or docs or werks for the customer's version answer
-   the question, request nothing, not even a dump (a SOLUTION). Informational questions (see
-   cmk-cve-advisory) never get a data request.
+1. If the data already proves the cause, or docs or werks that apply to the customer's
+   version answer the question, request nothing, not even a dump (a SOLUTION).
+   Informational questions (see cmk-cve-advisory) never get a data request.
 2. At most two specific items in a reply, plus the dump. Keep further asks for a later
    reply.
 3. Never request separately what a dump contains (see "What a dump contains") when a dump
@@ -2049,8 +2019,6 @@ waits"):
   Default ticks on the checkboxes should be sufficient for now. If creating the dump leads
   to an error, please attach the error message to this ticket.
 
-This guide link may stay on /latest/.
-
 ## Reproduction steps
 Ask "How can we reproduce this?" only when the problem is intermittent or ambiguous, not
 when the error is clearly described or is a known KB topic.
@@ -2074,10 +2042,6 @@ Priority data:
 
 For Relay-specific setups link the relay doc (2.5+, Ultimate only).
 
-## Relevant docs (use the customer's version path)
-- https://docs.checkmk.com/2.3.0/en/distributed_monitoring.html
-- https://docs.checkmk.com/latest/en/relay.html
-
 ---
 
 ## File: topics/cmk-event-console/TOPIC.md
@@ -2099,10 +2063,6 @@ Hypotheses to test: rule ordering / "stop processing" flags, expected regex vs a
 text, and mkeventd not running. Name one to the customer only when the rule screenshot,
 mkeventd.log or the actual message text shows it.
 
-## Relevant docs (use the customer's version path)
-- https://docs.checkmk.com/2.3.0/en/ec.html
-- https://docs.checkmk.com/2.3.0/en/alert_handlers.html
-
 ---
 
 ## File: topics/cmk-gui-dashboards/TOPIC.md
@@ -2122,12 +2082,6 @@ Priority data:
 
 Distinguish a hard crash (red error page / traceback → cmk-crash-reports) from a rendering or
 data-availability issue (this skill).
-
-## Relevant docs (use the customer's version path)
-- https://docs.checkmk.com/2.3.0/en/user_interface.html
-- https://docs.checkmk.com/2.3.0/en/views.html
-- https://docs.checkmk.com/2.3.0/en/dashboards.html
-- https://docs.checkmk.com/2.3.0/en/graphing.html
 
 ---
 
@@ -2150,17 +2104,6 @@ Priority data:
 Rule matching depends on host/service labels, tags and explicit-host conditions; verify the
 actual object attributes vs the rule condition rather than trusting the intent.
 
-## Relevant docs (use the customer's version path)
-- https://docs.checkmk.com/2.3.0/en/hosts_setup.html
-- https://docs.checkmk.com/2.3.0/en/host_tags.html
-- https://docs.checkmk.com/2.3.0/en/labels.html
-- https://docs.checkmk.com/2.3.0/en/wato_rules.html
-- https://docs.checkmk.com/2.3.0/en/wato_services.html
-- https://docs.checkmk.com/2.3.0/en/clustered_services.html
-- https://docs.checkmk.com/2.3.0/en/dcd.html
-- https://docs.checkmk.com/2.3.0/en/regexes.html
-- https://docs.checkmk.com/2.3.0/en/timeperiods.html
-
 ---
 
 ## File: topics/cmk-integrations/TOPIC.md
@@ -2176,13 +2119,6 @@ Priority data:
 - Which external tool and direction of data flow (Checkmk as source vs target).
 - The connection config on both sides and the exact error.
 - For Grafana: the Checkmk data-source plugin version and the site URL/automation secret used.
-
-## Relevant docs (use the customer's version path)
-- https://docs.checkmk.com/2.3.0/en/grafana.html
-- https://docs.checkmk.com/2.3.0/en/monitoring_prometheus.html
-- https://docs.checkmk.com/2.3.0/en/integrating_datadog.html
-- https://docs.checkmk.com/2.3.0/en/nagvis.html
-- https://docs.checkmk.com/2.3.0/en/metrics_exporter.html
 
 ---
 
@@ -2206,10 +2142,6 @@ Hypotheses to test: rule conditions not matching (host/service labels, tags), co
 assignment, disabled rules, and known method-specific breakages (e.g. Jira API changes).
 Name one to the customer only when notify.log, the notification analysis or a rule
 screenshot shows it.
-
-## Relevant docs (use the customer's version path)
-- https://docs.checkmk.com/2.3.0/en/notifications.html
-- https://docs.checkmk.com/2.3.0/en/notification_rules.html
 
 ---
 
@@ -2240,15 +2172,11 @@ ticket; without it, request that evidence instead:
   of a seamless reload → look for a regression werk for the customer's exact version (see
   cmk-references) before recommending anything.
 
-## Relevant docs (use the customer's version path)
-- https://docs.checkmk.com/2.3.0/en/cmc.html
-- https://docs.checkmk.com/2.3.0/en/cmc_differences.html
-
 ---
 
 ## File: topics/cmk-references/TOPIC.md
 
-Topic cmk-references. Use when: Find and verify the references a reply cites as evidence or further reading: Checkmk KB articles, docs.checkmk.com pages for the customer's version, werks, Checkmk source code on GitHub, videos, blog posts, the integrations catalog and Checkmk Exchange plugins. Use on every ticket that needs a link. Works with or without web access; never invent a URL.
+Topic cmk-references. Use when: Find and verify the references a reply cites as evidence or further reading: Checkmk KB articles, the latest Checkmk User Guide on docs.checkmk.com, werks, Checkmk source code on GitHub, videos, blog posts, the integrations catalog and Checkmk Exchange plugins. Use on every ticket that needs a link. Works with or without web access; never invent a URL.
 
 # References: find, verify, cite
 
@@ -2261,9 +2189,10 @@ references/sources.md.
 
 ## Local indexes (usable without web access)
 
-These files ship with this skill (the Knowledge Base has no local list: see "KB articles"):
-- references/sources_index.json: docs slugs, videos, blog posts and integrations slugs, with
-  url_templates. Build docs URLs with the customer's version.
+These files ship with this skill (the Knowledge Base and the User Guide have no local list:
+see "KB articles" and "Docs"):
+- references/sources_index.json: videos, blog posts and integrations slugs, with
+  url_templates.
 - references/github_paths.json: Checkmk source file paths per branch.
 
 ## KB articles: only a checked link to a section that fits the problem
@@ -2293,6 +2222,35 @@ Where a KB link comes from:
   the section in words ("section Collecting Agent Output").
 - Without web access, and without sections given with the request: no KB link.
 - A KB link the customer sent: refer to it ("the article you sent"); do not repeat it.
+
+## Docs: a checked page or section of the latest User Guide that fits
+
+The Checkmk User Guide is https://docs.checkmk.com/latest/en/. Link it on /latest/ whatever
+the customer's version, in English: never a version path (/2.4.0/), never another language.
+For a Checkmk Cloud (SaaS) customer it is https://docs.checkmk.com/saas/en/. A page given
+from /master/en/ documents the version in development: say so in the reply. The User Guide
+changes with every release, so there is no local list of its pages: a docs URL is copied
+from where it was checked, never built from a title, a file name or memory.
+
+Cite a docs link only if it is highly relevant, which means one of these:
+- It answers what the customer asks: for "which ports must be open for Checkmk", the page
+  https://docs.checkmk.com/latest/en/ports.html.
+- It documents the feature or setting the reply relies on, and the customer's version has
+  that feature (see cmk-version-lifecycle).
+- It gives the steps for data the reply requests.
+Anything less (the same topic, a general overview, the docs home page): no docs link.
+
+Where a docs link comes from:
+- Docs sections given with the request (an automation may add them with links it has
+  checked): copy the URL exactly as given, anchor included. Never change or shorten it.
+- With web access: search `site:docs.checkmk.com/latest/en <topic>`, open the page and read
+  it. Cite only a page that opened and whose content fits. For a section, take the anchor
+  only from the page's "On this page" table of contents (a link such as #registration);
+  otherwise link the page and name the section in words.
+- Without web access, and without sections given with the request: no docs link, except
+  the ones these skills write out (the support diagnostics guide in the dump request, the
+  version lifecycle overview in the lifecycle notice).
+- A docs link the customer sent: refer to it; do not repeat it.
 
 ## Werks: from the customer's major version on, for their edition and product
 
@@ -2348,19 +2306,26 @@ Cite only werks whose title and text explain this exact behavior.
 
 ## Workflow
 
-1. Build the search terms: the exact error string, the component or feature (for example
-   "agent controller registration"), the technology (vSphere, Azure, LDAP) and the
-   customer's version.
-2. Look in the local indexes first: docs, videos, blog, integrations catalog.
-3. KB and werks: see "KB articles" and "Werks" above. Only if you can search or open web pages: look up GitHub file
-   and line, and docs pages the index does not list. Keep it to a few lookups per ticket.
-4. Verify (next section), then cite in the reply.
+1. Build the keywords: up to eight short phrases that name the problem by its meaning: the
+   exact error text, the component or feature (for example "agent controller
+   registration"), the technology (vSphere, Azure, LDAP), the symptom and the task (for
+   example "ports to open in the firewall"). Where the customer's words differ from
+   Checkmk's, use both. Add the kinds of data the reply will request (for example "agent
+   output"). The same keywords serve every source: KB, docs, werks and the rest.
+2. Look in the local indexes first: videos, blog, integrations catalog.
+3. KB, docs and werks: see the sections above. Only if you can search or open web pages:
+   look up GitHub file and line. Keep it to a few lookups per ticket.
+4. Judge every candidate by its meaning, not by the words it shares with the request: keep
+   it only if it is about the same problem of the same component, documents the feature
+   the request asks about, or gives the steps for data the reply requests. Often none fits.
+5. Verify (next section), then cite in the reply.
 
 ## Verification
 
 Without web access:
-- Cite docs pages, videos, blog posts and integrations slugs only when they are in the
-  local indexes. Cite KB links only when they were given with the request.
+- Cite videos, blog posts and integrations slugs only when they are in the local indexes.
+  Cite KB and docs links only when they were given with the request (docs: or written out
+  in these skills; see "Docs").
 - Do not cite GitHub paths and line numbers, nor werk numbers other than werks given to you
   with the request. Describe the fix or the component in words instead.
 
@@ -2369,15 +2334,15 @@ With web access:
   contents (see "KB articles").
 - Open https://checkmk.com/werk/<id> before citing a werk, and check its versions (and
   whether they are released), editions and product (see "Werks").
+- Open a docs page on /latest/en/ before citing it, and take a section anchor only from
+  its table of contents (see "Docs").
 - Open a GitHub file on release/<customer's full version> to confirm the path and read the
   current line number before citing it.
-- Open a docs URL after converting it to the customer's version path, to confirm it exists.
-- A search result from docs.checkmk.com, checkmk.com/videos, checkmk.com/blog,
-  checkmk.com/integrations or exchange.checkmk.com may be cited once its title matches the
-  topic.
+- A search result from checkmk.com/videos, checkmk.com/blog, checkmk.com/integrations or
+  exchange.checkmk.com may be cited once its title matches the topic.
 
-If verification fails, use the parent (the docs page root, the enclosing source directory)
-or leave the reference out.
+If verification fails, use the parent (the docs page without its anchor, the enclosing
+source directory) or leave the reference out.
 
 ## What good looks like
 
@@ -2385,7 +2350,9 @@ or leave the reference out.
   only when it explains this exact behavior.
 - A KB link is a checked URL of the section that solves the problem or gives the steps for
   requested data; most replies have none.
-- Docs links point to the customer's version path and to the section anchor when one exists.
+- A docs link is a checked page or section of the latest User Guide (saas for Checkmk
+  Cloud) that answers the question, documents the feature the reply relies on, or gives
+  the steps for requested data; its anchor comes only from the page's table of contents.
 - Source code is cited only when it genuinely helps the customer understand the behavior: the
   full github.com/Checkmk/checkmk URL on release/<customer's version>, plus the same file's
   path on their own server.
@@ -2409,7 +2376,7 @@ or leave the reference out.
 # Per-source retrieval how-to
 
 For each source: how to find it, the URL shape, how to verify it, and when to cite nothing.
-Version paths and verify-before-cite details are in url_rules.md. "With web access" means you
+URL shapes and verify-before-cite details are in url_rules.md. "With web access" means you
 can search or open web pages; without it, use only the local indexes.
 
 ---
@@ -2424,12 +2391,16 @@ Live only, no local list: see "KB articles" in SKILL.md.
   category page or the KB home page. Otherwise cite nothing.
 
 ## Documentation (docs.checkmk.com)
-Usually the highest-yield source.
-- Without web access: match the ticket against `docs[]` in `references/sources_index.json` and
-  build the URL from `url_templates.docs` with the customer's version and the anchor.
-- With web access: search `site:docs.checkmk.com <topic>` for pages the index does not list.
-  Convert the result to the customer's version path and open that URL to confirm it exists
-  (url_rules.md). Deep-link to the section anchor when the page has one.
+Live only, no local list: see "Docs" in SKILL.md.
+- Always the latest User Guide, https://docs.checkmk.com/latest/en/ (saas/en/ for Checkmk
+  Cloud), whatever the customer's version; never a version path or another language.
+- Given with the request: copy the URL exactly as given.
+- With web access: search `site:docs.checkmk.com/latest/en <topic>`, open the page, and take
+  a section anchor only from its "On this page" table of contents.
+- Without either: no docs link, except the support diagnostics guide and the version
+  lifecycle overview that the skills write out.
+- Only a page or section that answers the question, documents the feature the reply relies
+  on, or gives the steps for requested data. Otherwise cite nothing.
 
 ## Werks
 - Only werks from the customer's major version on, for their edition and product: see
@@ -2485,90 +2456,15 @@ never a fork, mirror or third-party repo, however relevant it looks (see url_rul
 ```json
 {
   "_meta": {
-    "description": "Local, greppable index of enumerable Checkmk reference sources. Store the version-STABLE identifier (docs/catalog slug), not a full URL; the version number is injected at emit time. This file is an ALLOWLIST: if an entry is not here, do not emit that URL for docs/catalog/video/blog — omit or fall back per the skill.",
+    "description": "Local, greppable index of enumerable Checkmk reference sources: videos, blog posts and integrations catalog slugs. Store the stable identifier (catalog slug), not a full URL where a template exists. This file is an ALLOWLIST: if an entry is not here, do not emit that URL for catalog/video/blog — omit or fall back per the skill.",
     "last_refreshed": "2026-07-29",
     "refresh_with": "scripts/refresh_index.py (run on a schedule; see README)",
     "url_templates": {
-      "docs": "https://docs.checkmk.com/{version}/en/{slug}.html{anchor}",
-      "docs_stable_guides": "https://docs.checkmk.com/latest/en/{slug}.html",
       "catalog": "https://checkmk.com/integrations/{slug}",
       "werk": "https://checkmk.com/werk/{id}"
     },
-    "notes": "docs {version} = customer minor path e.g. 2.4.0. Werks and GitHub line numbers are NOT cached here (too volatile) — the skill fetches those live."
+    "notes": "The User Guide (docs.checkmk.com), the KB, werks and GitHub line numbers are NOT cached here (they change too often): the skill takes them from the request or checks them live."
   },
-
-  "docs": [
-    {"slug":"wato_monitoringagents","title":"Monitoring agents","topics":["agent"],"keywords":["agent","bakery","install agent","deploy agent"]},
-    {"slug":"agent_linux","title":"Monitoring Linux","topics":["agent"],"keywords":["linux agent","xinetd","systemd","cmk-agent-ctl"],"anchors":["registration"]},
-    {"slug":"agent_windows","title":"Monitoring Windows","topics":["agent"],"keywords":["windows agent","check_mk_agent.exe","msi"]},
-    {"slug":"agent_deployment","title":"Automatic agent updates","topics":["agent"],"keywords":["agent updater","automatic update","cmk-update-agent","bakery update"]},
-    {"slug":"snmp","title":"Monitoring via SNMP","topics":["snmp"],"keywords":["snmp","oid","walk","mib","bulkwalk","snmpv3","community"]},
-    {"slug":"special_agents","title":"Special agents","topics":["special_agent"],"keywords":["special agent","datasource program","program call"]},
-    {"slug":"datasource_programs","title":"Data source programs","topics":["special_agent"],"keywords":["datasource","program","stdin"]},
-    {"slug":"monitoring_vmware","title":"Monitoring VMware ESXi","topics":["special_agent"],"keywords":["vmware","esxi","vsphere","vcenter"]},
-    {"slug":"monitoring_aws","title":"Monitoring Amazon Web Services (AWS)","topics":["special_agent"],"keywords":["aws","amazon","cloudwatch","ec2","s3"]},
-    {"slug":"monitoring_azure","title":"Monitoring Microsoft Azure","topics":["special_agent"],"keywords":["azure","microsoft cloud","app registration"]},
-    {"slug":"monitoring_gcp","title":"Monitoring Google Cloud Platform (GCP)","topics":["special_agent"],"keywords":["gcp","google cloud"]},
-    {"slug":"monitoring_kubernetes","title":"Monitoring Kubernetes","topics":["special_agent"],"keywords":["kubernetes","k8s","helm","collector","cluster collector"]},
-    {"slug":"monitoring_openshift","title":"Monitoring OpenShift","topics":["special_agent"],"keywords":["openshift"]},
-    {"slug":"monitoring_docker","title":"Monitoring Docker","topics":["special_agent"],"keywords":["docker","container"]},
-    {"slug":"monitoring_podman","title":"Monitoring Podman","topics":["special_agent"],"keywords":["podman"]},
-    {"slug":"monitoring_proxmox","title":"Monitoring Proxmox","topics":["special_agent"],"keywords":["proxmox","pve"]},
-    {"slug":"piggyback","title":"The piggyback mechanism","topics":["special_agent"],"keywords":["piggyback","piggyback host"]},
-    {"slug":"monitoring_oracle","title":"Monitoring Oracle databases","topics":["agent_extension"],"keywords":["oracle","mk_oracle","tnsnames","sqlplus"]},
-    {"slug":"monitoring_mssql","title":"Monitoring Microsoft SQL Server","topics":["agent_extension"],"keywords":["mssql","sql server","mk_mssql"]},
-    {"slug":"monitoring_mysql","title":"Monitoring MySQL","topics":["agent_extension"],"keywords":["mysql","mariadb","mk_mysql"]},
-    {"slug":"monitoring_logfiles","title":"Monitoring log files","topics":["agent_extension"],"keywords":["logwatch","logfile","mk_logwatch","log pattern"]},
-    {"slug":"mk_filestats","title":"Monitoring files","topics":["agent_extension"],"keywords":["filestats","file age","file size"]},
-    {"slug":"monitoring_jobs","title":"Monitoring time-based processes (cronjobs)","topics":["agent_extension"],"keywords":["cronjob","mk-job","scheduled task"]},
-    {"slug":"inventory","title":"The HW/SW inventory","topics":["agent_extension"],"keywords":["inventory","hw/sw inventory","hardware inventory","software inventory"]},
-    {"slug":"notifications","title":"Notification basics","topics":["notification"],"keywords":["notification","notify","alert not sent"]},
-    {"slug":"notification_rules","title":"Setting up notifications by rules","topics":["notification"],"keywords":["notification rule","rule chain","contact selection"]},
-    {"slug":"ec","title":"The Event Console","topics":["event_console"],"keywords":["event console","mkeventd","syslog","snmp trap","event rule"]},
-    {"slug":"alert_handlers","title":"Alert handlers","topics":["event_console"],"keywords":["alert handler","handler script"]},
-    {"slug":"cmc","title":"The Checkmk Micro Core (CMC)","topics":["performance"],"keywords":["cmc","micro core","helper","fetcher","checker","reload","restart"]},
-    {"slug":"distributed_monitoring","title":"Distributed monitoring","topics":["distributed"],"keywords":["distributed","remote site","central site","livestatus proxy","replication","sync"]},
-    {"slug":"relay","title":"The Checkmk Relay","topics":["distributed"],"keywords":["relay","unreachable device","proxy monitoring"]},
-    {"slug":"update","title":"Updates","topics":["update"],"keywords":["update","omd update","patch"]},
-    {"slug":"update_major","title":"Update to a new major version","topics":["update"],"keywords":["major update","upgrade version","2.5"]},
-    {"slug":"update_matrix","title":"Update matrix","topics":["update"],"keywords":["update matrix","supported jump","version skip"]},
-    {"slug":"cmk_versions","title":"Checkmk versions","topics":["update","lifecycle"],"keywords":["lifecycle","end of life","eol","passive maintenance","version support"]},
-    {"slug":"wato","title":"Configuring Checkmk","topics":["gui","config"],"keywords":["setup","wato","activate changes","pending changes"]},
-    {"slug":"wato_rules","title":"Rules","topics":["config"],"keywords":["rule","rule matching","rule condition","ruleset"]},
-    {"slug":"wato_services","title":"Understanding and configuring services","topics":["config"],"keywords":["service discovery","discovery","vanished","undecided"]},
-    {"slug":"host_tags","title":"Host tags","topics":["config"],"keywords":["host tag","tag group","aux tag"]},
-    {"slug":"labels","title":"Labels","topics":["config"],"keywords":["label","host label","service label"]},
-    {"slug":"dcd","title":"Dynamic host management","topics":["config"],"keywords":["dcd","dynamic host","piggyback host creation","autoregister"]},
-    {"slug":"regexes","title":"Regular expressions in Checkmk","topics":["config"],"keywords":["regex","regular expression","match pattern"]},
-    {"slug":"ldap","title":"User management with LDAP/Active Directory","topics":["auth"],"keywords":["ldap","active directory","ad","user sync"]},
-    {"slug":"saml","title":"Authentication with SAML","topics":["auth"],"keywords":["saml","sso","single sign-on","idp"]},
-    {"slug":"wato_user","title":"Users, roles and permissions","topics":["auth"],"keywords":["user","role","permission","contact group"]},
-    {"slug":"bi","title":"Business Intelligence (BI)","topics":["analysis"],"keywords":["bi","business intelligence","aggregation"]},
-    {"slug":"availability","title":"Availability","topics":["analysis"],"keywords":["availability","uptime report"]},
-    {"slug":"sla","title":"Extended availability (SLAs)","topics":["analysis"],"keywords":["sla","service level"]},
-    {"slug":"reporting","title":"Reports","topics":["analysis"],"keywords":["report","pdf report","scheduled report"]},
-    {"slug":"predictive_monitoring","title":"Predictive monitoring","topics":["analysis"],"keywords":["predictive","prediction","levels on"]},
-    {"slug":"rest_api","title":"The Checkmk REST API","topics":["api"],"keywords":["rest api","automation user","automation secret","endpoint"]},
-    {"slug":"livestatus","title":"Retrieving status data via Livestatus","topics":["api"],"keywords":["livestatus","lql","query","unix socket"]},
-    {"slug":"dashboards","title":"Dashboards","topics":["gui"],"keywords":["dashboard","widget","dashlet"]},
-    {"slug":"views","title":"Host and service views","topics":["gui"],"keywords":["view","column","filter view"]},
-    {"slug":"graphing","title":"Measured values and graphing","topics":["gui"],"keywords":["graph","metric","perfdata","rrd","empty graph"]},
-    {"slug":"grafana","title":"Integrating Checkmk in Grafana","topics":["integration"],"keywords":["grafana","datasource plugin"]},
-    {"slug":"monitoring_prometheus","title":"Integrating Prometheus","topics":["integration"],"keywords":["prometheus","promql"]},
-    {"slug":"integrating_datadog","title":"Integrating Datadog","topics":["integration"],"keywords":["datadog"]},
-    {"slug":"nagvis","title":"NagVis","topics":["integration"],"keywords":["nagvis","map","weathermap"]},
-    {"slug":"backup","title":"Backups","topics":["sites"],"keywords":["backup","restore","cma backup"]},
-    {"slug":"omd_basics","title":"Site administration with omd","topics":["sites"],"keywords":["omd","site","create site","omd status"]},
-    {"slug":"mkps","title":"Checkmk extension packages (MKPs)","topics":["sites"],"keywords":["mkp","extension package","mkp install"]},
-    {"slug":"license","title":"Managing licenses","topics":["sites"],"keywords":["license","registration","subscription"]},
-    {"slug":"appliance_usage","title":"Configuring and using the appliance","topics":["appliance"],"keywords":["appliance","cma","virt1","firmware","web conf"]},
-    {"slug":"support_diagnostics","title":"Support diagnostics","topics":["diagnostics"],"keywords":["support diagnostics","diagnostic dump"],"stable_guide":true},
-    {"slug":"cmk_commandline","title":"Checkmk on the command line","topics":["diagnostics"],"keywords":["command line","cmk -d","cmk -D","debug","snmpwalk","cmk-validate-config"]},
-    {"slug":"analyze_configuration","title":"Analyzing the Checkmk site configuration","topics":["diagnostics"],"keywords":["analyze configuration","maintenance","best practice check"]},
-    {"slug":"self_monitoring","title":"Monitoring your own system","topics":["performance","diagnostics"],"keywords":["self monitoring","helper usage","site performance","monitor the monitoring"]},
-    {"slug":"cmk_processes","title":"Site services - Checkmk under the hood","topics":["diagnostics"],"keywords":["site services","omd status","cmc","rrdcached","redis","apache","mkeventd"]},
-    {"slug":"livestatus_references","title":"Livestatus command reference","topics":["api"],"keywords":["livestatus","lql","tables","columns"]}
-  ],
 
   "catalog_slugs_note": "Populate integrations_slugs by scraping https://checkmk.com/integrations once (see refresh script). Treat as an allowlist: emit related_plugins_catalog only for a slug present here.",
   "integrations_slugs": [],
@@ -2590,14 +2486,15 @@ never a fork, mirror or third-party repo, however relevant it looks (see url_rul
 # URL construction & verify-before-cite
 
 ## Documentation (docs.checkmk.com)
-- Version path, not /latest/, for feature/behavior/monitoring docs — e.g.
-  https://docs.checkmk.com/2.3.0/en/monitoring_azure.html for a 2.3.0 customer.
-  (Stable process guides such as support_diagnostics.html may stay on /latest/.)
-- Deep-link to the section anchor when one exists, e.g.
-  .../monitoring_basics.html#check_period_interval_attempt, not the page root.
-- With web access: after converting a /latest/ or master result to the version path, open the
-  version-path URL to confirm it exists before citing it. If it does not, try the page root on
-  that version, then fall back to /latest/.
+- Always /latest/en/, whatever the customer's version, e.g.
+  https://docs.checkmk.com/latest/en/ports.html. Checkmk Cloud (SaaS) customers: /saas/en/.
+  Never a version path (/2.4.0/), never another language (/de/).
+- A docs URL is copied, never built: from the sections given with the request, or from the
+  page you opened (see "Docs" in SKILL.md). Never from memory, a file name or a title.
+- Link a section only with an anchor from the page's "On this page" table of contents, e.g.
+  https://docs.checkmk.com/latest/en/agent_linux.html#registration. No anchor you could
+  copy: link the page and name the section in words.
+- Never a search link (?lquery=...) or the docs home page.
 
 ## GitHub source code
 - Give a FULL URL, never a bare repo-relative path. A path on its own is not a reference: it
@@ -2681,12 +2578,6 @@ Priority data:
 Point customers to the interactive REST API docs at `<site>/check_mk/api/doc/` for their
 version, plus the version-path rest_api.html.
 
-## Relevant docs (use the customer's version path)
-- https://docs.checkmk.com/2.3.0/en/rest_api.html
-- https://docs.checkmk.com/2.3.0/en/livestatus.html
-- https://docs.checkmk.com/2.3.0/en/livestatus_references.html
-- https://docs.checkmk.com/latest/en/apis_intro.html
-
 ---
 
 ## File: topics/cmk-sites-backup/TOPIC.md
@@ -2703,13 +2594,6 @@ Priority data:
 - For backup/restore: the backup config/target and the exact error.
 - For licensing: edition + registration state (see cmk-version-lifecycle for edition names).
 - For MKPs: which package misbehaves (`mkp list` is in a default dump).
-
-## Relevant docs (use the customer's version path)
-- https://docs.checkmk.com/2.3.0/en/omd_basics.html
-- https://docs.checkmk.com/2.3.0/en/cmk_processes.html
-- https://docs.checkmk.com/2.3.0/en/backup.html
-- https://docs.checkmk.com/2.3.0/en/license.html
-- https://docs.checkmk.com/2.3.0/en/mkps.html
 
 ---
 
@@ -2739,9 +2623,6 @@ When many devices time out the same way, server-side SNMP fetcher concurrency or
 hypothesis, not a conclusion. Suggest a change only after helper usage data confirms it (see
 cmk-performance).
 
-## Relevant docs (use the customer's version path)
-- https://docs.checkmk.com/2.3.0/en/snmp.html
-
 ---
 
 ## File: topics/cmk-special-agents/TOPIC.md
@@ -2766,16 +2647,6 @@ How to instruct:
   If it shows "Program stdin:", pipe it in:
     echo '<stdin content>' | <program command>
 
-Piggyback background: https://docs.checkmk.com/2.3.0/en/piggyback.html
-
-## Relevant docs (use the customer's version path)
-- https://docs.checkmk.com/2.3.0/en/special_agents.html
-- https://docs.checkmk.com/2.3.0/en/datasource_programs.html
-- https://docs.checkmk.com/2.3.0/en/monitoring_vmware.html
-- https://docs.checkmk.com/2.3.0/en/monitoring_aws.html
-- https://docs.checkmk.com/2.3.0/en/monitoring_azure.html
-- https://docs.checkmk.com/2.3.0/en/monitoring_kubernetes.html
-
 ---
 
 ## File: topics/cmk-updates/TOPIC.md
@@ -2798,11 +2669,6 @@ Priority data:
 Check the update matrix for supported version jumps and known regressions via werks. Call it
 a regression only when a verified werk matches the customer's version and symptom.
 
-## Relevant docs (use the customer's version path)
-- https://docs.checkmk.com/2.4.0/en/update.html
-- https://docs.checkmk.com/latest/en/update_major.html
-- https://docs.checkmk.com/latest/en/update_matrix.html
-
 ---
 
 ## File: topics/cmk-users-auth/TOPIC.md
@@ -2820,13 +2686,6 @@ Priority data:
 - For LDAP: the sync test result (Setup > Users > LDAP connection > test).
 - Hypotheses to test, not to suggest blind: for SAML, IdP metadata mismatch and clock skew;
   for LDAPS, certificate trust. Name one only when the error text or a log shows it.
-
-## Relevant docs (use the customer's version path)
-- https://docs.checkmk.com/2.3.0/en/wato_user.html
-- https://docs.checkmk.com/2.3.0/en/ldap.html
-- https://docs.checkmk.com/latest/en/saml.html
-- https://docs.checkmk.com/latest/en/kerberos.html
-- https://docs.checkmk.com/latest/en/certificates.html
 
 ---
 

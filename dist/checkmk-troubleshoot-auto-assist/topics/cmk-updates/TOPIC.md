@@ -15,8 +15,3 @@ Priority data:
 
 Check the update matrix for supported version jumps and known regressions via werks. Call it
 a regression only when a verified werk matches the customer's version and symptom.
-
-## Relevant docs (use the customer's version path)
-- https://docs.checkmk.com/2.4.0/en/update.html
-- https://docs.checkmk.com/latest/en/update_major.html
-- https://docs.checkmk.com/latest/en/update_matrix.html

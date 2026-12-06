@@ -12,12 +12,3 @@ Priority data:
 
 Note the base-agent connection is covered by cmk-agents; use this skill when the agent
 connects fine but a specific plug-in/section is missing or wrong.
-
-## Relevant docs (use the customer's version path)
-- https://docs.checkmk.com/2.3.0/en/monitoring_oracle.html
-- https://docs.checkmk.com/2.3.0/en/monitoring_mssql.html
-- https://docs.checkmk.com/2.3.0/en/monitoring_mysql.html
-- https://docs.checkmk.com/2.3.0/en/monitoring_logfiles.html
-- https://docs.checkmk.com/2.3.0/en/mk_filestats.html
-- https://docs.checkmk.com/2.3.0/en/monitoring_jobs.html
-- https://docs.checkmk.com/2.3.0/en/inventory.html

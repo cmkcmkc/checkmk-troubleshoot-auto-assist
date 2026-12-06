@@ -14,7 +14,3 @@ Priority data:
 Hypotheses to test: rule ordering / "stop processing" flags, expected regex vs actual message
 text, and mkeventd not running. Name one to the customer only when the rule screenshot,
 mkeventd.log or the actual message text shows it.
-
-## Relevant docs (use the customer's version path)
-- https://docs.checkmk.com/2.3.0/en/ec.html
-- https://docs.checkmk.com/2.3.0/en/alert_handlers.html

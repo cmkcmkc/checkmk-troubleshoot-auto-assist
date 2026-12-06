@@ -21,6 +21,3 @@ How to instruct:
 When many devices time out the same way, server-side SNMP fetcher concurrency or timing is a
 hypothesis, not a conclusion. Suggest a change only after helper usage data confirms it (see
 cmk-performance).
-
-## Relevant docs (use the customer's version path)
-- https://docs.checkmk.com/2.3.0/en/snmp.html

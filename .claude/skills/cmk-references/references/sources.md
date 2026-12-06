@@ -1,7 +1,7 @@
 # Per-source retrieval how-to
 
 For each source: how to find it, the URL shape, how to verify it, and when to cite nothing.
-Version paths and verify-before-cite details are in url_rules.md. "With web access" means you
+URL shapes and verify-before-cite details are in url_rules.md. "With web access" means you
 can search or open web pages; without it, use only the local indexes.
 
 ---
@@ -16,12 +16,16 @@ Live only, no local list: see "KB articles" in SKILL.md.
   category page or the KB home page. Otherwise cite nothing.
 
 ## Documentation (docs.checkmk.com)
-Usually the highest-yield source.
-- Without web access: match the ticket against `docs[]` in `references/sources_index.json` and
-  build the URL from `url_templates.docs` with the customer's version and the anchor.
-- With web access: search `site:docs.checkmk.com <topic>` for pages the index does not list.
-  Convert the result to the customer's version path and open that URL to confirm it exists
-  (url_rules.md). Deep-link to the section anchor when the page has one.
+Live only, no local list: see "Docs" in SKILL.md.
+- Always the latest User Guide, https://docs.checkmk.com/latest/en/ (saas/en/ for Checkmk
+  Cloud), whatever the customer's version; never a version path or another language.
+- Given with the request: copy the URL exactly as given.
+- With web access: search `site:docs.checkmk.com/latest/en <topic>`, open the page, and take
+  a section anchor only from its "On this page" table of contents.
+- Without either: no docs link, except the support diagnostics guide and the version
+  lifecycle overview that the skills write out.
+- Only a page or section that answers the question, documents the feature the reply relies
+  on, or gives the steps for requested data. Otherwise cite nothing.
 
 ## Werks
 - Only werks from the customer's major version on, for their edition and product: see

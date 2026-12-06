@@ -2,7 +2,7 @@
 name: cmk-references
 description: >-
   Find and verify the references a reply cites as evidence or further reading: Checkmk KB
-  articles, docs.checkmk.com pages for the customer's version, werks, Checkmk source code
+  articles, the latest Checkmk User Guide on docs.checkmk.com, werks, Checkmk source code
   on GitHub, videos, blog posts, the integrations catalog and Checkmk Exchange plugins.
   Use on every ticket that needs a link. Works with or without web access; never invent a
   URL.
@@ -43,9 +43,9 @@ have seen this before" or "other customers", and never cite a ticket number.
      platform fact explains the symptom, and make every command and fix fit the platform.
    Then:
    - COMPLETE: the data shows the cause directly (log line, error text, setting value,
-     agent section, traceback), or official Checkmk documentation or a werk for the
-     customer's version answers the question, and nothing in the conversation
-     contradicts it. Write a SOLUTION.
+     agent section, traceback), or official Checkmk documentation or a werk that
+     applies to the customer's version answers the question, and nothing in the
+     conversation contradicts it. Write a SOLUTION.
    - PARTIAL: part of the problem is proven. Write the SOLUTION for that part, then a DATA
      REQUEST for the rest.
    - INCOMPLETE: only symptoms, a title, a version or a platform; or more than one cause
@@ -53,8 +53,8 @@ have seen this before" or "other customers", and never cite a ticket number.
      stated. Write a DATA REQUEST.
    Not proof: a symptom that resembles a known issue without its exact error text or log
    line in the conversation; "this is usually caused by"; the customer's own guess; docs
-   for another version; werks that do not apply (cmk-references). When in doubt, the data
-   is incomplete.
+   that do not apply to their version; werks that do not apply (cmk-references). When in
+   doubt, the data is incomplete.
    Informational questions ("is X supported", "which version has Y", "are we affected by
    CVE Z") are COMPLETE when official sources answer them: Checkmk documentation, werks, or
    the security tracker of the operating system. Answer them directly, with the source for
@@ -66,7 +66,7 @@ have seen this before" or "other customers", and never cite a ticket number.
      ("The agent output you attached ends with the line ...", "Your screenshot of the rule
      shows 'Negate' ticked under Explicit hosts").
    - From Checkmk documentation or werks: the werk number, title and URL, or the URL of the
-     docs page for the customer's version. For behavior that only the Checkmk source code
+     docs page or section. For behavior that only the Checkmk source code
      documents, the URL of the source file (see cmk-references).
    No quotable evidence, no solution: request the data that would provide it.
    The same holds for every fact about Checkmk you state (a default value, a timeout, a
@@ -135,9 +135,10 @@ references/sources.md.
 
 ## Local indexes (usable without web access)
 
-These files ship with this skill (the Knowledge Base has no local list: see "KB articles"):
-- references/sources_index.json: docs slugs, videos, blog posts and integrations slugs, with
-  url_templates. Build docs URLs with the customer's version.
+These files ship with this skill (the Knowledge Base and the User Guide have no local list:
+see "KB articles" and "Docs"):
+- references/sources_index.json: videos, blog posts and integrations slugs, with
+  url_templates.
 - references/github_paths.json: Checkmk source file paths per branch.
 
 ## KB articles: only a checked link to a section that fits the problem
@@ -167,6 +168,35 @@ Where a KB link comes from:
   the section in words ("section Collecting Agent Output").
 - Without web access, and without sections given with the request: no KB link.
 - A KB link the customer sent: refer to it ("the article you sent"); do not repeat it.
+
+## Docs: a checked page or section of the latest User Guide that fits
+
+The Checkmk User Guide is https://docs.checkmk.com/latest/en/. Link it on /latest/ whatever
+the customer's version, in English: never a version path (/2.4.0/), never another language.
+For a Checkmk Cloud (SaaS) customer it is https://docs.checkmk.com/saas/en/. A page given
+from /master/en/ documents the version in development: say so in the reply. The User Guide
+changes with every release, so there is no local list of its pages: a docs URL is copied
+from where it was checked, never built from a title, a file name or memory.
+
+Cite a docs link only if it is highly relevant, which means one of these:
+- It answers what the customer asks: for "which ports must be open for Checkmk", the page
+  https://docs.checkmk.com/latest/en/ports.html.
+- It documents the feature or setting the reply relies on, and the customer's version has
+  that feature (see cmk-version-lifecycle).
+- It gives the steps for data the reply requests.
+Anything less (the same topic, a general overview, the docs home page): no docs link.
+
+Where a docs link comes from:
+- Docs sections given with the request (an automation may add them with links it has
+  checked): copy the URL exactly as given, anchor included. Never change or shorten it.
+- With web access: search `site:docs.checkmk.com/latest/en <topic>`, open the page and read
+  it. Cite only a page that opened and whose content fits. For a section, take the anchor
+  only from the page's "On this page" table of contents (a link such as #registration);
+  otherwise link the page and name the section in words.
+- Without web access, and without sections given with the request: no docs link, except
+  the ones these skills write out (the support diagnostics guide in the dump request, the
+  version lifecycle overview in the lifecycle notice).
+- A docs link the customer sent: refer to it; do not repeat it.
 
 ## Werks: from the customer's major version on, for their edition and product
 
@@ -222,19 +252,26 @@ Cite only werks whose title and text explain this exact behavior.
 
 ## Workflow
 
-1. Build the search terms: the exact error string, the component or feature (for example
-   "agent controller registration"), the technology (vSphere, Azure, LDAP) and the
-   customer's version.
-2. Look in the local indexes first: docs, videos, blog, integrations catalog.
-3. KB and werks: see "KB articles" and "Werks" above. Only if you can search or open web pages: look up GitHub file
-   and line, and docs pages the index does not list. Keep it to a few lookups per ticket.
-4. Verify (next section), then cite in the reply.
+1. Build the keywords: up to eight short phrases that name the problem by its meaning: the
+   exact error text, the component or feature (for example "agent controller
+   registration"), the technology (vSphere, Azure, LDAP), the symptom and the task (for
+   example "ports to open in the firewall"). Where the customer's words differ from
+   Checkmk's, use both. Add the kinds of data the reply will request (for example "agent
+   output"). The same keywords serve every source: KB, docs, werks and the rest.
+2. Look in the local indexes first: videos, blog, integrations catalog.
+3. KB, docs and werks: see the sections above. Only if you can search or open web pages:
+   look up GitHub file and line. Keep it to a few lookups per ticket.
+4. Judge every candidate by its meaning, not by the words it shares with the request: keep
+   it only if it is about the same problem of the same component, documents the feature
+   the request asks about, or gives the steps for data the reply requests. Often none fits.
+5. Verify (next section), then cite in the reply.
 
 ## Verification
 
 Without web access:
-- Cite docs pages, videos, blog posts and integrations slugs only when they are in the
-  local indexes. Cite KB links only when they were given with the request.
+- Cite videos, blog posts and integrations slugs only when they are in the local indexes.
+  Cite KB and docs links only when they were given with the request (docs: or written out
+  in these skills; see "Docs").
 - Do not cite GitHub paths and line numbers, nor werk numbers other than werks given to you
   with the request. Describe the fix or the component in words instead.
 
@@ -243,15 +280,15 @@ With web access:
   contents (see "KB articles").
 - Open https://checkmk.com/werk/<id> before citing a werk, and check its versions (and
   whether they are released), editions and product (see "Werks").
+- Open a docs page on /latest/en/ before citing it, and take a section anchor only from
+  its table of contents (see "Docs").
 - Open a GitHub file on release/<customer's full version> to confirm the path and read the
   current line number before citing it.
-- Open a docs URL after converting it to the customer's version path, to confirm it exists.
-- A search result from docs.checkmk.com, checkmk.com/videos, checkmk.com/blog,
-  checkmk.com/integrations or exchange.checkmk.com may be cited once its title matches the
-  topic.
+- A search result from checkmk.com/videos, checkmk.com/blog, checkmk.com/integrations or
+  exchange.checkmk.com may be cited once its title matches the topic.
 
-If verification fails, use the parent (the docs page root, the enclosing source directory)
-or leave the reference out.
+If verification fails, use the parent (the docs page without its anchor, the enclosing
+source directory) or leave the reference out.
 
 ## What good looks like
 
@@ -259,7 +296,9 @@ or leave the reference out.
   only when it explains this exact behavior.
 - A KB link is a checked URL of the section that solves the problem or gives the steps for
   requested data; most replies have none.
-- Docs links point to the customer's version path and to the section anchor when one exists.
+- A docs link is a checked page or section of the latest User Guide (saas for Checkmk
+  Cloud) that answers the question, documents the feature the reply relies on, or gives
+  the steps for requested data; its anchor comes only from the page's table of contents.
 - Source code is cited only when it genuinely helps the customer understand the behavior: the
   full github.com/Checkmk/checkmk URL on release/<customer's version>, plus the same file's
   path on their own server.

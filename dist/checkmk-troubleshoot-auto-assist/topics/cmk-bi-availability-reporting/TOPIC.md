@@ -11,11 +11,3 @@ Priority data:
 - For predictive: the predictive-monitoring parameters and reference period.
 
 BI and reporting are Enterprise/Pro+ features; confirm edition (see cmk-version-lifecycle).
-
-## Relevant docs (use the customer's version path)
-- https://docs.checkmk.com/2.3.0/en/bi.html
-- https://docs.checkmk.com/2.3.0/en/availability.html
-- https://docs.checkmk.com/2.3.0/en/sla.html
-- https://docs.checkmk.com/2.3.0/en/reporting.html
-- https://docs.checkmk.com/2.3.0/en/predictive_monitoring.html
-- https://docs.checkmk.com/2.3.0/en/forecast_graphs.html

@@ -16,7 +16,3 @@ Hypotheses to test: rule conditions not matching (host/service labels, tags), co
 assignment, disabled rules, and known method-specific breakages (e.g. Jira API changes).
 Name one to the customer only when notify.log, the notification analysis or a rule
 screenshot shows it.
-
-## Relevant docs (use the customer's version path)
-- https://docs.checkmk.com/2.3.0/en/notifications.html
-- https://docs.checkmk.com/2.3.0/en/notification_rules.html

@@ -13,9 +13,3 @@ Priority data:
 
 Distinguish a hard crash (red error page / traceback → cmk-crash-reports) from a rendering or
 data-availability issue (this skill).
-
-## Relevant docs (use the customer's version path)
-- https://docs.checkmk.com/2.3.0/en/user_interface.html
-- https://docs.checkmk.com/2.3.0/en/views.html
-- https://docs.checkmk.com/2.3.0/en/dashboards.html
-- https://docs.checkmk.com/2.3.0/en/graphing.html

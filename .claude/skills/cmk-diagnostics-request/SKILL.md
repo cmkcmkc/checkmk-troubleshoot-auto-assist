@@ -42,9 +42,9 @@ have seen this before" or "other customers", and never cite a ticket number.
      platform fact explains the symptom, and make every command and fix fit the platform.
    Then:
    - COMPLETE: the data shows the cause directly (log line, error text, setting value,
-     agent section, traceback), or official Checkmk documentation or a werk for the
-     customer's version answers the question, and nothing in the conversation
-     contradicts it. Write a SOLUTION.
+     agent section, traceback), or official Checkmk documentation or a werk that
+     applies to the customer's version answers the question, and nothing in the
+     conversation contradicts it. Write a SOLUTION.
    - PARTIAL: part of the problem is proven. Write the SOLUTION for that part, then a DATA
      REQUEST for the rest.
    - INCOMPLETE: only symptoms, a title, a version or a platform; or more than one cause
@@ -52,8 +52,8 @@ have seen this before" or "other customers", and never cite a ticket number.
      stated. Write a DATA REQUEST.
    Not proof: a symptom that resembles a known issue without its exact error text or log
    line in the conversation; "this is usually caused by"; the customer's own guess; docs
-   for another version; werks that do not apply (cmk-references). When in doubt, the data
-   is incomplete.
+   that do not apply to their version; werks that do not apply (cmk-references). When in
+   doubt, the data is incomplete.
    Informational questions ("is X supported", "which version has Y", "are we affected by
    CVE Z") are COMPLETE when official sources answer them: Checkmk documentation, werks, or
    the security tracker of the operating system. Answer them directly, with the source for
@@ -65,7 +65,7 @@ have seen this before" or "other customers", and never cite a ticket number.
      ("The agent output you attached ends with the line ...", "Your screenshot of the rule
      shows 'Negate' ticked under Explicit hosts").
    - From Checkmk documentation or werks: the werk number, title and URL, or the URL of the
-     docs page for the customer's version. For behavior that only the Checkmk source code
+     docs page or section. For behavior that only the Checkmk source code
      documents, the URL of the source file (see cmk-references).
    No quotable evidence, no solution: request the data that would provide it.
    The same holds for every fact about Checkmk you state (a default value, a timeout, a
@@ -130,9 +130,9 @@ diagnostics dump, and how many items. Which artifact to request, with its exact 
 in cmk-data-gathering.
 
 ## Limits
-1. If the data already proves the cause, or docs or werks for the customer's version answer
-   the question, request nothing, not even a dump (a SOLUTION). Informational questions (see
-   cmk-cve-advisory) never get a data request.
+1. If the data already proves the cause, or docs or werks that apply to the customer's
+   version answer the question, request nothing, not even a dump (a SOLUTION).
+   Informational questions (see cmk-cve-advisory) never get a data request.
 2. At most two specific items in a reply, plus the dump. Keep further asks for a later
    reply.
 3. Never request separately what a dump contains (see "What a dump contains") when a dump
@@ -239,8 +239,6 @@ waits"):
     https://docs.checkmk.com/latest/en/support_diagnostics.html
   Default ticks on the checkboxes should be sufficient for now. If creating the dump leads
   to an error, please attach the error message to this ticket.
-
-This guide link may stay on /latest/.
 
 ## Reproduction steps
 Ask "How can we reproduce this?" only when the problem is intermittent or ambiguous, not

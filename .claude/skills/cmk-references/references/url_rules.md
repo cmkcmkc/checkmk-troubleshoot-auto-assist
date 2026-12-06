@@ -1,14 +1,15 @@
 # URL construction & verify-before-cite
 
 ## Documentation (docs.checkmk.com)
-- Version path, not /latest/, for feature/behavior/monitoring docs — e.g.
-  https://docs.checkmk.com/2.3.0/en/monitoring_azure.html for a 2.3.0 customer.
-  (Stable process guides such as support_diagnostics.html may stay on /latest/.)
-- Deep-link to the section anchor when one exists, e.g.
-  .../monitoring_basics.html#check_period_interval_attempt, not the page root.
-- With web access: after converting a /latest/ or master result to the version path, open the
-  version-path URL to confirm it exists before citing it. If it does not, try the page root on
-  that version, then fall back to /latest/.
+- Always /latest/en/, whatever the customer's version, e.g.
+  https://docs.checkmk.com/latest/en/ports.html. Checkmk Cloud (SaaS) customers: /saas/en/.
+  Never a version path (/2.4.0/), never another language (/de/).
+- A docs URL is copied, never built: from the sections given with the request, or from the
+  page you opened (see "Docs" in SKILL.md). Never from memory, a file name or a title.
+- Link a section only with an anchor from the page's "On this page" table of contents, e.g.
+  https://docs.checkmk.com/latest/en/agent_linux.html#registration. No anchor you could
+  copy: link the page and name the section in words.
+- Never a search link (?lquery=...) or the docs home page.
 
 ## GitHub source code
 - Give a FULL URL, never a bare repo-relative path. A path on its own is not a reference: it

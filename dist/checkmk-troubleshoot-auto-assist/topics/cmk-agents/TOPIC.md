@@ -22,9 +22,3 @@ How to instruct (Linux, >= 2.1):
   On the monitored host, as root:
     cmk-agent-ctl status
     cmk-agent-ctl dump
-
-## Relevant docs (use the customer's version path)
-- https://docs.checkmk.com/2.3.0/en/wato_monitoringagents.html
-- https://docs.checkmk.com/2.3.0/en/agent_linux.html
-- https://docs.checkmk.com/2.3.0/en/agent_windows.html
-- https://docs.checkmk.com/2.3.0/en/agent_deployment.html

@@ -11,10 +11,3 @@ Priority data:
 - For LDAP: the sync test result (Setup > Users > LDAP connection > test).
 - Hypotheses to test, not to suggest blind: for SAML, IdP metadata mismatch and clock skew;
   for LDAPS, certificate trust. Name one only when the error text or a log shows it.
-
-## Relevant docs (use the customer's version path)
-- https://docs.checkmk.com/2.3.0/en/wato_user.html
-- https://docs.checkmk.com/2.3.0/en/ldap.html
-- https://docs.checkmk.com/latest/en/saml.html
-- https://docs.checkmk.com/latest/en/kerberos.html
-- https://docs.checkmk.com/latest/en/certificates.html
