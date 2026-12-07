@@ -696,3 +696,6 @@ Name the exact page by its full navigation path, ask for the full browser window
 breadcrumb visible), and say what must be visible in it ("including the Conditions section",
 "scrolled to show the whole traceback"). A screenshot request without a named page produces
 a useless crop.
+When the ticket does not say which page the customer means, ask for a screenshot of the
+page where they see or set it, as the whole browser window, so the address bar and the page
+title show where it is, and ask for the menu path they took to it.

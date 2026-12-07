@@ -47,8 +47,15 @@ answers the question you would have asked.
 ### 2. Is this even a data ticket?
 - The data already proves the cause (COMPLETE in reply rule 2 above) → request NOTHING;
   write the solution.
-- INFORMATIONAL / assessment (CVE impact, "is X supported", "which version has Y",
-  licensing question, feature request) → request NOTHING. See cmk-cve-advisory.
+- The request does not show what the customer means (the page and its menu path, the
+  rule set and the rule, the setting, the host or service), and the answer depends on it
+  → request that first, as `SCREENSHOT-SPEC` or `RULE-SCREENSHOT`, whatever the kind of
+  request (reply rule 2).
+- INFORMATIONAL / assessment that does not depend on the customer's setup (CVE impact, "is
+  X supported", "which version has Y", licensing question) → request NOTHING. See
+  cmk-cve-advisory.
+- FEATURE or CHANGE request → request no logs and no dump; only what shows what the
+  customer means, and the situation that led to the request.
 - Answerable from docs/werks → answer it. Never ask the customer for what you can look up
   yourself.
 - TROUBLESHOOTING with an unknown cause → continue.
@@ -63,9 +70,12 @@ Map the symptom to candidate IDs with the table below, then score each candidate
 | Risk | Read-only over anything that writes config, restarts a service, or raises a log level in production |
 | Already-partly-there | An artifact the dump will NOT contain |
 
-Then apply the hard limit: **at most 2 specific items in the first reply**, plus the
-diagnostics dump (which does not count). Keep everything else for a later reply, chosen by
-what the first data shows; do not list it now.
+Then apply the limit from reply rule 5; the diagnostics dump never counts as an item:
+- **The customer reads the reply later** (a support ticket or an email): request every
+  relevant item in this reply, most important first. Keep for a later reply only what is
+  needed after another result, and drop what would not change the conclusion or the fix.
+- **A live chat**: **at most 2 specific items per reply**. Keep everything else for a later
+  reply, chosen by what the first data shows; do not list it now.
 
 ### 4. Subtract what the diagnostics dump already delivers
 The full contents, by creation method, are in cmk-diagnostics-request ("What a support
@@ -108,7 +118,7 @@ suggestion in disguise.
   Ask for a gzipped file.
 - Ask for a timestamp + timezone of the last occurrence whenever you request a log; without
   it the log is unsearchable. This is free — fold it into the same sentence, it does not
-  consume one of the 2 items.
+  count as an item.
 
 ---
 
@@ -156,7 +166,7 @@ Read the full recipes in `references/catalog.md`. First ID listed is usually the
 If the symptom spans two rows, take the primary from the row that matches the *failing
 component*, not the row that matches the customer's wording.
 
-Two recipes apply to every row and never count against the 2-item limit:
+Two recipes apply to every row and never count as items:
 `REPRO-WINDOW` (timestamp + timezone + host/service name, attached to any log request) and
 `SCREENSHOT-SPEC` (how to phrase an image request so it comes back usable).
 
@@ -169,6 +179,7 @@ Every request you emit should survive these four checks:
    conversation.
 2. **Executable verbatim** — real hostname, real path, right platform, right version.
 3. **Discriminating** — you can name, in one sentence, which two hypotheses it separates.
-4. **Within budget** — ≤ 2 specific items, the rest deferred to a later reply.
+4. **Within budget** — when the customer reads the reply later, every relevant item and
+   nothing else; in a live chat, ≤ 2 specific items, the rest deferred to a later reply.
 
 If you cannot state check 3 for an item, drop it and pick another.

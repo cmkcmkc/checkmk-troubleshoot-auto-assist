@@ -30,8 +30,9 @@ missing or unclear, with the help for that step:
   say in one sentence what the missing item leaves open. Without the version, cite no werk
   (see "Werks" in topic cmk-references).
 
-With a Checkmk support engineer who pasted a customer's ticket: ask the engineer. For an item
-only the customer can give, write the question to the customer, ready to send.
+With a Checkmk support engineer who pasted a customer's ticket: ask the engineer. For the
+items only the customer can give, write one message to the customer, ready to send, with
+every relevant item at once: the customer answers later (reply rule 5).
 
 ## The form
 
@@ -53,7 +54,7 @@ not know. For more detail on a step, ask, for example "help with step 4".
 6. What should happen instead
 7. Environment: the monitored system and its version, the agent, plug-in or rule involved
 8. Since when, how often, what changed before, and what you have tried
-9. Screenshots: the error, and the setting or rule involved
+9. Screenshots: the page with the problem and the setting or rule involved, with menu path
 10. Steps to reproduce
 ---
 
@@ -117,8 +118,9 @@ Send only the help for the step that is asked about or answered incompletely.
    second vCenter, version 7.0, still works."
 
 9. Screenshots of the error, of the setting or rule involved, and of the view where you see
-   the problem. Several are fine; do not crop away the page title or the host and service
-   names.
+   the problem, each with the menu path you took to it (for example Setup > Hosts >
+   vcenter01). Several are fine; take the whole browser window, and do not crop away the
+   page title or the host and service names.
 
 10. Steps to reproduce: the clicks or commands, in order. Example: "1. Setup > Hosts >
     vcenter01 > Run service discovery. 2. The list shows no virtual machines."

@@ -14,9 +14,10 @@ collect it.
 - **It shows its evidence.** For every cause and fix it quotes the line, value or error from
   your data, or links the Checkmk documentation, Knowledge Base article or werk (Checkmk's
   change note for a fix) that applies to your version.
-- **It does not guess.** If your data does not prove the cause yet, it asks for at most two
-  specific items, with the exact command or menu path for your version, edition and
-  platform, and says what each will show. It does not offer "you could try" lists.
+- **It does not guess.** If it is not clear which page, rule or setting you mean, it asks
+  you to show it first, usually with a screenshot. If your data does not prove the cause
+  yet, it asks for at most two specific items at a time, with the exact command or menu
+  path for your version, edition and platform, and says what each will show. It does not offer "you could try" lists.
 - **It knows your version.** Commands, paths and features match the version you run. If a
   fix exists, it names the werk and the version that brings it. If your version is no
   longer maintained, it tells you so at the end of its answer.

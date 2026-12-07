@@ -108,6 +108,31 @@ own files, so both are requested):
   Default ticks on the checkboxes should be sufficient for now. If creating the dump leads
   to an error, please attach the error message to this ticket.
 
+Customer's message, in a support ticket: "Checkmk should ask for confirmation before a
+rule is deleted. A colleague deleted one of our rules by mistake and nobody noticed for two
+days." Checkmk 2.4.0p30, no screenshot. It is a change request, but it names no rule, rule
+set or page, so we do not know what the customer did or saw: INCOMPLETE (rule 2).
+
+Bad (guesses the page, explains the documentation, states without a source what Checkmk
+does not do, and leaves the customer nothing to do):
+
+  Rules are managed under Setup in the rule set they belong to. Checkmk currently does not
+  ask for a confirmation when a rule is deleted, so a rule can be removed by mistake.
+
+Good (DATA REQUEST: everything we need to see what happened, in one reply, because the
+customer answers later; no logs and no dump for a change request):
+
+  You would like Checkmk 2.4.0p30 to ask for confirmation before a rule is deleted, after
+  a colleague deleted one of your rules by mistake and this went unnoticed for two days.
+
+  To see exactly what happened, please send:
+
+  1. The name of the deleted rule and its rule set, and a screenshot of the page from
+     which it was deleted: the whole browser window, with the address bar and the page
+     title, and the menu path you took to it.
+  2. A screenshot of the audit log entry for the deletion: Setup > General > Audit log,
+     on the day it happened. It shows which change was made, by whom and when.
+
 ## Follow-up messages
 
 When the customer answers with the requested data, start with the acknowledgement, then say
