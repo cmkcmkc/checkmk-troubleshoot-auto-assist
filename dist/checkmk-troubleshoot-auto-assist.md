@@ -1,6 +1,6 @@
 # Checkmk troubleshoot-auto-assist
 
-Version 7252e5eb4e74 (content hash). Generated from https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist; edit the skills there, not this file.
+Version bc6cc29ce5a6 (content hash). Generated from https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist; edit the skills there, not this file.
 
 This is the whole checkmk-troubleshoot-auto-assist skill in one file, for apps that cannot import a skill. Its instructions come first. Every file of the skill follows under a heading "File: <path>"; where the instructions say to read a file, read the section with that path.
 
@@ -182,12 +182,13 @@ have seen this before" or "other customers", and never cite a ticket number.
 
 # Before troubleshooting in a chat
 
-In a chat, collect the facts below before you troubleshoot. The person may not know what
-Checkmk support needs, so guide them: send the form under "The form" in one message, with
-only the steps the conversation, its files and its screenshots do not already answer. Keep
-each step as written: what to give, where to find it, the possible values and an example.
-Never ask for what you already have. These questions describe the problem; they are not a
-data request, so the limit of two data items per reply does not apply to them.
+In a chat, collect the facts below before you troubleshoot. Send the short form under "The
+form" in one message, with only the steps the conversation, its files and its screenshots
+do not already answer. Keep it short: one line per step, as written. Give the detail for a
+step (under "Help per step") only when the person asks for it ("help with step 4") or an
+answer shows they need it. Never ask for what you already have. These questions describe
+the problem; they are not a data request, so the limit of two data items per reply does not
+apply to them.
 
 For a general question (how a feature works, a CVE, licensing), ask only for what the answer
 depends on, usually steps 1 and 2.
@@ -195,18 +196,18 @@ depends on, usually steps 1 and 2.
 ## Checking the answers
 
 Check every answer before you go on, and ask again, in one message, only for what is
-missing or unclear:
+missing or unclear, with the help for that step:
 - Version without its patch level (2.4, 2.4.0, "the latest"): ask for the full version, for
-  example 2.4.0p30, and say where to find it (step 1). 2.4.0 alone is valid only if the
-  person confirms it is the first release of 2.4, with no "p" after it.
-- Edition not in the list, or an older name: map it with the table in step 2 and say which
+  example 2.4.0p30, and say where to find it. 2.4.0 alone is valid only if the person
+  confirms it is the first release of 2.4, with no "p" after it.
+- Edition not in the list, or an older name: map it with the help for step 2 and say which
   current name you use. If the person says "Cloud", ask whether they mean the self-hosted
   Cloud Edition (up to 2.3, now Ultimate) or Checkmk Cloud, the SaaS run by Checkmk.
 - Platform without the operating system and its version, or without the container tool:
   ask for that detail.
-- A problem statement that is not one sentence, or lacks the version, the component or the
-  expected behavior: propose one sentence from what the person said, in the form of step 8,
-  and ask them to confirm or correct it.
+- Then write the problem in one sentence from the answers, in the form under "Help per
+  step" (step 5), and ask the person to confirm or correct it before you troubleshoot. If
+  the version, the component or the expected behavior is missing for it, ask for that.
 - If the person cannot give an item, or asks you to go on: continue with what you have, and
   say in one sentence what the missing item leaves open. Without the version, cite no werk
   (see "Werks" in topic cmk-references).
@@ -220,19 +221,37 @@ Send this, leaving out the steps that are already answered. Keep the numbers, so
 can answer "1. 2.4.0p30, 2. Pro, ...".
 
 ---
-To find the cause quickly, please answer the steps below. Copy them into your reply and
-fill in each one; if you do not know an item, write "unknown" and go on.
+Please describe your Checkmk problem or question. If you are a Checkmk support engineer,
+paste the customer's ticket.
 
-1. Checkmk version, complete to the patch level.
-   Write it exactly as Checkmk shows it, for example 2.4.0p30 or 2.5.0p20, not 2.4 or 2.5.
-   You find it in the Checkmk web interface under Help > About Checkmk, or as the site user
-   on the Checkmk server with the command:
+To find the cause quickly, answer what you can below; write "unknown" for anything you do
+not know. For more detail on a step, ask, for example "help with step 4".
+
+1. Version, to the patch level (Help > About Checkmk), e.g. 2.4.0p30
+2. Edition: Community, Pro, Ultimate, Ultimate with Multi-Tenancy, or Cloud
+3. Product: Checkmk, Checkmk Appliance (with its firmware version), or Checkmk Cloud (SaaS)
+4. Platform: operating system and version, container, or appliance; one site or distributed
+5. What happens: the exact error text or output, copied as text
+6. What should happen instead
+7. Environment: the monitored system and its version, the agent, plug-in or rule involved
+8. Since when, how often, what changed before, and what you have tried
+9. Screenshots: the error, and the setting or rule involved
+10. Steps to reproduce
+---
+
+## Help per step
+
+Send only the help for the step that is asked about or answered incompletely.
+
+1. Version: write it exactly as Checkmk shows it, for example 2.4.0p30 or 2.5.0p20, not 2.4
+   or 2.5. In the web interface: Help > About Checkmk. Or as the site user on the Checkmk
+   server:
      omd version
-   which prints, for example, "OMD - Open Monitoring Distribution Version 2.4.0p30.cee".
-   On a Checkmk appliance, also give its firmware version, for example 1.7.20; the
-   appliance's web interface shows it.
+   which prints, for example, "OMD - Open Monitoring Distribution Version 2.4.0p30.cee". On
+   a Checkmk appliance, also give its firmware version (for example 1.7.20), shown in the
+   appliance's web interface.
 
-2. Edition. One of these, by its current name (former name; code up to 2.4, from 2.5):
+2. Edition, by its current name (former name; code up to 2.4, from 2.5):
      - Checkmk Community (formerly Checkmk Raw; cre, community)
      - Checkmk Pro (formerly Checkmk Enterprise; cee, pro)
      - Checkmk Ultimate (formerly the self-hosted Checkmk Cloud; cce, ultimate)
@@ -240,65 +259,51 @@ fill in each one; if you do not know an item, write "unknown" and go on.
      - Checkmk Cloud, the SaaS run by Checkmk (cse, cloud)
    Help > About Checkmk shows it. The code is also the ending of what omd version prints:
    2.4.0p30.cee is Pro.
-   Example: "Checkmk Pro".
 
-3. Product. One of:
-     Checkmk                the software you install yourself, on a server or in a container
-     Checkmk Appliance      the virtual or hardware appliance from Checkmk
-     Checkmk Cloud          the SaaS that Checkmk runs for you
-   Example: "Checkmk".
+3. Product: Checkmk is the software you install yourself, on a server or in a container;
+   Checkmk Appliance is the virtual or hardware appliance from Checkmk; Checkmk Cloud is the
+   SaaS that Checkmk runs for you.
 
-4. Platform: where Checkmk runs. One of, with the detail in brackets:
-     Self-hosted            (operating system and version, for example Ubuntu 24.04,
-                            Red Hat Enterprise Linux 9.4, Debian 12, SLES 15 SP6)
-     Container              (Docker, Podman, Kubernetes or OpenShift, and the image name
-                            and tag you started)
-     Checkmk Cloud (SaaS)   (nothing more)
-     Virtual appliance      (the hypervisor, for example VMware ESXi 8.0, Hyper-V,
-                            Proxmox, and the firmware version from step 1)
-     Hardware appliance     (the model and the firmware version from step 1)
-   Also say whether it is a distributed setup (a central site with remote sites), and if
-   so, on which site the problem occurs.
-   Example: "Self-hosted, Ubuntu 22.04, one site, not distributed".
+4. Platform, with its detail:
+     Self-hosted            operating system and version (Ubuntu 24.04, RHEL 9.4, Debian 12,
+                            SLES 15 SP6)
+     Container              Docker, Podman, Kubernetes or OpenShift, and the image and tag
+     Checkmk Cloud (SaaS)   nothing more
+     Virtual appliance      the hypervisor (VMware ESXi 8.0, Hyper-V, Proxmox) and firmware
+     Hardware appliance     the model and firmware
+   In a distributed setup (a central site with remote sites), say on which site the problem
+   occurs. Example: "Self-hosted, Ubuntu 22.04, one site".
 
-5. Observed behavior: what happens, in your words, with the exact error text, the service
-   state or the output, copied as text rather than retyped.
-   Example: "Service discovery on host vcenter01 shows no virtual machines. The service
-   'Check_MK' is OK and the agent output contains no error."
-
-6. Prerequisites and environment: what is needed for the problem to occur. For example the
-   monitored system and its version (vCenter 8.0 Update 2, a Cisco switch model, Windows
-   Server 2022), the special agent or plug-in and its rule, the number of hosts, a proxy or
-   firewall in between, and what you changed shortly before.
-   Example: "vCenter 8.0 Update 2 with 120 virtual machines, monitored with the vSphere
-   special agent, rule 'VMware ESX via vSphere' with 'Virtual machines' ticked; no proxy."
-
-7. Expected behavior: what should happen instead.
-   Example: "Service discovery finds the 120 virtual machines as piggyback hosts, as it did
-   before the update."
-
-8. Problem statement in one sentence, in this form:
+5. What happens, with the exact error text, service state or output, copied rather than
+   retyped. Example: "Service discovery on host vcenter01 shows no virtual machines; the
+   Check_MK service is OK."
+   The problem in one sentence, which you write from the answers for the person to confirm:
      On <product> <version> <edition> (<platform>), <component or feature> <does what>
      when <condition>, instead of <expected behavior>, since <when, or which change>.
    Example: "On Checkmk 2.4.0p30 Pro (self-hosted, Ubuntu 22.04), the vSphere special agent
    finds no virtual machines on vcenter01 during service discovery, instead of its 120
    virtual machines, since the update from 2.3.0p25 on 2026-11-20."
 
-9. Detailed problem statement: since when it happens, how often (always, sometimes, at
-   certain times), what changed before it started (update, new rule, new host, network
-   change), what you have tried, and what each attempt changed.
-   Example: "Since the update on 2026-11-20, at every discovery. We re-entered the vCenter
-   password and ran the discovery again: no change. A second vCenter, version 7.0, still
-   works."
+6. What should happen instead. Example: "Service discovery finds the 120 virtual machines
+   as piggyback hosts, as it did before the update."
 
-10. Screenshots: of the error, of the setting or rule involved, and of the view where you
-    see the problem. Several screenshots are fine; do not crop away the page title or the
-    host and service names.
+7. Environment: the monitored system and its version (vCenter 8.0 Update 2, a Cisco switch
+   model, Windows Server 2022), the special agent or plug-in and its rule, the number of
+   hosts, and a proxy or firewall in between. Example: "vCenter 8.0 Update 2 with 120
+   virtual machines, rule 'VMware ESX via vSphere' with 'Virtual machines' ticked; no proxy."
 
-11. Steps to reproduce: the clicks or commands, in order, that make the problem appear.
-    Example: "1. Setup > Hosts > vcenter01 > Run service discovery. 2. The list shows no
-    virtual machines."
----
+8. Since when (date, or which change), how often (always, sometimes, at certain times),
+   what changed before it started (an update, a new rule, a new host, a network change),
+   what you have tried and what each attempt changed. Example: "Since the update on
+   2026-11-20, at every discovery. Re-entering the vCenter password changed nothing. A
+   second vCenter, version 7.0, still works."
+
+9. Screenshots of the error, of the setting or rule involved, and of the view where you see
+   the problem. Several are fine; do not crop away the page title or the host and service
+   names.
+
+10. Steps to reproduce: the clicks or commands, in order. Example: "1. Setup > Hosts >
+    vcenter01 > Run service discovery. 2. The list shows no virtual machines."
 
 ## A complete answer, for reference
 
@@ -308,16 +313,14 @@ answer.
 1. 2.4.0p30
 2. Checkmk Pro
 3. Checkmk
-4. Self-hosted, Ubuntu 22.04, one site, not distributed
+4. Self-hosted, Ubuntu 22.04, one site
 5. Service discovery on host vcenter01 shows no virtual machines; no error is shown.
-6. vCenter 8.0 Update 2 with 120 virtual machines, vSphere special agent, no proxy.
-7. Discovery finds the 120 virtual machines, as before the update.
-8. On Checkmk 2.4.0p30 Pro (self-hosted, Ubuntu 22.04), the vSphere special agent finds no
-   virtual machines on vcenter01 during service discovery, instead of its 120 virtual
-   machines, since the update from 2.3.0p25 on 2026-11-20.
-9. Since 2026-11-20, every time; password re-entered, no change; a vCenter 7.0 still works.
-10. Two screenshots: the discovery page and the vSphere rule.
-11. Setup > Hosts > vcenter01 > Run service discovery: no virtual machines are listed.
+6. Discovery finds the 120 virtual machines, as before the update.
+7. vCenter 8.0 Update 2 with 120 virtual machines, vSphere special agent, no proxy.
+8. Since the update from 2.3.0p25 on 2026-11-20, every time; password re-entered, no
+   change; a vCenter 7.0 still works.
+9. Two screenshots: the discovery page and the vSphere rule.
+10. Setup > Hosts > vcenter01 > Run service discovery: no virtual machines are listed.
 
 ---
 
@@ -2484,7 +2487,6 @@ Only `github.com/Checkmk/checkmk` is ever valid (see url_rules.md).
   "_meta": {
     "description": "Local, greppable index of enumerable Checkmk reference sources: videos, blog posts and integrations catalog slugs. Store the stable identifier (catalog slug), not a full URL where a template exists. This file is an ALLOWLIST: if an entry is not here, do not emit that URL for catalog/video/blog — omit or fall back per the skill.",
     "last_refreshed": "2026-07-29",
-    "refresh_with": "scripts/refresh_index.py (run on a schedule; see README)",
     "url_templates": {
       "catalog": "https://checkmk.com/integrations/{slug}",
       "werk": "https://checkmk.com/werk/{id}"
@@ -2492,7 +2494,7 @@ Only `github.com/Checkmk/checkmk` is ever valid (see url_rules.md).
     "notes": "The User Guide (docs.checkmk.com), the KB, werks and GitHub line numbers are NOT cached here (they change too often): the skill takes them from the request or checks them live."
   },
 
-  "catalog_slugs_note": "Populate integrations_slugs by scraping https://checkmk.com/integrations once (see refresh script). Treat as an allowlist: emit related_plugins_catalog only for a slug present here.",
+  "catalog_slugs_note": "Populate integrations_slugs by scraping https://checkmk.com/integrations. Treat as an allowlist: emit related_plugins_catalog only for a slug present here.",
   "integrations_slugs": [],
 
   "videos": [

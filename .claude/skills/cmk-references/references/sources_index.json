@@ -2,7 +2,6 @@
   "_meta": {
     "description": "Local, greppable index of enumerable Checkmk reference sources: videos, blog posts and integrations catalog slugs. Store the stable identifier (catalog slug), not a full URL where a template exists. This file is an ALLOWLIST: if an entry is not here, do not emit that URL for catalog/video/blog — omit or fall back per the skill.",
     "last_refreshed": "2026-07-29",
-    "refresh_with": "scripts/refresh_index.py (run on a schedule; see README)",
     "url_templates": {
       "catalog": "https://checkmk.com/integrations/{slug}",
       "werk": "https://checkmk.com/werk/{id}"
@@ -10,7 +9,7 @@
     "notes": "The User Guide (docs.checkmk.com), the KB, werks and GitHub line numbers are NOT cached here (they change too often): the skill takes them from the request or checks them live."
   },
 
-  "catalog_slugs_note": "Populate integrations_slugs by scraping https://checkmk.com/integrations once (see refresh script). Treat as an allowlist: emit related_plugins_catalog only for a slug present here.",
+  "catalog_slugs_note": "Populate integrations_slugs by scraping https://checkmk.com/integrations. Treat as an allowlist: emit related_plugins_catalog only for a slug present here.",
   "integrations_slugs": [],
 
   "videos": [

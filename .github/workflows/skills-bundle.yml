@@ -6,6 +6,13 @@ on:
   push:
     branches: [main]
     tags: ["skills-v*"]
+  # A release is optional and made only by hand: Actions > skills-bundle > Run workflow,
+  # with an existing skills-v* tag
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing skills-v* tag to make a release for"
+        required: true
 
 jobs:
   check:
@@ -21,19 +28,33 @@ jobs:
       - run: python scripts/build_skills_bundle.py --check
 
   release:
-    if: startsWith(github.ref, 'refs/tags/skills-v')
+    if: github.event_name == 'workflow_dispatch'
     needs: check
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      # A release page per skills version, with the files the check job has just verified:
-      # the chat skill (zip), its single-file version, the system prompt and the bundle.
-      # Automations can also read dist/skills_bundle.json at the tag directly.
-      - run: |
-          hash=$(python3 -c "import json; print(json.load(open('dist/skills_bundle.json'))['content_hash'])")
-          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.md dist/skills_bundle.json \
-            --generate-notes --notes "Content hash: $hash (the version line at the top of SKILL.md shows the same)."
+      - name: Check the tag name
         env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          case "$TAG" in skills-v*) ;; *) echo "not a skills-v* tag: $TAG"; exit 1;; esac
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      # The files at the tag must be valid and up to date before they go on a release page
+      - run: python scripts/build_skills_bundle.py --check
+      # A release page for the tag, with the chat skill (zip), its single-file version, the
+      # system prompt and the bundle. Customers can also download them at the tag directly.
+      - env:
+          TAG: ${{ inputs.tag }}
           GH_TOKEN: ${{ github.token }}
+        run: |
+          hash=$(python3 -c "import json; print(json.load(open('dist/skills_bundle.json'))['content_hash'])")
+          gh release create "$TAG" dist/*.zip dist/*.md dist/skills_bundle.json \
+            --verify-tag --generate-notes \
+            --notes "Content hash: $hash (the version line at the top of SKILL.md shows the same)."
