@@ -87,11 +87,10 @@ own files, so both are requested):
   liveproxyd and rrdcached, date from Nov 24 12:30.
 
   A site creates these folders and the file initialized in ~/tmp only if ~/tmp is empty
-  when the site starts:
-  https://github.com/Checkmk/checkmk/blob/2.4.0/omd/packages/omd/omdlib/tmpfs.py
-  On umb_it, something wrote into ~/tmp before its first start on Nov 24, so this step was
-  skipped. In a container, ~/tmp is a temporary filesystem that keeps its contents until
-  the container itself is restarted. That is why restarting the site does not repair it.
+  when the site starts. On umb_it, something wrote into ~/tmp before its first start on
+  Nov 24, so this step was skipped. In a container, ~/tmp is a temporary filesystem that
+  keeps its contents until the container itself is restarted. That is why restarting the
+  site does not repair it.
 
     1. Restart the container that runs umb_it (monitoring by its sites pauses meanwhile):
          docker restart CONTAINER

@@ -11,34 +11,26 @@
   copy: link the page and name the section in words.
 - Never a search link (?lquery=...) or the docs home page.
 
-## GitHub source code
-- Give a FULL URL, never a bare repo-relative path. A path on its own is not a reference: it
-  cannot be clicked and hides which version it came from.
-  Don't: "cmk/plugins/aws/constants.py - AWS constants including instance type definitions"
-  Do:    "https://github.com/Checkmk/checkmk/blob/release/2.4.0p30/cmk/plugins/aws/constants.py
-          - AWS constants including instance type definitions"
-- Pair every cited file with its ON-SITE path, so the customer can read it on their own server
-  without GitHub. Map `cmk/<rest>` → `$OMD_ROOT/lib/python3/cmk/<rest>`. Give both, GitHub first.
-  Do: https://github.com/Checkmk/checkmk/blob/release/2.4.0p30/cmk/special_agents/agent_aws.py
-      $OMD_ROOT/lib/python3/cmk/special_agents/agent_aws.py
-- Branch is always `release/<VERSION>` with the customer's FULL version string (e.g. 2.4.0p30),
-  never master, never another version's branch, never the bare repo URL.
-  Browse: https://github.com/Checkmk/checkmk/tree/release/<VERSION>
-  File:   https://github.com/Checkmk/checkmk/blob/release/<VERSION>/<path>#L<line>
-- The branch is reliable; the PATH is NOT reliable from memory. The tree is reorganized between
-  versions, so a path you are confident about may only have existed in an older one. Cite a
-  path only after opening the file on the customer's branch, and take the line number from
-  that file.
-  Don't: cite cmk/utils/aws_constants.py for a 2.4.0p30 customer; it exists on no 2.4 branch,
-  where those constants live at cmk/plugins/aws/constants.py.
+## GitHub source code (for Checkmk support only)
+- Never in the reply to the customer: no link, no quote, no path. Only in your answer to a
+  Checkmk support engineer, or in a note or field the customer does not see, and only under
+  the conditions of "Source code" in SKILL.md.
 - Only https://github.com/Checkmk/checkmk is ever valid: never a fork, mirror, community or
-  personal repository, or gist, however on-topic it looks. Search only within
-  `site:github.com/Checkmk/checkmk`; an unscoped search is how a third-party lookalike gets
-  cited instead of the real repo.
-- If you cannot verify an exact path and line, link the verified enclosing file or directory on
-  the correct branch, or leave the link out and name the component in the reply. If the exact
-  patch branch does not exist, use the minor-version branch and say so. A link that does not
-  resolve is worse than no link.
+  personal repository, or gist, however on-topic it looks.
+- Always a tag: the newest patch release of the customer's major version, for example
+  v2.4.0p42 (how to find it: "Source code" in SKILL.md). Never a branch, never master, never
+  release/<version>, and not the customer's own patch release unless it is the newest.
+  Browse: https://github.com/Checkmk/checkmk/tree/<tag>
+  File:   https://github.com/Checkmk/checkmk/blob/<tag>/<path>#L<line>
+- Give a FULL URL, never a bare repo-relative path: a path on its own cannot be clicked and
+  hides which version it came from.
+- The PATH is NOT reliable from memory. The tree is reorganized between versions, so a path
+  you are confident about may only have existed in an older one. Give a path only after
+  opening the file at the tag, and take the line number from that file.
+  Don't: cmk/utils/aws_constants.py for 2.4; it does not exist at v2.4.0p42, where those
+  constants live at cmk/plugins/aws/constants.py.
+- If you cannot open the file at the tag and read the line there, give no code link. A link
+  that does not resolve is worse than no link.
 
 ## Werks
 - Canonical source: https://checkmk.com/werks . Link a specific werk as
@@ -70,5 +62,7 @@ related_werks, related_code, related_video, related_blog, related_plugins_catalo
 related_plugins_exchange). Fill them with the same verified items you cite:
 - related_werks: bare digits only, e.g. ["12345"]. No "Werk #", no URL, no patch level. A
   renderer builds the link from the digits, so anything else corrupts it.
+- related_code: only if the field is for Checkmk support and never shown to the customer,
+  and only under the conditions of "Source code" in SKILL.md; otherwise [].
 - Every other field: full URLs. KB URLs only in the KB field, werks only in the werk field, and
   so on. Use [] when empty; never omit a field.

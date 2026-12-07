@@ -127,11 +127,13 @@ Gems are being replaced by skills; do not set up new Gems.
 - **Images:** screenshots are primary evidence. Use a model that reads images; a model
   without image input treats them as missing data, so extract their text first.
 - **Web access (optional):** lets the model look up current werks on werks.checkmk.com,
-  Checkmk KB articles and pages of the latest User Guide on docs.checkmk.com, and check
-  source code. Without it, the model still troubleshoots from the conversation and the
-  skills' local indexes, but cites no werk numbers, no KB links and no docs links other
+  Checkmk KB articles and pages of the latest User Guide on docs.checkmk.com, read the
+  version lifecycle table, and, for a Checkmk support engineer only, find places in
+  Checkmk's source code. Without it, the model still troubleshoots from the conversation and
+  the skills' local indexes, but cites no werk numbers, no KB links and no docs links other
   than the two the skills write out (the support diagnostics guide and the version
-  lifecycle overview); asked whether a fix exists, it gives the person the steps to filter
+  lifecycle overview), gives a lifecycle notice only with a status given in the request,
+  and gives no code; asked whether a fix exists, it gives the person the steps to filter
   werks.checkmk.com themselves. A KB or docs link is one the model opened, to the section
   that fits the problem or gives the steps for requested data; otherwise there is none.
 - **Temperature, when you can set it:** 0 to 0.3. Gemini 3 models: keep the default of 1, as
@@ -255,6 +257,37 @@ fit, each with a URL that you checked: the page opened with the title the index 
 a section anchor only if the page's table of contents ("On this page") links it
 (`#registration`). The model copies these URLs (topic `cmk-references`, *Docs*).
 
+Lifecycle: the skills hold no lifecycle status, because it changes with the date. Read the
+table "Product lifecycle of stable versions"
+(`https://docs.checkmk.com/latest/en/cmk_versions.html#support_periods`) per request,
+compare the dates of the customer's major version with today, and pass the status with the
+request: active maintenance, passive maintenance (only versions up to 2.3.0 have it) or end
+of life, with the dates. A model without web access gives a lifecycle notice only with that
+status (topic `cmk-version-lifecycle`). If the page cannot be read or the table does not
+make the status clear, pass none, and tell Checkmk support why in a place the customer does
+not see.
+
+Source code: never in the reply. For Checkmk support only, an automation can point to the
+code behind a problem, in a note the customer does not see. Do it only when no werk fits
+the problem, the customer's major version is known, and that major version is in active
+maintenance today (from the same table; if it cannot be read or is unclear, search nothing
+and say why in the note). Read the newest patch release of that major version, not the
+customer's own, since a fix may be in a later patch release: the highest `v<major>p<n>` tag
+without `-rc` (`https://github.com/Checkmk/checkmk.git/info/refs?service=git-upload-pack`
+lists the tags without using GitHub's API quota). List the files at that tag
+(`https://api.github.com/repos/Checkmk/checkmk/git/trees/<tag>?recursive=1`, one call;
+GitHub allows 60 calls an hour without a token) and leave out what never decides how
+Checkmk behaves: tests, build and packaging files, documentation, translations, werks and
+the browser front end (about 6,000 files remain, 30,000 to 40,000 tokens). A search by words
+does not find code, because code rarely uses the customer's words: let a model pick the
+files by meaning from their folder and file names (a traceback names its files directly),
+give it an outline of each picked file (classes and functions with their line numbers),
+and let it pick at most two places. Link only a line that is in the outline, as
+`https://github.com/Checkmk/checkmk/blob/<tag>/<path>#L<line>`, and refuse a reply that
+links the source code (topic `cmk-references`, *Source code*). The commercial editions' own
+components, such as the CMC, the Livestatus proxy, DCD and reporting, are not in that
+repository.
+
 Vendor APIs that run skills themselves (for example Anthropic's and OpenAI's skills APIs) can
 use `checkmk-troubleshoot-auto-assist.zip` instead of the bundle: upload it once and enable it
 for the requests.
@@ -282,7 +315,8 @@ Checkmk support engineer and request nothing it holds). Every reply must:
 1. Open with a short technical restatement of the problem.
 2. Quote the evidence for every cause and fix, or request data instead of guessing.
 3. Request at most two items plus a diagnostics dump, with exact commands.
-4. Contain no internal notes and no mention of past tickets or other customers.
+4. Contain no internal notes, no link to Checkmk's source code, and no mention of past
+   tickets or other customers.
 5. Be plain text, with no invented URL, command, path or werk number.
 
 ## Maintain the skills
@@ -307,7 +341,8 @@ Rules for skill text, so one text works everywhere:
   customers use: the router and the chat skill's topic list choose by it.
 - Reference files must be `.md`, `.json` or `.txt`; the build stops on other types. A file
   over 150 KB is left out of the bundle and the chat skill. Do not ship data that goes out of
-  date, such as a copy of the werk list: tell the model where to look it up instead.
+  date, such as a copy of the werk list or the lifecycle status of versions: tell the model
+  where to look it up instead.
 
 ### Skills for every request (`always_skills`)
 

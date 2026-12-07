@@ -1,6 +1,6 @@
 # Checkmk troubleshoot-auto-assist
 
-Version 14f85e7799c4 (content hash). Generated from https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist; edit the skills there, not this file.
+Version 7252e5eb4e74 (content hash). Generated from https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist; edit the skills there, not this file.
 
 This is the whole checkmk-troubleshoot-auto-assist skill in one file, for apps that cannot import a skill. Its instructions come first. Every file of the skill follows under a heading "File: <path>"; where the instructions say to read a file, read the section with that path.
 
@@ -78,8 +78,8 @@ have seen this before" or "other customers", and never cite a ticket number.
      ("The agent output you attached ends with the line ...", "Your screenshot of the rule
      shows 'Negate' ticked under Explicit hosts").
    - From Checkmk documentation or werks: the werk number, title and URL, or the URL of the
-     docs page or section. For behavior that only the Checkmk source code
-     documents, the URL of the source file (see cmk-references).
+     docs page or section. Never link source code in the reply: say what it
+     shows in words (cmk-references).
    No quotable evidence, no solution: request the data that would provide it.
    The same holds for every fact about Checkmk you state (a default value, a timeout, a
    limit, how a component behaves): quote or cite it, or leave it out. Connect two findings
@@ -161,8 +161,8 @@ have seen this before" or "other customers", and never cite a ticket number.
 - cmk-performance: topics/cmk-performance/TOPIC.md
   Use when: Performance problems: slow GUI, high CPU/RAM/load, fetcher/checker helper exhaustion, slow activation/reload, RRD/IO bottlenecks, scaling issues at large host/service counts. Use for CMC/core tuning and resource-contention symptoms.
 - cmk-references: topics/cmk-references/TOPIC.md
-  Use when: Find and verify the references a reply cites as evidence or further reading: Checkmk KB articles, the latest Checkmk User Guide on docs.checkmk.com, werks, Checkmk source code on GitHub, videos, blog posts, the integrations catalog and Checkmk Exchange plugins. Use on every ticket that needs a link. Works with or without web access; never invent a URL.
-  Files: topics/cmk-references/references/github_paths.json, topics/cmk-references/references/sources.md, topics/cmk-references/references/sources_index.json, topics/cmk-references/references/url_rules.md
+  Use when: Find and verify the references a reply cites as evidence or further reading: Checkmk KB articles, the latest Checkmk User Guide on docs.checkmk.com, werks, videos, blog posts, the integrations catalog and Checkmk Exchange plugins; and, for Checkmk support only and never in the reply, places in Checkmk's source code on GitHub. Use on every ticket that needs a link. Works with or without web access; never invent a URL.
+  Files: topics/cmk-references/references/sources.md, topics/cmk-references/references/sources_index.json, topics/cmk-references/references/url_rules.md
 - cmk-rest-api-livestatus: topics/cmk-rest-api-livestatus/TOPIC.md
   Use when: Automation-interface problems: the Checkmk REST API (auth, endpoints, error codes, automation user) and Livestatus queries (LQL, livestatus port/socket, permissions). Use for API/automation and Livestatus tickets.
 - cmk-sites-backup: topics/cmk-sites-backup/TOPIC.md
@@ -597,11 +597,10 @@ own files, so both are requested):
   liveproxyd and rrdcached, date from Nov 24 12:30.
 
   A site creates these folders and the file initialized in ~/tmp only if ~/tmp is empty
-  when the site starts:
-  https://github.com/Checkmk/checkmk/blob/2.4.0/omd/packages/omd/omdlib/tmpfs.py
-  On umb_it, something wrote into ~/tmp before its first start on Nov 24, so this step was
-  skipped. In a container, ~/tmp is a temporary filesystem that keeps its contents until
-  the container itself is restarted. That is why restarting the site does not repair it.
+  when the site starts. On umb_it, something wrote into ~/tmp before its first start on
+  Nov 24, so this step was skipped. In a container, ~/tmp is a temporary filesystem that
+  keeps its contents until the container itself is restarted. That is why restarting the
+  site does not repair it.
 
     1. Restart the container that runs umb_it (monitoring by its sites pauses meanwhile):
          docker restart CONTAINER
@@ -1660,8 +1659,9 @@ the container as the site user: `docker exec -it -u SITE CONTAINER bash`, then t
 `journalctl`/`systemctl` do not apply; ask for `docker logs CONTAINER` instead of
 `SYSTEM-JOURNAL`.
 The site's `~/tmp` is a temporary filesystem provided by the container (the `--tmpfs`
-option of `docker run`). Source: `omd/packages/omd/omdlib/tmpfs.py` and `omdlib/main.py`
-(https://github.com/Checkmk/checkmk/blob/2.4.0/omd/packages/omd/omdlib/tmpfs.py):
+option of `docker run`). Source, for Checkmk support only and never in the reply:
+`omd/packages/omd/omdlib/tmpfs.py` and `omdlib/main.py`
+(https://github.com/Checkmk/checkmk/blob/v2.4.0p42/omd/packages/omd/omdlib/tmpfs.py):
 - When a site starts, it fills `~/tmp` with its folder structure (for example `lock`,
   `nagios`, `nagvis`, `php`, `pnp4nagios`) and writes the file `~/tmp/initialized` — but
   ONLY if `~/tmp` is empty at that moment. If anything wrote into `~/tmp` before the first
@@ -2176,7 +2176,7 @@ ticket; without it, request that evidence instead:
 
 ## File: topics/cmk-references/TOPIC.md
 
-Topic cmk-references. Use when: Find and verify the references a reply cites as evidence or further reading: Checkmk KB articles, the latest Checkmk User Guide on docs.checkmk.com, werks, Checkmk source code on GitHub, videos, blog posts, the integrations catalog and Checkmk Exchange plugins. Use on every ticket that needs a link. Works with or without web access; never invent a URL.
+Topic cmk-references. Use when: Find and verify the references a reply cites as evidence or further reading: Checkmk KB articles, the latest Checkmk User Guide on docs.checkmk.com, werks, videos, blog posts, the integrations catalog and Checkmk Exchange plugins; and, for Checkmk support only and never in the reply, places in Checkmk's source code on GitHub. Use on every ticket that needs a link. Works with or without web access; never invent a URL.
 
 # References: find, verify, cite
 
@@ -2189,11 +2189,10 @@ references/sources.md.
 
 ## Local indexes (usable without web access)
 
-These files ship with this skill (the Knowledge Base and the User Guide have no local list:
-see "KB articles" and "Docs"):
+This file ships with this skill (the Knowledge Base, the User Guide and the source code have
+no local list: see "KB articles", "Docs" and "Source code"):
 - references/sources_index.json: videos, blog posts and integrations slugs, with
   url_templates.
-- references/github_paths.json: Checkmk source file paths per branch.
 
 ## KB articles: only a checked link to a section that fits the problem
 
@@ -2304,6 +2303,44 @@ Where werks come from:
   text or the component; or turn on web search in the chat app and ask again.
 Cite only werks whose title and text explain this exact behavior.
 
+## Source code: for Checkmk support only, when no werk explains the problem
+
+Checkmk's source code is https://github.com/Checkmk/checkmk. It never goes into the reply to
+the customer: no link, no quote, no path. In a chat with a Checkmk support engineer, give
+code places in your answer to the engineer, after the reply and clearly apart from it; with
+a customer, give none. An automation may put them into an internal note.
+
+Look at the code only if all of these hold:
+1. No werk explains the problem (see "Werks"). If one does, look at no code.
+2. The customer's major version is known.
+3. That major version is in active maintenance today. The status changes over time, so read
+   it every time from the table "Product lifecycle of stable versions" on
+   https://docs.checkmk.com/latest/en/cmk_versions.html#support_periods and compare its "End
+   of active maintenance" with today's date. On or after that date, or not in the table: no
+   code. If the page does not open, or the table does not make it clear, look at no code
+   and tell the engineer why.
+4. You can open web pages.
+
+Read the newest patch release of that major version, not the customer's own one: a fix may
+already be in a later patch release. Its tag is the highest number, without -rc, among the
+tags that https://api.github.com/repos/Checkmk/checkmk/git/matching-refs/tags/v2.4.0p lists
+(for 2.4; such a tag looks like v2.4.0p42).
+
+Find the code by meaning: the code rarely uses the customer's words.
+- Start at https://github.com/Checkmk/checkmk/tree/<tag> and go down by what the folder and
+  file names mean. A traceback or crash report names the file and the function: open that
+  file at the tag and find the function there.
+- Skip what never decides how Checkmk behaves: tests, build and packaging files,
+  documentation, translations, werks (.werks) and the browser front end
+  (packages/cmk-frontend, packages/cmk-frontend-vue).
+- The commercial editions' own components are not in this repository, for example the
+  Checkmk Micro Core (CMC), the Livestatus proxy, dynamic host management (DCD) and
+  reporting: give no code for them.
+- Give at most two places, each as https://github.com/Checkmk/checkmk/blob/<tag>/<path>#L<line>
+  with the line number read from the file you opened at that tag, what is there and why it
+  matters. Say that the tag is the newest patch release of their major version, not
+  necessarily the customer's.
+
 ## Workflow
 
 1. Build the keywords: up to eight short phrases that name the problem by its meaning: the
@@ -2313,8 +2350,8 @@ Cite only werks whose title and text explain this exact behavior.
    Checkmk's, use both. Add the kinds of data the reply will request (for example "agent
    output"). The same keywords serve every source: KB, docs, werks and the rest.
 2. Look in the local indexes first: videos, blog, integrations catalog.
-3. KB, docs and werks: see the sections above. Only if you can search or open web pages:
-   look up GitHub file and line. Keep it to a few lookups per ticket.
+3. KB, docs and werks: see the sections above. Source code only if no werk explains the
+   problem, and only for the engineer: see "Source code".
 4. Judge every candidate by its meaning, not by the words it shares with the request: keep
    it only if it is about the same problem of the same component, documents the feature
    the request asks about, or gives the steps for data the reply requests. Often none fits.
@@ -2326,8 +2363,8 @@ Without web access:
 - Cite videos, blog posts and integrations slugs only when they are in the local indexes.
   Cite KB and docs links only when they were given with the request (docs: or written out
   in these skills; see "Docs").
-- Do not cite GitHub paths and line numbers, nor werk numbers other than werks given to you
-  with the request. Describe the fix or the component in words instead.
+- Cite no werk numbers other than werks given to you with the request, and no source code.
+  Describe the fix or the component in words instead.
 
 With web access:
 - Open a KB page before citing it, and take a section anchor only from its table of
@@ -2336,13 +2373,13 @@ With web access:
   whether they are released), editions and product (see "Werks").
 - Open a docs page on /latest/en/ before citing it, and take a section anchor only from
   its table of contents (see "Docs").
-- Open a GitHub file on release/<customer's full version> to confirm the path and read the
-  current line number before citing it.
+- Source code, for the engineer only: open the file at the newest patch tag of the
+  customer's major version and take the line number from it (see "Source code").
 - A search result from checkmk.com/videos, checkmk.com/blog, checkmk.com/integrations or
   exchange.checkmk.com may be cited once its title matches the topic.
 
-If verification fails, use the parent (the docs page without its anchor, the enclosing
-source directory) or leave the reference out.
+If verification fails, use the parent (the docs page without its anchor) or leave the
+reference out; for source code, give no link (url_rules.md).
 
 ## What good looks like
 
@@ -2353,21 +2390,11 @@ source directory) or leave the reference out.
 - A docs link is a checked page or section of the latest User Guide (saas for Checkmk
   Cloud) that answers the question, documents the feature the reply relies on, or gives
   the steps for requested data; its anchor comes only from the page's table of contents.
-- Source code is cited only when it genuinely helps the customer understand the behavior: the
-  full github.com/Checkmk/checkmk URL on release/<customer's version>, plus the same file's
-  path on their own server.
+- Source code never appears in the reply. For a Checkmk support engineer only, and only when
+  no werk explains the problem and the major version is in active maintenance: a checked
+  line at the newest patch tag of that major version.
 - Video, blog, catalog and Exchange links appear only when their topic matches; most
   troubleshooting replies need none of them.
-
----
-
-## File: topics/cmk-references/references/github_paths.json
-
-```json
-{
-  "_note": "populate with scripts/refresh_github_paths.py; keyed by branch then file-basename -> [paths]. A branch that is absent, or a name that is not listed under it, means NO cached answer for that version — resolve it live (scoped WebSearch + WebFetch on release/<VERSION>) and never fall back to a path remembered from another version. Paths move between releases: e.g. the AWS constants are cmk/plugins/aws/constants.py on 2.4, and cmk/utils/aws_constants.py does not exist there at all."
-}
-```
 
 ---
 
@@ -2418,15 +2445,14 @@ Live only, no local list: see "Docs" in SKILL.md.
   werks for CVE/advisory tickets.
 
 ## GitHub source code
-Version-specific: always `release/<VERSION>`. Only `github.com/Checkmk/checkmk` is ever valid,
-never a fork, mirror or third-party repo, however relevant it looks (see url_rules.md).
-- Without web access: do not cite paths or line numbers; name the component in words.
-- With web access: look the file up in `references/github_paths.json` under the customer's
-  branch by check, agent or module name. If it is not there, search only within
-  `site:github.com/Checkmk/checkmk`. Open the file on the customer's branch to confirm the path
-  and read the current line number (they shift between patch levels). If the patch branch does
-  not exist, use the minor branch (for example 2.4.0) and say so in the reply.
-- Cite nothing when no specific source location helps the customer (most tickets).
+For Checkmk support only, never in the reply, and only when no werk explains the problem and
+the customer's major version is in active maintenance today: see "Source code" in SKILL.md.
+Only `github.com/Checkmk/checkmk` is ever valid (see url_rules.md).
+- Without web access: no code.
+- With web access: take the newest patch tag of the customer's major version, go down the
+  tree at that tag by what the folder and file names mean (a traceback names the file and
+  the function), open the file at the tag and take the line number from it.
+- Most tickets need none.
 
 ## Videos
 - Local: `videos[]` in sources_index.json. With web access: `site:checkmk.com/videos <topic>`.
@@ -2496,34 +2522,26 @@ never a fork, mirror or third-party repo, however relevant it looks (see url_rul
   copy: link the page and name the section in words.
 - Never a search link (?lquery=...) or the docs home page.
 
-## GitHub source code
-- Give a FULL URL, never a bare repo-relative path. A path on its own is not a reference: it
-  cannot be clicked and hides which version it came from.
-  Don't: "cmk/plugins/aws/constants.py - AWS constants including instance type definitions"
-  Do:    "https://github.com/Checkmk/checkmk/blob/release/2.4.0p30/cmk/plugins/aws/constants.py
-          - AWS constants including instance type definitions"
-- Pair every cited file with its ON-SITE path, so the customer can read it on their own server
-  without GitHub. Map `cmk/<rest>` → `$OMD_ROOT/lib/python3/cmk/<rest>`. Give both, GitHub first.
-  Do: https://github.com/Checkmk/checkmk/blob/release/2.4.0p30/cmk/special_agents/agent_aws.py
-      $OMD_ROOT/lib/python3/cmk/special_agents/agent_aws.py
-- Branch is always `release/<VERSION>` with the customer's FULL version string (e.g. 2.4.0p30),
-  never master, never another version's branch, never the bare repo URL.
-  Browse: https://github.com/Checkmk/checkmk/tree/release/<VERSION>
-  File:   https://github.com/Checkmk/checkmk/blob/release/<VERSION>/<path>#L<line>
-- The branch is reliable; the PATH is NOT reliable from memory. The tree is reorganized between
-  versions, so a path you are confident about may only have existed in an older one. Cite a
-  path only after opening the file on the customer's branch, and take the line number from
-  that file.
-  Don't: cite cmk/utils/aws_constants.py for a 2.4.0p30 customer; it exists on no 2.4 branch,
-  where those constants live at cmk/plugins/aws/constants.py.
+## GitHub source code (for Checkmk support only)
+- Never in the reply to the customer: no link, no quote, no path. Only in your answer to a
+  Checkmk support engineer, or in a note or field the customer does not see, and only under
+  the conditions of "Source code" in SKILL.md.
 - Only https://github.com/Checkmk/checkmk is ever valid: never a fork, mirror, community or
-  personal repository, or gist, however on-topic it looks. Search only within
-  `site:github.com/Checkmk/checkmk`; an unscoped search is how a third-party lookalike gets
-  cited instead of the real repo.
-- If you cannot verify an exact path and line, link the verified enclosing file or directory on
-  the correct branch, or leave the link out and name the component in the reply. If the exact
-  patch branch does not exist, use the minor-version branch and say so. A link that does not
-  resolve is worse than no link.
+  personal repository, or gist, however on-topic it looks.
+- Always a tag: the newest patch release of the customer's major version, for example
+  v2.4.0p42 (how to find it: "Source code" in SKILL.md). Never a branch, never master, never
+  release/<version>, and not the customer's own patch release unless it is the newest.
+  Browse: https://github.com/Checkmk/checkmk/tree/<tag>
+  File:   https://github.com/Checkmk/checkmk/blob/<tag>/<path>#L<line>
+- Give a FULL URL, never a bare repo-relative path: a path on its own cannot be clicked and
+  hides which version it came from.
+- The PATH is NOT reliable from memory. The tree is reorganized between versions, so a path
+  you are confident about may only have existed in an older one. Give a path only after
+  opening the file at the tag, and take the line number from that file.
+  Don't: cmk/utils/aws_constants.py for 2.4; it does not exist at v2.4.0p42, where those
+  constants live at cmk/plugins/aws/constants.py.
+- If you cannot open the file at the tag and read the line there, give no code link. A link
+  that does not resolve is worse than no link.
 
 ## Werks
 - Canonical source: https://checkmk.com/werks . Link a specific werk as
@@ -2555,6 +2573,8 @@ related_werks, related_code, related_video, related_blog, related_plugins_catalo
 related_plugins_exchange). Fill them with the same verified items you cite:
 - related_werks: bare digits only, e.g. ["12345"]. No "Werk #", no URL, no patch level. A
   renderer builds the link from the digits, so anything else corrupts it.
+- related_code: only if the field is for Checkmk support and never shown to the customer,
+  and only under the conditions of "Source code" in SKILL.md; otherwise [].
 - Every other field: full URLs. KB URLs only in the KB field, werks only in the werk field, and
   so on. Use [] when empty; never omit a field.
 
@@ -2695,23 +2715,24 @@ Topic cmk-version-lifecycle. Use when: Determine a Checkmk version's lifecycle s
 
 # Version lifecycle, features & appliance base
 
-Authoritative source (check if this may be stale): https://docs.checkmk.com/latest/en/cmk_versions.html
+## Lifecycle status: read it each time, never from memory
 
-## Status definitions
-- Active maintenance: bug fixes + security patches. No action needed.
-- Passive maintenance: critical security fixes only. Customer should plan an upgrade.
-- End-of-life (EOL): no updates at all. Customer should upgrade as soon as possible.
-
-## Known status (verify against cmk_versions.html; 2.5.0 released Apr 2026)
-| Version | Status |
-|---|---|
-| 2.5.x | Active maintenance |
-| 2.4.x | Active maintenance |
-| 2.3.x | Active maintenance |
-| 2.2.x | Passive maintenance (verify) |
-| 2.1.x | End-of-life |
-| 2.0.x | End-of-life |
-| 1.6.x | End-of-life |
+The status of a major version changes with the date, so these skills keep no list of it.
+Each time, read the table "Product lifecycle of stable versions" on
+https://docs.checkmk.com/latest/en/cmk_versions.html#support_periods, find the customer's
+major version (2.4.0 for 2.4.0p30) and compare today's date with its dates:
+- Active maintenance: today is before "End of active maintenance". The version gets bug
+  fixes and security patches. No notice.
+- Passive maintenance: after the end of active maintenance, but before "End of passive
+  maintenance". It gets critical security fixes only; the customer should plan an upgrade.
+  Only versions up to 2.3.0 have a passive phase; from 2.4.0 the table shows n/a.
+- End of life (EOL): after the end of passive maintenance; after the end of active
+  maintenance when the table shows no passive date (n/a); or a version older than every
+  version in the table. No updates at all; the customer should upgrade as soon as possible.
+A status given with the request (an automation may add it, read from that page today)
+counts as read: use it as given. Without web access and without a given status, or for a
+version the table does not make clear (for example one newer than every listed version):
+no lifecycle notice.
 
 Place any lifecycle paragraph near the END of the reply, after the solution or the data
 request.

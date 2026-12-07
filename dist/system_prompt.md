@@ -57,8 +57,8 @@ have seen this before" or "other customers", and never cite a ticket number.
      ("The agent output you attached ends with the line ...", "Your screenshot of the rule
      shows 'Negate' ticked under Explicit hosts").
    - From Checkmk documentation or werks: the werk number, title and URL, or the URL of the
-     docs page or section. For behavior that only the Checkmk source code
-     documents, the URL of the source file (see cmk-references).
+     docs page or section. Never link source code in the reply: say what it
+     shows in words (cmk-references).
    No quotable evidence, no solution: request the data that would provide it.
    The same holds for every fact about Checkmk you state (a default value, a timeout, a
    limit, how a component behaves): quote or cite it, or leave it out. Connect two findings

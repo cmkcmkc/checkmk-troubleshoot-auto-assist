@@ -67,8 +67,9 @@ the container as the site user: `docker exec -it -u SITE CONTAINER bash`, then t
 `journalctl`/`systemctl` do not apply; ask for `docker logs CONTAINER` instead of
 `SYSTEM-JOURNAL`.
 The site's `~/tmp` is a temporary filesystem provided by the container (the `--tmpfs`
-option of `docker run`). Source: `omd/packages/omd/omdlib/tmpfs.py` and `omdlib/main.py`
-(https://github.com/Checkmk/checkmk/blob/2.4.0/omd/packages/omd/omdlib/tmpfs.py):
+option of `docker run`). Source, for Checkmk support only and never in the reply:
+`omd/packages/omd/omdlib/tmpfs.py` and `omdlib/main.py`
+(https://github.com/Checkmk/checkmk/blob/v2.4.0p42/omd/packages/omd/omdlib/tmpfs.py):
 - When a site starts, it fills `~/tmp` with its folder structure (for example `lock`,
   `nagios`, `nagvis`, `php`, `pnp4nagios`) and writes the file `~/tmp/initialized` — but
   ONLY if `~/tmp` is empty at that moment. If anything wrote into `~/tmp` before the first

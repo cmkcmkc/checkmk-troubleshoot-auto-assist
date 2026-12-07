@@ -65,8 +65,8 @@ have seen this before" or "other customers", and never cite a ticket number.
      ("The agent output you attached ends with the line ...", "Your screenshot of the rule
      shows 'Negate' ticked under Explicit hosts").
    - From Checkmk documentation or werks: the werk number, title and URL, or the URL of the
-     docs page or section. For behavior that only the Checkmk source code
-     documents, the URL of the source file (see cmk-references).
+     docs page or section. Never link source code in the reply: say what it
+     shows in words (cmk-references).
    No quotable evidence, no solution: request the data that would provide it.
    The same holds for every fact about Checkmk you state (a default value, a timeout, a
    limit, how a component behaves): quote or cite it, or leave it out. Connect two findings
@@ -125,23 +125,24 @@ The guidance below adds detail for this topic. It may refine what to request,
 but it never relaxes the acknowledgement, the evidence rules or the style above.
 <!-- END consultant-core -->
 
-Authoritative source (check if this may be stale): https://docs.checkmk.com/latest/en/cmk_versions.html
+## Lifecycle status: read it each time, never from memory
 
-## Status definitions
-- Active maintenance: bug fixes + security patches. No action needed.
-- Passive maintenance: critical security fixes only. Customer should plan an upgrade.
-- End-of-life (EOL): no updates at all. Customer should upgrade as soon as possible.
-
-## Known status (verify against cmk_versions.html; 2.5.0 released Apr 2026)
-| Version | Status |
-|---|---|
-| 2.5.x | Active maintenance |
-| 2.4.x | Active maintenance |
-| 2.3.x | Active maintenance |
-| 2.2.x | Passive maintenance (verify) |
-| 2.1.x | End-of-life |
-| 2.0.x | End-of-life |
-| 1.6.x | End-of-life |
+The status of a major version changes with the date, so these skills keep no list of it.
+Each time, read the table "Product lifecycle of stable versions" on
+https://docs.checkmk.com/latest/en/cmk_versions.html#support_periods, find the customer's
+major version (2.4.0 for 2.4.0p30) and compare today's date with its dates:
+- Active maintenance: today is before "End of active maintenance". The version gets bug
+  fixes and security patches. No notice.
+- Passive maintenance: after the end of active maintenance, but before "End of passive
+  maintenance". It gets critical security fixes only; the customer should plan an upgrade.
+  Only versions up to 2.3.0 have a passive phase; from 2.4.0 the table shows n/a.
+- End of life (EOL): after the end of passive maintenance; after the end of active
+  maintenance when the table shows no passive date (n/a); or a version older than every
+  version in the table. No updates at all; the customer should upgrade as soon as possible.
+A status given with the request (an automation may add it, read from that page today)
+counts as read: use it as given. Without web access and without a given status, or for a
+version the table does not make clear (for example one newer than every listed version):
+no lifecycle notice.
 
 Place any lifecycle paragraph near the END of the reply, after the solution or the data
 request.

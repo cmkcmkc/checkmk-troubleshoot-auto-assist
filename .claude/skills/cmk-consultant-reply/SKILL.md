@@ -68,8 +68,8 @@ have seen this before" or "other customers", and never cite a ticket number.
      ("The agent output you attached ends with the line ...", "Your screenshot of the rule
      shows 'Negate' ticked under Explicit hosts").
    - From Checkmk documentation or werks: the werk number, title and URL, or the URL of the
-     docs page or section. For behavior that only the Checkmk source code
-     documents, the URL of the source file (see cmk-references).
+     docs page or section. Never link source code in the reply: say what it
+     shows in words (cmk-references).
    No quotable evidence, no solution: request the data that would provide it.
    The same holds for every fact about Checkmk you state (a default value, a timeout, a
    limit, how a component behaves): quote or cite it, or leave it out. Connect two findings
@@ -208,11 +208,10 @@ own files, so both are requested):
   liveproxyd and rrdcached, date from Nov 24 12:30.
 
   A site creates these folders and the file initialized in ~/tmp only if ~/tmp is empty
-  when the site starts:
-  https://github.com/Checkmk/checkmk/blob/2.4.0/omd/packages/omd/omdlib/tmpfs.py
-  On umb_it, something wrote into ~/tmp before its first start on Nov 24, so this step was
-  skipped. In a container, ~/tmp is a temporary filesystem that keeps its contents until
-  the container itself is restarted. That is why restarting the site does not repair it.
+  when the site starts. On umb_it, something wrote into ~/tmp before its first start on
+  Nov 24, so this step was skipped. In a container, ~/tmp is a temporary filesystem that
+  keeps its contents until the container itself is restarted. That is why restarting the
+  site does not repair it.
 
     1. Restart the container that runs umb_it (monitoring by its sites pauses meanwhile):
          docker restart CONTAINER

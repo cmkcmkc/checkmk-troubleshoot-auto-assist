@@ -2,10 +2,10 @@
 name: cmk-references
 description: >-
   Find and verify the references a reply cites as evidence or further reading: Checkmk KB
-  articles, the latest Checkmk User Guide on docs.checkmk.com, werks, Checkmk source code
-  on GitHub, videos, blog posts, the integrations catalog and Checkmk Exchange plugins.
-  Use on every ticket that needs a link. Works with or without web access; never invent a
-  URL.
+  articles, the latest Checkmk User Guide on docs.checkmk.com, werks, videos, blog posts,
+  the integrations catalog and Checkmk Exchange plugins; and, for Checkmk support only and
+  never in the reply, places in Checkmk's source code on GitHub. Use on every ticket that
+  needs a link. Works with or without web access; never invent a URL.
 ---
 
 # References: find, verify, cite
@@ -66,8 +66,8 @@ have seen this before" or "other customers", and never cite a ticket number.
      ("The agent output you attached ends with the line ...", "Your screenshot of the rule
      shows 'Negate' ticked under Explicit hosts").
    - From Checkmk documentation or werks: the werk number, title and URL, or the URL of the
-     docs page or section. For behavior that only the Checkmk source code
-     documents, the URL of the source file (see cmk-references).
+     docs page or section. Never link source code in the reply: say what it
+     shows in words (cmk-references).
    No quotable evidence, no solution: request the data that would provide it.
    The same holds for every fact about Checkmk you state (a default value, a timeout, a
    limit, how a component behaves): quote or cite it, or leave it out. Connect two findings
@@ -135,11 +135,10 @@ references/sources.md.
 
 ## Local indexes (usable without web access)
 
-These files ship with this skill (the Knowledge Base and the User Guide have no local list:
-see "KB articles" and "Docs"):
+This file ships with this skill (the Knowledge Base, the User Guide and the source code have
+no local list: see "KB articles", "Docs" and "Source code"):
 - references/sources_index.json: videos, blog posts and integrations slugs, with
   url_templates.
-- references/github_paths.json: Checkmk source file paths per branch.
 
 ## KB articles: only a checked link to a section that fits the problem
 
@@ -250,6 +249,44 @@ Where werks come from:
   text or the component; or turn on web search in the chat app and ask again.
 Cite only werks whose title and text explain this exact behavior.
 
+## Source code: for Checkmk support only, when no werk explains the problem
+
+Checkmk's source code is https://github.com/Checkmk/checkmk. It never goes into the reply to
+the customer: no link, no quote, no path. In a chat with a Checkmk support engineer, give
+code places in your answer to the engineer, after the reply and clearly apart from it; with
+a customer, give none. An automation may put them into an internal note.
+
+Look at the code only if all of these hold:
+1. No werk explains the problem (see "Werks"). If one does, look at no code.
+2. The customer's major version is known.
+3. That major version is in active maintenance today. The status changes over time, so read
+   it every time from the table "Product lifecycle of stable versions" on
+   https://docs.checkmk.com/latest/en/cmk_versions.html#support_periods and compare its "End
+   of active maintenance" with today's date. On or after that date, or not in the table: no
+   code. If the page does not open, or the table does not make it clear, look at no code
+   and tell the engineer why.
+4. You can open web pages.
+
+Read the newest patch release of that major version, not the customer's own one: a fix may
+already be in a later patch release. Its tag is the highest number, without -rc, among the
+tags that https://api.github.com/repos/Checkmk/checkmk/git/matching-refs/tags/v2.4.0p lists
+(for 2.4; such a tag looks like v2.4.0p42).
+
+Find the code by meaning: the code rarely uses the customer's words.
+- Start at https://github.com/Checkmk/checkmk/tree/<tag> and go down by what the folder and
+  file names mean. A traceback or crash report names the file and the function: open that
+  file at the tag and find the function there.
+- Skip what never decides how Checkmk behaves: tests, build and packaging files,
+  documentation, translations, werks (.werks) and the browser front end
+  (packages/cmk-frontend, packages/cmk-frontend-vue).
+- The commercial editions' own components are not in this repository, for example the
+  Checkmk Micro Core (CMC), the Livestatus proxy, dynamic host management (DCD) and
+  reporting: give no code for them.
+- Give at most two places, each as https://github.com/Checkmk/checkmk/blob/<tag>/<path>#L<line>
+  with the line number read from the file you opened at that tag, what is there and why it
+  matters. Say that the tag is the newest patch release of their major version, not
+  necessarily the customer's.
+
 ## Workflow
 
 1. Build the keywords: up to eight short phrases that name the problem by its meaning: the
@@ -259,8 +296,8 @@ Cite only werks whose title and text explain this exact behavior.
    Checkmk's, use both. Add the kinds of data the reply will request (for example "agent
    output"). The same keywords serve every source: KB, docs, werks and the rest.
 2. Look in the local indexes first: videos, blog, integrations catalog.
-3. KB, docs and werks: see the sections above. Only if you can search or open web pages:
-   look up GitHub file and line. Keep it to a few lookups per ticket.
+3. KB, docs and werks: see the sections above. Source code only if no werk explains the
+   problem, and only for the engineer: see "Source code".
 4. Judge every candidate by its meaning, not by the words it shares with the request: keep
    it only if it is about the same problem of the same component, documents the feature
    the request asks about, or gives the steps for data the reply requests. Often none fits.
@@ -272,8 +309,8 @@ Without web access:
 - Cite videos, blog posts and integrations slugs only when they are in the local indexes.
   Cite KB and docs links only when they were given with the request (docs: or written out
   in these skills; see "Docs").
-- Do not cite GitHub paths and line numbers, nor werk numbers other than werks given to you
-  with the request. Describe the fix or the component in words instead.
+- Cite no werk numbers other than werks given to you with the request, and no source code.
+  Describe the fix or the component in words instead.
 
 With web access:
 - Open a KB page before citing it, and take a section anchor only from its table of
@@ -282,13 +319,13 @@ With web access:
   whether they are released), editions and product (see "Werks").
 - Open a docs page on /latest/en/ before citing it, and take a section anchor only from
   its table of contents (see "Docs").
-- Open a GitHub file on release/<customer's full version> to confirm the path and read the
-  current line number before citing it.
+- Source code, for the engineer only: open the file at the newest patch tag of the
+  customer's major version and take the line number from it (see "Source code").
 - A search result from checkmk.com/videos, checkmk.com/blog, checkmk.com/integrations or
   exchange.checkmk.com may be cited once its title matches the topic.
 
-If verification fails, use the parent (the docs page without its anchor, the enclosing
-source directory) or leave the reference out.
+If verification fails, use the parent (the docs page without its anchor) or leave the
+reference out; for source code, give no link (url_rules.md).
 
 ## What good looks like
 
@@ -299,8 +336,8 @@ source directory) or leave the reference out.
 - A docs link is a checked page or section of the latest User Guide (saas for Checkmk
   Cloud) that answers the question, documents the feature the reply relies on, or gives
   the steps for requested data; its anchor comes only from the page's table of contents.
-- Source code is cited only when it genuinely helps the customer understand the behavior: the
-  full github.com/Checkmk/checkmk URL on release/<customer's version>, plus the same file's
-  path on their own server.
+- Source code never appears in the reply. For a Checkmk support engineer only, and only when
+  no werk explains the problem and the major version is in active maintenance: a checked
+  line at the newest patch tag of that major version.
 - Video, blog, catalog and Exchange links appear only when their topic matches; most
   troubleshooting replies need none of them.

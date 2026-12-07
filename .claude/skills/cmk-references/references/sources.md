@@ -43,15 +43,14 @@ Live only, no local list: see "Docs" in SKILL.md.
   werks for CVE/advisory tickets.
 
 ## GitHub source code
-Version-specific: always `release/<VERSION>`. Only `github.com/Checkmk/checkmk` is ever valid,
-never a fork, mirror or third-party repo, however relevant it looks (see url_rules.md).
-- Without web access: do not cite paths or line numbers; name the component in words.
-- With web access: look the file up in `references/github_paths.json` under the customer's
-  branch by check, agent or module name. If it is not there, search only within
-  `site:github.com/Checkmk/checkmk`. Open the file on the customer's branch to confirm the path
-  and read the current line number (they shift between patch levels). If the patch branch does
-  not exist, use the minor branch (for example 2.4.0) and say so in the reply.
-- Cite nothing when no specific source location helps the customer (most tickets).
+For Checkmk support only, never in the reply, and only when no werk explains the problem and
+the customer's major version is in active maintenance today: see "Source code" in SKILL.md.
+Only `github.com/Checkmk/checkmk` is ever valid (see url_rules.md).
+- Without web access: no code.
+- With web access: take the newest patch tag of the customer's major version, go down the
+  tree at that tag by what the folder and file names mean (a traceback names the file and
+  the function), open the file at the tag and take the line number from it.
+- Most tickets need none.
 
 ## Videos
 - Local: `videos[]` in sources_index.json. With web access: `site:checkmk.com/videos <topic>`.
