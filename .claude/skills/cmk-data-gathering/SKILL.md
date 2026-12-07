@@ -95,9 +95,8 @@ refer to them ("we have seen this before", "other customers") or cite a ticket n
      For a feature or change request, ask only for what shows what the customer means and
      the situation that led to it: no logs, no dump.
    - A support diagnostics dump, if none is attached and cmk-diagnostics-request calls for
-     one (always in a DATA REQUEST about a problem; in a PARTIAL reply when the open
-     question is inside the Checkmk site), with its wording and link and one sentence on
-     what in it bears on the problem. A crash report (Checkmk_Crash*.tar.gz) never counts
+     one (a problem whose open question is, or may be, inside the Checkmk site), with its
+     wording and link and one sentence on what in it bears on the problem. A crash report (Checkmk_Crash*.tar.gz) never counts
      as the dump.
    End with the last request. Never ask for what you have: the ticket fields, what the
    conversation and its images show, what an attached or requested dump contains
@@ -228,6 +227,19 @@ Substitute the real host/service name from the ticket into the command — never
 who runs it and where: *as site user on the Checkmk server*, *as root on the monitored
 host*, *in an elevated PowerShell on the Windows host*.
 
+Keep it simple for the customer:
+- One item, one copy-paste block, one file: when an item needs several commands on the
+  same machine, give them as one block that writes one file to attach
+  (`{ ...; } > name.txt 2>&1`). Fill in the real names; if one value is not in the
+  ticket, set it once at the top of the block.
+- A command over screenshots of dialogs, when its output shows the same and more
+  (certificate details, settings stored in files, versions).
+- Configuration and live state together: when a component may be configured wrongly or may
+  not use what is configured (a web server, a proxy, a daemon with a configuration file),
+  ask for the configuration lines that matter and for what it actually does, in the same
+  block. Only the directives that matter: never a whole file with secrets, a private key
+  or a password.
+
 Give each item one customer-facing sentence saying what the data will decide: "This shows
 whether the agent produces the mssql section at all." Never justify a request with a
 guessed cause ("We suspect the plug-in is misconfigured, so …"); that is a premature
@@ -273,6 +285,7 @@ Read the full recipes in `references/catalog.md`. First ID listed is usually the
 | performance: slow activation / reload | `PROC-SNAPSHOT`, `SELF-MON-GRAPHS` | `WEB-LOG`, `OMD-DIFF` |
 | RRD / graphs missing / disk | `RRD-INSPECT`, `SELF-MON-GRAPHS` | `DISK-SNAPSHOT`, `RRD-LOG` |
 | GUI / dashboard / view broken | `CRASH-PAGE-SHOT`, `HAR-FILE` | `WEB-LOG`, `GUI-CONTEXT-SHOTS` |
+| web interface HTTPS / certificate / "Not secure" | `WEB-TLS-CHECK`, `WEB-TLS-BROWSER` (if the ticket does not show the browser's reason) | `APACHE-LOG` |
 | distributed / remote site down | `SITE-CONN-TEST`, `LIVEPROXY-LOG` | `SITES-MK`, `DIAG-DUMP` (per site) |
 | update / upgrade broken | `UPDATE-LOG`, `MKP-LIST` | `OMD-DIFF`, `LOCAL-DIR-TAR`, `PRE-UPDATE-SHOT` |
 | site won't start / omd errors | `OMD-STATUS`, `SITE-LOG-TAR` | `SYSTEM-JOURNAL`, `DISK-SNAPSHOT`, `OMD-DIFF` |

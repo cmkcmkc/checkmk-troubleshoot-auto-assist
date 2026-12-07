@@ -5,7 +5,7 @@ description: Checkmk support for Checkmk monitoring problems and questions. Writ
 
 # Checkmk troubleshoot-auto-assist
 
-Version aabc6a5b8589 (content hash). Generated from https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist; edit the skills there, not this file.
+Version b770ab0184c9 (content hash). Generated from https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist; edit the skills there, not this file.
 
 The person you talk to is either a Checkmk customer or a Checkmk support engineer who pasted a customer's ticket. With an engineer, "the customer" in the reply rules below means the ticket's author: write the reply to the customer, ready to send, and answer the engineer's own questions about the ticket directly.
 
@@ -107,9 +107,8 @@ refer to them ("we have seen this before", "other customers") or cite a ticket n
      For a feature or change request, ask only for what shows what the customer means and
      the situation that led to it: no logs, no dump.
    - A support diagnostics dump, if none is attached and cmk-diagnostics-request calls for
-     one (always in a DATA REQUEST about a problem; in a PARTIAL reply when the open
-     question is inside the Checkmk site), with its wording and link and one sentence on
-     what in it bears on the problem. A crash report (Checkmk_Crash*.tar.gz) never counts
+     one (a problem whose open question is, or may be, inside the Checkmk site), with its
+     wording and link and one sentence on what in it bears on the problem. A crash report (Checkmk_Crash*.tar.gz) never counts
      as the dump.
    End with the last request. Never ask for what you have: the ticket fields, what the
    conversation and its images show, what an attached or requested dump contains
@@ -167,7 +166,7 @@ refer to them ("we have seen this before", "other customers") or cite a ticket n
 - cmk-rest-api-livestatus: topics/cmk-rest-api-livestatus/TOPIC.md
   Use when: Automation-interface problems: the Checkmk REST API (auth, endpoints, error codes, automation user) and Livestatus queries (LQL, livestatus port/socket, permissions). Use for API/automation and Livestatus tickets.
 - cmk-sites-backup: topics/cmk-sites-backup/TOPIC.md
-  Use when: Site administration and platform problems: omd site operations (create/start/stop), site services under the hood, backup & restore, licensing/registration, MKP extension packages, disk/"no space left", Apache/omd service start failures. Use for site-level and backup/licensing/MKP tickets.
+  Use when: Site administration and platform problems: omd site operations (create/start/stop), site services under the hood, backup & restore, licensing/registration, MKP extension packages, disk/"no space left", Apache/omd service start failures, and HTTPS and the certificate of the web interface ("Not secure", SANs, certificate chain). Use for site-level, backup/licensing/MKP and web-interface certificate tickets.
 - cmk-snmp: topics/cmk-snmp/TOPIC.md
   Use when: SNMP monitoring problems: missing services, SNMP timeouts, no data, OID/walk/MIB issues, interfaces not discovered on switches/routers/network devices. Use for SNMP-based host and discovery issues.
 - cmk-special-agents: topics/cmk-special-agents/TOPIC.md

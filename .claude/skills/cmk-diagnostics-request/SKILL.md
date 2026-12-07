@@ -91,9 +91,8 @@ refer to them ("we have seen this before", "other customers") or cite a ticket n
      For a feature or change request, ask only for what shows what the customer means and
      the situation that led to it: no logs, no dump.
    - A support diagnostics dump, if none is attached and cmk-diagnostics-request calls for
-     one (always in a DATA REQUEST about a problem; in a PARTIAL reply when the open
-     question is inside the Checkmk site), with its wording and link and one sentence on
-     what in it bears on the problem. A crash report (Checkmk_Crash*.tar.gz) never counts
+     one (a problem whose open question is, or may be, inside the Checkmk site), with its
+     wording and link and one sentence on what in it bears on the problem. A crash report (Checkmk_Crash*.tar.gz) never counts
      as the dump.
    End with the last request. Never ask for what you have: the ticket fields, what the
    conversation and its images show, what an attached or requested dump contains
@@ -142,14 +141,16 @@ in cmk-data-gathering.
 
 ## When to request a dump
 Never when one is attached. Otherwise:
-- DATA REQUEST on a troubleshooting ticket: always.
 - SOLUTION: never.
-- PARTIAL: only when the open question is, or may be, answered inside the Checkmk site: its
+- DATA REQUEST or PARTIAL on a problem: only when the open question is, or may be,
+  answered inside the Checkmk site: its
   files (which exist, their owner, permissions and change times), configuration, logs,
   daemon states, crash reports, packages and versions, MKPs, or the server's resources. If
   the open question lies entirely outside the site (a monitored host or device, the
   network, a cloud API, an identity provider, a mail server, the configuration of the
-  container runtime), ask for that item instead. If it has both parts, request both.
+  container runtime, the operating system's web server or a proxy in front of the site,
+  such as for HTTPS and certificates), ask for that item instead. If it has both parts,
+  request both. When in doubt, request the dump.
 - Distributed monitoring: request a dump from each affected site; if only some are
   attached, request the others.
 

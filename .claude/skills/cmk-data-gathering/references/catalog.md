@@ -477,6 +477,46 @@ Runs as: site user. Risk: read-only.
 Files under `~/var/log/apache/` (`error_log`, `access_log`).
 Relevant for 110-second timeouts, 502/503s, and high Apache memory.
 
+### WEB-TLS-CHECK — the certificate the web server sends, and its HTTPS configuration
+Runs as: root on the Checkmk server. Risk: read-only. Sensitive: no; certificates and file
+paths only, never a private key.
+On a package installation, the operating system's Apache serves HTTPS, not the site
+(User Guide: https://docs.checkmk.com/latest/en/omd_https.html). One block, one file. Fill in
+NAME with the name in the browser's address bar, from the ticket when it shows it:
+
+    NAME=checkmk.example.com
+    { apachectl -S
+      grep -rsniE '^\s*(<VirtualHost|ServerName|ServerAlias|SSLCertificate|SSLCACertificate)' /etc/apache2/sites-enabled /etc/apache2/vhosts.d /etc/httpd/conf.d /etc/httpd/conf
+      echo | openssl s_client -connect "$NAME:443" -servername "$NAME" -showcerts
+      echo | openssl s_client -connect "$NAME:443" -servername "$NAME" 2>/dev/null | openssl x509 -noout -subject -issuer -dates -ext subjectAltName
+    } > tls_check.txt 2>&1
+
+Then attach tls_check.txt.
+Proves, in one file: which virtual host serves port 443 and from which file; which
+certificate, chain and CA files Apache is configured with; the chain the server actually
+sends, each level with its subject (s:) and issuer (i:), and the verify result ("unable to
+get local issuer certificate" means an incomplete chain or an unknown CA); and the SANs and
+dates of the certificate it sends. Against the certificate file on disk, this shows whether
+Apache still sends an old certificate (not reloaded, or another virtual host or file),
+whether the chain is complete, and whether the name in the browser is among the SANs.
+Platform:
+- Container: HTTPS ends at the component in front of the container (a reverse proxy or
+  load balancer). Ask which one, and for its lines that name the certificate files; run
+  only the two openssl lines, on any Linux machine that reaches NAME.
+- Appliance: the certificate is managed in the appliance web interface, Device settings >
+  Web Access (https://docs.checkmk.com/latest/en/appliance_usage.html, "Securing the
+  appliance GUI via TLS"). Ask for a screenshot of that page instead of the first two lines;
+  run the two openssl lines on any Linux machine that reaches NAME.
+- A load balancer or proxy in front: NAME reaches it, so the openssl lines show what it
+  sends; then its configuration matters, not Apache's.
+
+### WEB-TLS-BROWSER — the browser's reason
+Runs as: customer, in the browser. Risk: read-only.
+Only when the ticket does not show it: a screenshot of the browser's warning page with its
+error code (for example NET::ERR_CERT_AUTHORITY_INVALID or NET::ERR_CERT_COMMON_NAME_INVALID).
+It shows whether the browser's computer trusts the issuing CA, which `WEB-TLS-CHECK` cannot
+show: openssl checks the chain against the server's CA store, not the browser's.
+
 ### GUI-CONTEXT-SHOTS — the right screenshots
 Runs as: customer. Risk: read-only.
 A single cropped screenshot is usually not enough. Ask for the pair that shows intent vs

@@ -21,14 +21,16 @@ in cmk-data-gathering.
 
 ## When to request a dump
 Never when one is attached. Otherwise:
-- DATA REQUEST on a troubleshooting ticket: always.
 - SOLUTION: never.
-- PARTIAL: only when the open question is, or may be, answered inside the Checkmk site: its
+- DATA REQUEST or PARTIAL on a problem: only when the open question is, or may be,
+  answered inside the Checkmk site: its
   files (which exist, their owner, permissions and change times), configuration, logs,
   daemon states, crash reports, packages and versions, MKPs, or the server's resources. If
   the open question lies entirely outside the site (a monitored host or device, the
   network, a cloud API, an identity provider, a mail server, the configuration of the
-  container runtime), ask for that item instead. If it has both parts, request both.
+  container runtime, the operating system's web server or a proxy in front of the site,
+  such as for HTTPS and certificates), ask for that item instead. If it has both parts,
+  request both. When in doubt, request the dump.
 - Distributed monitoring: request a dump from each affected site; if only some are
   attached, request the others.
 

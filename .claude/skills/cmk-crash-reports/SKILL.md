@@ -90,9 +90,8 @@ refer to them ("we have seen this before", "other customers") or cite a ticket n
      For a feature or change request, ask only for what shows what the customer means and
      the situation that led to it: no logs, no dump.
    - A support diagnostics dump, if none is attached and cmk-diagnostics-request calls for
-     one (always in a DATA REQUEST about a problem; in a PARTIAL reply when the open
-     question is inside the Checkmk site), with its wording and link and one sentence on
-     what in it bears on the problem. A crash report (Checkmk_Crash*.tar.gz) never counts
+     one (a problem whose open question is, or may be, inside the Checkmk site), with its
+     wording and link and one sentence on what in it bears on the problem. A crash report (Checkmk_Crash*.tar.gz) never counts
      as the dump.
    End with the last request. Never ask for what you have: the ticket fields, what the
    conversation and its images show, what an attached or requested dump contains

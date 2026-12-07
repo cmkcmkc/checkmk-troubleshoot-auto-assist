@@ -1,6 +1,6 @@
 # Checkmk troubleshoot-auto-assist
 
-Version aabc6a5b8589 (content hash). Generated from https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist; edit the skills there, not this file.
+Version b770ab0184c9 (content hash). Generated from https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist; edit the skills there, not this file.
 
 This is the whole checkmk-troubleshoot-auto-assist skill in one file, for apps that cannot import a skill. Its instructions come first. Every file of the skill follows under a heading "File: <path>"; where the instructions say to read a file, read the section with that path.
 
@@ -104,9 +104,8 @@ refer to them ("we have seen this before", "other customers") or cite a ticket n
      For a feature or change request, ask only for what shows what the customer means and
      the situation that led to it: no logs, no dump.
    - A support diagnostics dump, if none is attached and cmk-diagnostics-request calls for
-     one (always in a DATA REQUEST about a problem; in a PARTIAL reply when the open
-     question is inside the Checkmk site), with its wording and link and one sentence on
-     what in it bears on the problem. A crash report (Checkmk_Crash*.tar.gz) never counts
+     one (a problem whose open question is, or may be, inside the Checkmk site), with its
+     wording and link and one sentence on what in it bears on the problem. A crash report (Checkmk_Crash*.tar.gz) never counts
      as the dump.
    End with the last request. Never ask for what you have: the ticket fields, what the
    conversation and its images show, what an attached or requested dump contains
@@ -164,7 +163,7 @@ refer to them ("we have seen this before", "other customers") or cite a ticket n
 - cmk-rest-api-livestatus: topics/cmk-rest-api-livestatus/TOPIC.md
   Use when: Automation-interface problems: the Checkmk REST API (auth, endpoints, error codes, automation user) and Livestatus queries (LQL, livestatus port/socket, permissions). Use for API/automation and Livestatus tickets.
 - cmk-sites-backup: topics/cmk-sites-backup/TOPIC.md
-  Use when: Site administration and platform problems: omd site operations (create/start/stop), site services under the hood, backup & restore, licensing/registration, MKP extension packages, disk/"no space left", Apache/omd service start failures. Use for site-level and backup/licensing/MKP tickets.
+  Use when: Site administration and platform problems: omd site operations (create/start/stop), site services under the hood, backup & restore, licensing/registration, MKP extension packages, disk/"no space left", Apache/omd service start failures, and HTTPS and the certificate of the web interface ("Not secure", SANs, certificate chain). Use for site-level, backup/licensing/MKP and web-interface certificate tickets.
 - cmk-snmp: topics/cmk-snmp/TOPIC.md
   Use when: SNMP monitoring problems: missing services, SNMP timeouts, no data, OID/walk/MIB issues, interfaces not discovered on switches/routers/network devices. Use for SNMP-based host and discovery issues.
 - cmk-special-agents: topics/cmk-special-agents/TOPIC.md
@@ -841,6 +840,19 @@ Substitute the real host/service name from the ticket into the command — never
 who runs it and where: *as site user on the Checkmk server*, *as root on the monitored
 host*, *in an elevated PowerShell on the Windows host*.
 
+Keep it simple for the customer:
+- One item, one copy-paste block, one file: when an item needs several commands on the
+  same machine, give them as one block that writes one file to attach
+  (`{ ...; } > name.txt 2>&1`). Fill in the real names; if one value is not in the
+  ticket, set it once at the top of the block.
+- A command over screenshots of dialogs, when its output shows the same and more
+  (certificate details, settings stored in files, versions).
+- Configuration and live state together: when a component may be configured wrongly or may
+  not use what is configured (a web server, a proxy, a daemon with a configuration file),
+  ask for the configuration lines that matter and for what it actually does, in the same
+  block. Only the directives that matter: never a whole file with secrets, a private key
+  or a password.
+
 Give each item one customer-facing sentence saying what the data will decide: "This shows
 whether the agent produces the mssql section at all." Never justify a request with a
 guessed cause ("We suspect the plug-in is misconfigured, so …"); that is a premature
@@ -886,6 +898,7 @@ Read the full recipes in `references/catalog.md`. First ID listed is usually the
 | performance: slow activation / reload | `PROC-SNAPSHOT`, `SELF-MON-GRAPHS` | `WEB-LOG`, `OMD-DIFF` |
 | RRD / graphs missing / disk | `RRD-INSPECT`, `SELF-MON-GRAPHS` | `DISK-SNAPSHOT`, `RRD-LOG` |
 | GUI / dashboard / view broken | `CRASH-PAGE-SHOT`, `HAR-FILE` | `WEB-LOG`, `GUI-CONTEXT-SHOTS` |
+| web interface HTTPS / certificate / "Not secure" | `WEB-TLS-CHECK`, `WEB-TLS-BROWSER` (if the ticket does not show the browser's reason) | `APACHE-LOG` |
 | distributed / remote site down | `SITE-CONN-TEST`, `LIVEPROXY-LOG` | `SITES-MK`, `DIAG-DUMP` (per site) |
 | update / upgrade broken | `UPDATE-LOG`, `MKP-LIST` | `OMD-DIFF`, `LOCAL-DIR-TAR`, `PRE-UPDATE-SHOT` |
 | site won't start / omd errors | `OMD-STATUS`, `SITE-LOG-TAR` | `SYSTEM-JOURNAL`, `DISK-SNAPSHOT`, `OMD-DIFF` |
@@ -1404,6 +1417,46 @@ Always ask for the timestamp window (see `REPRO-WINDOW`).
 Runs as: site user. Risk: read-only.
 Files under `~/var/log/apache/` (`error_log`, `access_log`).
 Relevant for 110-second timeouts, 502/503s, and high Apache memory.
+
+### WEB-TLS-CHECK — the certificate the web server sends, and its HTTPS configuration
+Runs as: root on the Checkmk server. Risk: read-only. Sensitive: no; certificates and file
+paths only, never a private key.
+On a package installation, the operating system's Apache serves HTTPS, not the site
+(User Guide: https://docs.checkmk.com/latest/en/omd_https.html). One block, one file. Fill in
+NAME with the name in the browser's address bar, from the ticket when it shows it:
+
+    NAME=checkmk.example.com
+    { apachectl -S
+      grep -rsniE '^\s*(<VirtualHost|ServerName|ServerAlias|SSLCertificate|SSLCACertificate)' /etc/apache2/sites-enabled /etc/apache2/vhosts.d /etc/httpd/conf.d /etc/httpd/conf
+      echo | openssl s_client -connect "$NAME:443" -servername "$NAME" -showcerts
+      echo | openssl s_client -connect "$NAME:443" -servername "$NAME" 2>/dev/null | openssl x509 -noout -subject -issuer -dates -ext subjectAltName
+    } > tls_check.txt 2>&1
+
+Then attach tls_check.txt.
+Proves, in one file: which virtual host serves port 443 and from which file; which
+certificate, chain and CA files Apache is configured with; the chain the server actually
+sends, each level with its subject (s:) and issuer (i:), and the verify result ("unable to
+get local issuer certificate" means an incomplete chain or an unknown CA); and the SANs and
+dates of the certificate it sends. Against the certificate file on disk, this shows whether
+Apache still sends an old certificate (not reloaded, or another virtual host or file),
+whether the chain is complete, and whether the name in the browser is among the SANs.
+Platform:
+- Container: HTTPS ends at the component in front of the container (a reverse proxy or
+  load balancer). Ask which one, and for its lines that name the certificate files; run
+  only the two openssl lines, on any Linux machine that reaches NAME.
+- Appliance: the certificate is managed in the appliance web interface, Device settings >
+  Web Access (https://docs.checkmk.com/latest/en/appliance_usage.html, "Securing the
+  appliance GUI via TLS"). Ask for a screenshot of that page instead of the first two lines;
+  run the two openssl lines on any Linux machine that reaches NAME.
+- A load balancer or proxy in front: NAME reaches it, so the openssl lines show what it
+  sends; then its configuration matters, not Apache's.
+
+### WEB-TLS-BROWSER — the browser's reason
+Runs as: customer, in the browser. Risk: read-only.
+Only when the ticket does not show it: a screenshot of the browser's warning page with its
+error code (for example NET::ERR_CERT_AUTHORITY_INVALID or NET::ERR_CERT_COMMON_NAME_INVALID).
+It shows whether the browser's computer trusts the issuing CA, which `WEB-TLS-CHECK` cannot
+show: openssl checks the chain against the server's CA store, not the browser's.
 
 ### GUI-CONTEXT-SHOTS — the right screenshots
 Runs as: customer. Risk: read-only.
@@ -1965,14 +2018,16 @@ in cmk-data-gathering.
 
 ## When to request a dump
 Never when one is attached. Otherwise:
-- DATA REQUEST on a troubleshooting ticket: always.
 - SOLUTION: never.
-- PARTIAL: only when the open question is, or may be, answered inside the Checkmk site: its
+- DATA REQUEST or PARTIAL on a problem: only when the open question is, or may be,
+  answered inside the Checkmk site: its
   files (which exist, their owner, permissions and change times), configuration, logs,
   daemon states, crash reports, packages and versions, MKPs, or the server's resources. If
   the open question lies entirely outside the site (a monitored host or device, the
   network, a cloud API, an identity provider, a mail server, the configuration of the
-  container runtime), ask for that item instead. If it has both parts, request both.
+  container runtime, the operating system's web server or a proxy in front of the site,
+  such as for HTTPS and certificates), ask for that item instead. If it has both parts,
+  request both. When in doubt, request the dump.
 - Distributed monitoring: request a dump from each affected site; if only some are
   attached, request the others.
 
@@ -2646,18 +2701,23 @@ version, plus the version-path rest_api.html.
 
 ## File: topics/cmk-sites-backup/TOPIC.md
 
-Topic cmk-sites-backup. Use when: Site administration and platform problems: omd site operations (create/start/stop), site services under the hood, backup & restore, licensing/registration, MKP extension packages, disk/"no space left", Apache/omd service start failures. Use for site-level and backup/licensing/MKP tickets.
+Topic cmk-sites-backup. Use when: Site administration and platform problems: omd site operations (create/start/stop), site services under the hood, backup & restore, licensing/registration, MKP extension packages, disk/"no space left", Apache/omd service start failures, and HTTPS and the certificate of the web interface ("Not secure", SANs, certificate chain). Use for site-level, backup/licensing/MKP and web-interface certificate tickets.
 
 # Sites, backup, licensing & MKPs
 
 Signals: "omd", "site won't start", "backup", "restore", "license"/"registration", "MKP",
-"extension package", "no space left", "apache not starting", "omd.service".
+"extension package", "no space left", "apache not starting", "omd.service", "HTTPS",
+"certificate", "SAN", "Not secure", "SSL".
 
 Priority data:
 - `omd status` and the failing service; relevant startup error text.
 - For backup/restore: the backup config/target and the exact error.
 - For licensing: edition + registration state (see cmk-version-lifecycle for edition names).
 - For MKPs: which package misbehaves (`mkp list` is in a default dump).
+- For HTTPS and the web interface's certificate: `WEB-TLS-CHECK` (cmk-data-gathering), and
+  `WEB-TLS-BROWSER` if the ticket does not show the browser's reason. On a package
+  installation the operating system's Apache serves HTTPS, outside the site, so a support
+  diagnostics dump does not show it.
 
 ---
 

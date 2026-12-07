@@ -18,8 +18,10 @@ otherwise requests exactly the data needed, with commands. When it is not clear 
 page, rule or setting the customer means, it asks for that first, usually as a screenshot,
 for every kind of request, feature requests included. In a ticket the customer answers
 later, so the reply requests every relevant item at once; in a live chat it asks for at
-most two per reply. A support diagnostics dump comes on top for problems, never for
-feature requests. It never mentions past tickets, other customers or ticket numbers,
+most two per reply. Each command item is one copy-paste block that writes one file. A
+support diagnostics dump comes on top for problems that are, or may be, inside the Checkmk
+site; not for feature requests, nor for problems outside the site, such as the HTTPS
+certificate served by the operating system's Apache. It never mentions past tickets, other customers or ticket numbers,
 writes no internal remarks into the reply, and never invents a URL, command, path or werk
 number. The same skill text is used in chat and in the ticket automation.
 
@@ -91,7 +93,8 @@ Every reply must:
 2. Quote the evidence for every cause and fix, or request data instead of guessing.
 3. Ask what the customer means when the ticket does not show the page, rule or setting;
    request every relevant item at once (and nothing that would not change the conclusion),
-   plus a diagnostics dump for problems, with exact commands.
+   plus a diagnostics dump for problems inside the site, with exact commands, one
+   copy-paste block per item.
 4. Contain no internal notes, no link to Checkmk's source code, and no mention of past
    tickets or other customers.
 5. Be plain text, with no invented URL, command, path or werk number.
