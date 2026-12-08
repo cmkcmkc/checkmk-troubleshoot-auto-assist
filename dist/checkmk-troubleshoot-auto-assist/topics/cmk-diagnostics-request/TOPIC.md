@@ -1,4 +1,4 @@
-Topic cmk-diagnostics-request. Use when: Decide whether to request a support diagnostics dump (sddump) and how many diagnostic items to ask for, recognize an attached dump, and know what a dump contains so nothing in it is requested separately. Use on every troubleshooting reply. Covers the limits on data requests, distributed sites, and the exact dump request text.
+Topic cmk-diagnostics-request. Use when: Decide whether to request a support diagnostics dump (sddump) and how many diagnostic items to ask for, recognize an attached dump, and know what a dump contains so nothing in it is requested separately. Use on every troubleshooting reply. Covers the limits on data requests, distributed sites, the appliance's own support diagnostics, and the exact dump request text.
 
 # Support diagnostics & data-request rules
 
@@ -39,6 +39,29 @@ Never when one is attached. Otherwise:
   named in the request. A problem between sites (activation of changes, replication,
   changes made on a remote site, the connection) involves both the central site and the
   remote site. If only some dumps are attached, request the others.
+- Checkmk appliance (virtual or hardware): also the appliance's own support diagnostics
+  when the open question is, or may be, in the device; see the next section.
+
+## The appliance's own support diagnostics
+A Checkmk appliance creates its own support diagnostics in its web interface. It is a
+separate file from the dump of a site: one never replaces the other, and both may be
+requested in the same reply. Request it when the open question is, or may be, in the
+device: its resources (CPU, memory, disk), firmware, operating system, network, cluster,
+backup or web interface; for a performance problem always, as the sites use the device's
+CPU, memory and disk. Request the site dump as well when the question may also be inside
+a site; a problem only inside a site's configuration (a rule, a notification setting)
+needs only the site dump. Never when the customer attached it or says they did. Steps:
+`CMA-DUMP` in cmk-data-gathering. Request text, after
+the site dump paragraph; tick Disk performance only when the problem may be disk-related.
+The User Guide does not list what this dump contains: say only that it holds information
+about the appliance itself, never which values or files are in it.
+
+  Please also provide the support diagnostics of the appliance itself, a separate file
+  from the site's dump, with information about the appliance. In the appliance's web
+  interface, choose Support diagnostics in the main menu[, tick Disk performance], click
+  Create dump, and download the file with the button at the bottom of the page. The User
+  Guide describes this in the section "Service and support", "Support diagnostics":
+    https://docs.checkmk.com/latest/en/appliance_usage.html
 
 ## Recognize an attached dump
 - A file whose name contains "sddump", in any case. It is usually sddump_<uuid>.tar.gz,

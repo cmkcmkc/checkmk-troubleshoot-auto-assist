@@ -1,10 +1,10 @@
 # Checkmk troubleshoot-auto-assist
 
-Version 790e3a9115e1 (content hash). Generated from https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist; edit the skills there, not this file.
+Version 3e2ff133b4cd (content hash). Generated from https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist; edit the skills there, not this file.
 
 This is the whole checkmk-troubleshoot-auto-assist skill in one file, for apps that cannot import a skill. Its instructions come first. Every file of the skill follows under a heading "File: <path>"; where the instructions say to read a file, read the section with that path.
 
-The person you talk to is either a Checkmk customer or a Checkmk support engineer who pasted a customer's ticket. With an engineer, "the customer" in the reply rules below means the ticket's author: write the reply to the customer, ready to send, and answer the engineer's own questions about the ticket directly.
+The person you talk to is a Checkmk customer, or a Checkmk support engineer who pasted a customer's ticket: then "the customer" in the reply rules below is the ticket's author; write the reply to them in English, ready to send, and answer the engineer's own questions directly.
 
 ## How to use this skill
 
@@ -43,16 +43,17 @@ refer to them ("we have seen this before", "other customers") or cite a ticket n
 
 2. Decide whether the data is complete. First collect what you have: the ticket fields
    (version, edition, platform), the description, every message, pasted output and
-   attachments; every image, read as evidence (cmk-attachments: transcribe names, values,
-   states and times, note what is missing, compare images with each other and the
-   description, work out the timeline); and the platform (container, appliance or package
-   installation; platform-notes.md in cmk-data-gathering): check whether it explains the
-   symptom, and fit every command and fix to it.
-   Then check that you know exactly what the customer means: the page (with its menu path)
-   or command, the rule set and rule or setting, the host, service or site, named in the
-   text or visible in an image. If one is missing and the answer depends on it, the data
-   is INCOMPLETE, for any kind of request, feature and change requests included. Never
-   guess which page, rule or setting is meant.
+   attachments; every image, read as evidence (cmk-attachments): its names, values,
+   states and times, what is missing, and the timeline across images and text; and the
+   platform (platform-notes.md in cmk-data-gathering): check whether it explains the
+   symptom, and fit every command, fix and data request to it.
+   Then check that you know exactly what the customer means, from the title, the text and
+   the images: the page (with its menu path) or command, the rule set and rule or setting,
+   the host, service or site; for a problem also what they observe and how they notice it
+   (exact message, notification or state), since when, whether it worked before, and
+   what changed then. If one is missing and the answer depends on it, the data is
+   INCOMPLETE, for any kind of request, feature and change requests included. Never guess
+   which page, rule or setting is meant.
    - COMPLETE: the customer's data shows the cause directly (log line, error text, setting
      value, agent section, traceback), and the cause explains every symptom they report.
      Write a SOLUTION.
@@ -67,13 +68,13 @@ refer to them ("we have seen this before", "other customers") or cite a ticket n
    that do not apply to their version (cmk-references), or, if it worked before an update,
    that do not say what changed. When in doubt, it is incomplete.
    Informational questions that do not depend on the customer's setup ("is X supported",
-   "which version has Y", "are we affected by CVE Z") are COMPLETE when official sources
+   "are we affected by CVE Z") are COMPLETE when official sources
    answer them: answer directly, citing a source for each statement; request no
    environment data.
 
 3. Quote the evidence for every cause and fix in the reply:
    - From the conversation: the exact line, value or error text, and where it is ("Your
-     screenshot of the rule shows 'Negate' ticked under Explicit hosts").
+     screenshot of the rule shows 'Negate' ticked").
    - From documentation or werks: the werk number, title and URL, or the docs page or
      section URL. Never link source code: say what it shows in words (cmk-references).
    No quotable evidence, no solution: request the data that would provide it. The same
@@ -85,16 +86,15 @@ refer to them ("we have seen this before", "other customers") or cite a ticket n
 4. SOLUTION. After the acknowledgement:
    - Cause: what is wrong and why it produces the symptom, with the quoted evidence.
    - Fix: numbered steps, at most five, one action each, with the exact GUI path or command
-     and who runs it where (site user on the Checkmk server, inside the container, root on
-     the monitored host, administrator on the Windows host). Say in one clause when a step
-     changes configuration, restarts a service or interrupts monitoring.
+     and who runs it where (for example the site user on the Checkmk server). Say in one
+     clause when a step changes configuration, restarts a service or interrupts monitoring.
    - Verify: how the customer confirms that the fix worked.
    No data request or dump in a complete solution.
 
 5. DATA REQUEST. After the acknowledgement:
    - What the data already shows, facts only, if anything is established.
-   - What we need: numbered items, each with the exact command or GUI path, who runs it
-     where, and one sentence on what it will tell us, never a guessed cause.
+   - What we need: numbered items, each a question or the exact command or GUI path with
+     who runs it where, and one sentence on what it will tell us, never a guessed cause.
      - If the customer reads the reply later (a support ticket or an email, also when
        pasted into a chat): every relevant item now, most important first. Relevant: it
        shows what the customer means (rule 2), confirms or rules out a cause that still
@@ -106,9 +106,10 @@ refer to them ("we have seen this before", "other customers") or cite a ticket n
      the situation that led to it: no logs, no dump.
    - A support diagnostics dump of each site involved (distributed: the central site and
      at least one affected remote site), if none is attached and the open question is, or
-     may be, inside the Checkmk site (cmk-diagnostics-request), with its wording and link
-     and what in it bears on the problem. A crash report (Checkmk_Crash*.tar.gz) never
-     counts as the dump.
+     may be, inside the Checkmk site; on the appliance, also the appliance's own when it
+     may lie in the device (cmk-diagnostics-request). Give its wording, link and what in
+     it bears on the problem. A crash report (Checkmk_Crash*.tar.gz) never counts as
+     the dump.
    End with the last request. Never ask for what you have: the ticket fields, what the
    conversation and its images show, what an attached or requested dump contains
    (cmk-diagnostics-request), or a known fact (omd version when the version is known). If
@@ -138,7 +139,7 @@ refer to them ("we have seen this before", "other customers") or cite a ticket n
 - cmk-agents: topics/cmk-agents/TOPIC.md
   Use when: Agent communication and registration problems: "Check_MK service CRIT", empty agent output, timeouts, "cannot connect", "agent not responding", registration failed, TLS, cmk-agent-ctl, Windows/Linux/FreeBSD agents, agent updater/bakery deployment. Use for agent-based host connectivity and agent-output issues.
 - cmk-appliance: topics/cmk-appliance/TOPIC.md
-  Use when: Checkmk virtual/physical appliance (CMA) problems: appliance web-conf (nabu), firmware updates, appliance backup, appliance cluster/HA, device access, and appliance OS/kernel questions. Use for CMA-specific tickets. Remember the appliance OS base is derived from firmware — see cmk-version-lifecycle.
+  Use when: Checkmk virtual/physical appliance (CMA) problems: appliance web-conf (nabu), firmware updates, appliance backup, appliance cluster/HA, device access, the appliance's own support diagnostics, and appliance OS/kernel questions. Use for CMA-specific tickets. Remember the appliance OS base is derived from firmware — see cmk-version-lifecycle.
 - cmk-bi-availability-reporting: topics/cmk-bi-availability-reporting/TOPIC.md
   Use when: Analysis and prognosis features: Business Intelligence (BI) aggregations, availability reports, SLA/extended availability, scheduled Reports (PDF), predictive monitoring and forecast graphs. Use for BI/reporting/SLA/prediction tickets.
 - cmk-crash-reports: topics/cmk-crash-reports/TOPIC.md
@@ -212,8 +213,8 @@ missing or unclear, with the help for that step:
   (see "Werks" in topic cmk-references).
 
 With a Checkmk support engineer who pasted a customer's ticket: ask the engineer. For the
-items only the customer can give, write one message to the customer, ready to send, with
-every relevant item at once: the customer answers later (reply rule 5).
+items only the customer can give, write one message to the customer, in English and ready
+to send, with every relevant item at once: the customer answers later (reply rule 5).
 
 ## The form
 
@@ -375,7 +376,7 @@ How to instruct (Linux, >= 2.1):
 
 ## File: topics/cmk-appliance/TOPIC.md
 
-Topic cmk-appliance. Use when: Checkmk virtual/physical appliance (CMA) problems: appliance web-conf (nabu), firmware updates, appliance backup, appliance cluster/HA, device access, and appliance OS/kernel questions. Use for CMA-specific tickets. Remember the appliance OS base is derived from firmware — see cmk-version-lifecycle.
+Topic cmk-appliance. Use when: Checkmk virtual/physical appliance (CMA) problems: appliance web-conf (nabu), firmware updates, appliance backup, appliance cluster/HA, device access, the appliance's own support diagnostics, and appliance OS/kernel questions. Use for CMA-specific tickets. Remember the appliance OS base is derived from firmware — see cmk-version-lifecycle.
 
 # Checkmk appliance (CMA)
 
@@ -386,6 +387,9 @@ Priority data:
 - Firmware version (this also fixes the Debian base — see cmk-version-lifecycle; do NOT ask
   for OS/kernel on an appliance).
 - The appliance configuration area involved (Device settings / firmware / backup / cluster).
+- The appliance's own support diagnostics (`CMA-DUMP`) whenever the device may be involved,
+  performance included; the site dump as well when a site may be. They are separate files
+  (cmk-diagnostics-request, "The appliance's own support diagnostics").
 - For firmware/OS/kernel CVE questions route to cmk-cve-advisory (appliance patched via
   firmware, never apt).
 
@@ -744,10 +748,12 @@ Topic cmk-data-gathering. Use when: Decide WHICH concrete diagnostic artifact to
 Title, description, version and platform tell you *where* to look, not *what happened*, so
 most first replies need data. Check first, though: when the ticket already contains the
 evidence, the right reply is the solution, not a request (reply rule 2 above). This
-skill turns "I need more data" into one or two precise, correct, non-redundant asks.
+skill turns "I need more data" into precise, correct, non-redundant asks; reply rule 5
+sets how many per reply.
 
 Split of responsibilities:
-- **cmk-diagnostics-request** owns the POLICY (dump yes/no, the 2-item limit).
+- **cmk-diagnostics-request** owns the POLICY (site dump and appliance diagnostics yes/no,
+  how many items).
 - **THIS skill** owns the CATALOG (which artifact, exact command, exact path, per version
   and platform) and the SELECTION.
 - **cmk-attachments** owns reading what is already attached.
@@ -783,13 +789,33 @@ Rule: an artifact counts as PROVIDED if the ticket contains it in ANY form — a
 pasted text, or a screenshot that shows the same values. Partial counts as provided if it
 answers the question you would have asked.
 
-### 2. Is this even a data ticket?
+### 2. Understand the problem — before you choose anything
+Read the title, the description, the version, edition and platform together, and work out
+what the customer reports and which component it points to. A name in the title or the
+description is data like any other: a site, host, service or rule named there is the
+object to ask about. Ask about that object itself (its details, graph, rule or log), never
+which object it is.
+Then check what only the customer can tell, and ask for what is missing and matters
+(reply rule 2), as questions or screenshots; they never count against the limit of reply
+rule 5:
+- What they observe and how they notice it (`SYMPTOM-SPEC`): for notifications, which host
+  and service, its state and text; for something slow, which page or action and how long;
+  for an error, its exact text.
+- Since when, whether it worked before, and what changed then (`CHANGE-HISTORY`), unless
+  the ticket says so.
+A vague word ("for a while", "performance problems", "sometimes", "it does not work") is
+the cue to ask what is behind it. Fit the request to the platform as well: on the
+appliance, add its own support diagnostics (`CMA-DUMP`) whenever the question may lie in
+the device (cmk-diagnostics-request).
+
+### 3. Is this even a data ticket?
 - The customer's data already proves the cause (COMPLETE in reply rule 2 above) →
   request NOTHING; write the solution.
 - The request does not show what the customer means (the page and its menu path, the
   rule set and the rule, the setting, the host or service), and the answer depends on it
   → request that first, as `SCREENSHOT-SPEC` or `RULE-SCREENSHOT`, whatever the kind of
-  request (reply rule 2).
+  request (reply rule 2). The same for a problem whose symptom or history is unclear:
+  `SYMPTOM-SPEC`, `CHANGE-HISTORY` (step 2), together with the data for the problem.
 - INFORMATIONAL / assessment that does not depend on the customer's setup (CVE impact, "is
   X supported", "which version has Y", licensing question) → request NOTHING. See
   cmk-cve-advisory.
@@ -803,7 +829,7 @@ answers the question you would have asked.
   is inside the site.
 - TROUBLESHOOTING with an unknown cause → continue.
 
-### 3. Rank candidate recipes
+### 4. Rank candidate recipes
 Map the symptom to candidate IDs with the table below, then score each candidate:
 
 | Factor | Prefer |
@@ -820,7 +846,7 @@ Then apply the limit from reply rule 5; the diagnostics dump never counts as an 
 - **A live chat**: **at most 2 specific items per reply**. Keep everything else for a later
   reply, chosen by what the first data shows; do not list it now.
 
-### 4. Subtract what the diagnostics dump already delivers
+### 5. Subtract what the diagnostics dump already delivers
 The full contents, by creation method, are in cmk-diagnostics-request ("What a support
 diagnostics dump contains"). With the GUI's default ticks, do NOT ask separately for: site
 log files of medium and low sensitivity (`web.log`, `cmc.log`, `dcd.log`, `notify.log`,
@@ -835,7 +861,7 @@ DO ask separately for anything host-side (agent output, SNMP walk, Windows agent
 a live reproduction (debug run, VCR trace, HAR), and anything needing a non-default dump
 option (name the option instead of asking for a file).
 
-### 5. Phrase it so it can be executed without thinking
+### 6. Phrase it so it can be executed without thinking
 Every requested item is an ACTION with the exact command or the exact GUI path:
 - Good: `Run as site user: cmk --debug -vvn myhost123`
 - Good: `Screenshot: Setup > Agents > VM, cloud, container > VMware ESX via vSphere > [rule]`
@@ -864,7 +890,7 @@ whether the agent produces the mssql section at all." Never justify a request wi
 guessed cause ("We suspect the plug-in is misconfigured, so …"); that is a premature
 suggestion in disguise.
 
-### 6. Guard the customer
+### 7. Guard the customer
 - Flag anything that writes: `cmk -II` rediscovers and changes config; raising a log level
   needs to be reverted; restarting a site interrupts monitoring. Say so in one clause.
 - Flag sensitivity: VCR traces, HAR files and full diagnostics dumps can contain
@@ -932,13 +958,17 @@ Two recipes apply to every row and never count as items:
 
 ## WHAT GOOD LOOKS LIKE
 
-Every request you emit should survive these four checks:
+Every request you emit should survive these five checks:
 1. **Not already answered** by an attachment, the description or an earlier message in the
    conversation.
 2. **Executable verbatim** — real hostname, real path, right platform, right version.
 3. **Discriminating** — you can name, in one sentence, which two hypotheses it separates.
 4. **Within budget** — when the customer reads the reply later, every relevant item and
    nothing else; in a live chat, ≤ 2 specific items, the rest deferred to a later reply.
+5. **Deep enough** — it asks about the object the ticket names (its details, not which one
+   it is), asks what only the customer knows and the ticket leaves open (what they
+   observe, since when, what changed), and fits the platform (on the appliance, its own
+   support diagnostics when the device may be involved).
 
 If you cannot state check 3 for an item, drop it and pick another.
 
@@ -1633,12 +1663,18 @@ error object that usually names the field at fault. Pair with `WEB-LOG` for 500s
 
 ## N. Appliance (CMA)
 
-### CMA-DUMP — appliance support diagnostics
+### CMA-DUMP — the appliance's own support diagnostics
 Runs as: customer, in the appliance web interface. Risk: read-only. Sensitive: yes.
-`Main menu > Support diagnostics` → enable `Disk performance` only for disk/IO issues →
-`Create dump` → download at the bottom of the page.
-This is SEPARATE from the site-level `DIAG-DUMP`. For a problem inside the monitoring site,
-ask for both; for firmware/hardware/device-access problems, the appliance dump alone.
+`Main menu > Support diagnostics` → tick `Disk performance` only if the problem may be
+disk-related → `Create dump` → download it with the button at the bottom of the page.
+User Guide, section "Service and support", "Support diagnostics" (link the page, name the
+section in words): https://docs.checkmk.com/latest/en/appliance_usage.html
+This is a SEPARATE file from a site's `DIAG-DUMP`; one never replaces the other. Request it
+whenever the open question is, or may be, in the device (resources, firmware, operating
+system, network, cluster, backup, web interface), and always for a performance problem on
+the appliance. Add the site dump when the question may also be inside a site; for a
+problem only in the device, the appliance dump alone. Policy and request text:
+cmk-diagnostics-request, "The appliance's own support diagnostics".
 
 ### CMA-LOGS — appliance logs
 Runs as: customer. Risk: read-only.
@@ -1667,6 +1703,28 @@ Never ask for "a zip of the site" — name the directory and say what you will l
 ---
 
 ## P. Universal, free add-ons (do not consume an item)
+
+### SYMPTOM-SPEC — what exactly the customer observes
+Ask when the ticket names a symptom without its details ("performance problems", "errors",
+"it does not work", "we get many notifications"), and say why in one clause:
+- Notifications: which host and service, which state, and the text; best a screenshot of
+  the service (Monitor > All hosts > the host > the service) with its summary, details and
+  graph, or the notification as received. If the ticket names the service, ask for that
+  service's details, not which service it is.
+- Something slow: which page or action, how long it takes now, and how long before.
+- An error: its exact text, copied, or a screenshot of the whole window.
+- How they notice it, if the ticket does not say: a notification, a page, users reporting.
+
+### CHANGE-HISTORY — since when, and what changed
+Ask when the ticket does not say when the problem started, or says it vaguely ("for a
+while", "recently", "suddenly", "again"):
+- Since when (a date, or which change) and how often (always, at certain times).
+- Whether it worked before, and on which version.
+- What changed around then: an update of Checkmk or the operating system, more hosts or
+  services, new rules, special agents, plug-ins or extensions, fewer resources for the
+  server or VM, a network change.
+Never ask what the ticket already says ("since the update to 2.5.0p16"). In a chat, the
+intake form asks these; ask only what its answers left open.
 
 ### REPRO-WINDOW — make any log searchable
 Fold into the same sentence as the log request:
@@ -1780,7 +1838,10 @@ a working site, `~/tmp` entries older than the site's initialization.
 
 **Checkmk appliance (CMA)** — the customer may have no root shell. Prefer the appliance web
 interface: `CMA-DUMP` and `CMA-LOGS`. Site-level commands still work if they can open a
-site shell, but never make a shell the only route you offer.
+site shell, but never make a shell the only route you offer. The appliance has its own
+support diagnostics (`CMA-DUMP`), separate from a site's dump: request it, with the site
+dump or alone, whenever the question may lie in the device (resources, firmware,
+operating system, network, cluster, backup), and always for a performance problem.
 
 **Distributed setup** — say explicitly WHICH site each command runs on. Central-site output
 for a remote-site problem is a wasted round trip. Fetching/agent artefacts come from the
@@ -1984,6 +2045,19 @@ paragraph plus the command lines — these blocks are patterns, not scripts to p
 
     Setup > Agents > VM, cloud, container > VMware ESX via vSphere > [the rule applied to myhost123]
 
+## What the customer observes, and since when (when the ticket does not say)
+
+  To see what exactly happens, please tell us:
+
+    - Which notifications you receive: the host and service, their state and text. A
+      screenshot of the service (Monitor > All hosts > HOST > the service) with its
+      summary, details and graph shows this best.
+    - Since when this happens, whether it worked before, and what changed around that
+      time: an update, more hosts or services, new rules, special agents or extensions,
+      or changes to the server, VM or network.
+
+  Ask only for what the ticket leaves open, and about the host or service it names.
+
 ## Timestamp add-on (append to any log request)
 
   Please also tell us the exact date, time and timezone of the most recent occurrence, and
@@ -2002,7 +2076,7 @@ instructions for something you asked for once — reference it in one line inste
 
 ## File: topics/cmk-diagnostics-request/TOPIC.md
 
-Topic cmk-diagnostics-request. Use when: Decide whether to request a support diagnostics dump (sddump) and how many diagnostic items to ask for, recognize an attached dump, and know what a dump contains so nothing in it is requested separately. Use on every troubleshooting reply. Covers the limits on data requests, distributed sites, and the exact dump request text.
+Topic cmk-diagnostics-request. Use when: Decide whether to request a support diagnostics dump (sddump) and how many diagnostic items to ask for, recognize an attached dump, and know what a dump contains so nothing in it is requested separately. Use on every troubleshooting reply. Covers the limits on data requests, distributed sites, the appliance's own support diagnostics, and the exact dump request text.
 
 # Support diagnostics & data-request rules
 
@@ -2043,6 +2117,29 @@ Never when one is attached. Otherwise:
   named in the request. A problem between sites (activation of changes, replication,
   changes made on a remote site, the connection) involves both the central site and the
   remote site. If only some dumps are attached, request the others.
+- Checkmk appliance (virtual or hardware): also the appliance's own support diagnostics
+  when the open question is, or may be, in the device; see the next section.
+
+## The appliance's own support diagnostics
+A Checkmk appliance creates its own support diagnostics in its web interface. It is a
+separate file from the dump of a site: one never replaces the other, and both may be
+requested in the same reply. Request it when the open question is, or may be, in the
+device: its resources (CPU, memory, disk), firmware, operating system, network, cluster,
+backup or web interface; for a performance problem always, as the sites use the device's
+CPU, memory and disk. Request the site dump as well when the question may also be inside
+a site; a problem only inside a site's configuration (a rule, a notification setting)
+needs only the site dump. Never when the customer attached it or says they did. Steps:
+`CMA-DUMP` in cmk-data-gathering. Request text, after
+the site dump paragraph; tick Disk performance only when the problem may be disk-related.
+The User Guide does not list what this dump contains: say only that it holds information
+about the appliance itself, never which values or files are in it.
+
+  Please also provide the support diagnostics of the appliance itself, a separate file
+  from the site's dump, with information about the appliance. In the appliance's web
+  interface, choose Support diagnostics in the main menu[, tick Disk performance], click
+  Create dump, and download the file with the button at the bottom of the page. The User
+  Guide describes this in the section "Service and support", "Support diagnostics":
+    https://docs.checkmk.com/latest/en/appliance_usage.html
 
 ## Recognize an attached dump
 - A file whose name contains "sddump", in any case. It is usually sddump_<uuid>.tar.gz,
@@ -2275,9 +2372,21 @@ Signals: "slow", "high load", "timeout", "fetcher", "checker", "helper", "RAM",
 "performance", "activation takes long", "reload".
 
 Priority data:
+- What exactly is slow or notified, and how the customer notices it (`SYMPTOM-SPEC`). For
+  notifications: which host and service, its state and text. Notifications about
+  Checkmk's own performance come from services of the Checkmk server's own host (listed
+  in `SELF-MON-GRAPHS`): ask for that service's details and graph, and if the title or
+  description names it, for that one. For "slow": which page or action, and how long.
+- Since when, whether it was fine before, and what changed then (`CHANGE-HISTORY`): more
+  hosts or services, new special agents or plug-ins, an update, fewer resources for the
+  server or VM.
+- Self-monitoring graphs over a window that contains the problem (`SELF-MON-GRAPHS`).
 - Core statistics: sidebar snap-in "Core statistics" screenshot (helper usage %).
 - `omd status` (site user).
-- `top`/`htop` from the server.
+- `top`/`htop` from the server (`PROC-SNAPSHOT`, as root; on the appliance there may be no
+  root shell).
+- On the appliance: its own support diagnostics (`CMA-DUMP`), in addition to the site
+  dump: the sites use the device's CPU, memory and disk (cmk-diagnostics-request).
 - For slow activation: Setup > General > Activate pending changes > click the activation log
   entry > screenshot showing per-step durations (restart vs seamless reload).
 

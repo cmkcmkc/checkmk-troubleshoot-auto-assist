@@ -31,8 +31,8 @@ missing or unclear, with the help for that step:
   (see "Werks" in topic cmk-references).
 
 With a Checkmk support engineer who pasted a customer's ticket: ask the engineer. For the
-items only the customer can give, write one message to the customer, ready to send, with
-every relevant item at once: the customer answers later (reply rule 5).
+items only the customer can give, write one message to the customer, in English and ready
+to send, with every relevant item at once: the customer answers later (reply rule 5).
 
 ## The form
 

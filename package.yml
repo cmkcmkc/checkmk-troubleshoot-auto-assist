@@ -40,7 +40,7 @@ chat_intake: chat/INTAKE.md
 # Goes only into the chat outputs (the skill, its single-file version and system_prompt.md),
 # not into the bundle: an automation states its own situation.
 chat_note: >-
-  The person you talk to is either a Checkmk customer or a Checkmk support engineer who
-  pasted a customer's ticket. With an engineer, "the customer" in the reply rules below means
-  the ticket's author: write the reply to the customer, ready to send, and answer the
-  engineer's own questions about the ticket directly.
+  The person you talk to is a Checkmk customer, or a Checkmk support engineer who pasted a
+  customer's ticket: then "the customer" in the reply rules below is the ticket's author;
+  write the reply to them in English, ready to send, and answer the engineer's own
+  questions directly.

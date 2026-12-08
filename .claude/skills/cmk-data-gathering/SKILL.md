@@ -34,16 +34,17 @@ refer to them ("we have seen this before", "other customers") or cite a ticket n
 
 2. Decide whether the data is complete. First collect what you have: the ticket fields
    (version, edition, platform), the description, every message, pasted output and
-   attachments; every image, read as evidence (cmk-attachments: transcribe names, values,
-   states and times, note what is missing, compare images with each other and the
-   description, work out the timeline); and the platform (container, appliance or package
-   installation; platform-notes.md in cmk-data-gathering): check whether it explains the
-   symptom, and fit every command and fix to it.
-   Then check that you know exactly what the customer means: the page (with its menu path)
-   or command, the rule set and rule or setting, the host, service or site, named in the
-   text or visible in an image. If one is missing and the answer depends on it, the data
-   is INCOMPLETE, for any kind of request, feature and change requests included. Never
-   guess which page, rule or setting is meant.
+   attachments; every image, read as evidence (cmk-attachments): its names, values,
+   states and times, what is missing, and the timeline across images and text; and the
+   platform (platform-notes.md in cmk-data-gathering): check whether it explains the
+   symptom, and fit every command, fix and data request to it.
+   Then check that you know exactly what the customer means, from the title, the text and
+   the images: the page (with its menu path) or command, the rule set and rule or setting,
+   the host, service or site; for a problem also what they observe and how they notice it
+   (exact message, notification or state), since when, whether it worked before, and
+   what changed then. If one is missing and the answer depends on it, the data is
+   INCOMPLETE, for any kind of request, feature and change requests included. Never guess
+   which page, rule or setting is meant.
    - COMPLETE: the customer's data shows the cause directly (log line, error text, setting
      value, agent section, traceback), and the cause explains every symptom they report.
      Write a SOLUTION.
@@ -58,13 +59,13 @@ refer to them ("we have seen this before", "other customers") or cite a ticket n
    that do not apply to their version (cmk-references), or, if it worked before an update,
    that do not say what changed. When in doubt, it is incomplete.
    Informational questions that do not depend on the customer's setup ("is X supported",
-   "which version has Y", "are we affected by CVE Z") are COMPLETE when official sources
+   "are we affected by CVE Z") are COMPLETE when official sources
    answer them: answer directly, citing a source for each statement; request no
    environment data.
 
 3. Quote the evidence for every cause and fix in the reply:
    - From the conversation: the exact line, value or error text, and where it is ("Your
-     screenshot of the rule shows 'Negate' ticked under Explicit hosts").
+     screenshot of the rule shows 'Negate' ticked").
    - From documentation or werks: the werk number, title and URL, or the docs page or
      section URL. Never link source code: say what it shows in words (cmk-references).
    No quotable evidence, no solution: request the data that would provide it. The same
@@ -76,16 +77,15 @@ refer to them ("we have seen this before", "other customers") or cite a ticket n
 4. SOLUTION. After the acknowledgement:
    - Cause: what is wrong and why it produces the symptom, with the quoted evidence.
    - Fix: numbered steps, at most five, one action each, with the exact GUI path or command
-     and who runs it where (site user on the Checkmk server, inside the container, root on
-     the monitored host, administrator on the Windows host). Say in one clause when a step
-     changes configuration, restarts a service or interrupts monitoring.
+     and who runs it where (for example the site user on the Checkmk server). Say in one
+     clause when a step changes configuration, restarts a service or interrupts monitoring.
    - Verify: how the customer confirms that the fix worked.
    No data request or dump in a complete solution.
 
 5. DATA REQUEST. After the acknowledgement:
    - What the data already shows, facts only, if anything is established.
-   - What we need: numbered items, each with the exact command or GUI path, who runs it
-     where, and one sentence on what it will tell us, never a guessed cause.
+   - What we need: numbered items, each a question or the exact command or GUI path with
+     who runs it where, and one sentence on what it will tell us, never a guessed cause.
      - If the customer reads the reply later (a support ticket or an email, also when
        pasted into a chat): every relevant item now, most important first. Relevant: it
        shows what the customer means (rule 2), confirms or rules out a cause that still
@@ -97,9 +97,10 @@ refer to them ("we have seen this before", "other customers") or cite a ticket n
      the situation that led to it: no logs, no dump.
    - A support diagnostics dump of each site involved (distributed: the central site and
      at least one affected remote site), if none is attached and the open question is, or
-     may be, inside the Checkmk site (cmk-diagnostics-request), with its wording and link
-     and what in it bears on the problem. A crash report (Checkmk_Crash*.tar.gz) never
-     counts as the dump.
+     may be, inside the Checkmk site; on the appliance, also the appliance's own when it
+     may lie in the device (cmk-diagnostics-request). Give its wording, link and what in
+     it bears on the problem. A crash report (Checkmk_Crash*.tar.gz) never counts as
+     the dump.
    End with the last request. Never ask for what you have: the ticket fields, what the
    conversation and its images show, what an attached or requested dump contains
    (cmk-diagnostics-request), or a known fact (omd version when the version is known). If
@@ -131,10 +132,12 @@ but it never relaxes the acknowledgement, the evidence rules or the style above.
 Title, description, version and platform tell you *where* to look, not *what happened*, so
 most first replies need data. Check first, though: when the ticket already contains the
 evidence, the right reply is the solution, not a request (reply rule 2 above). This
-skill turns "I need more data" into one or two precise, correct, non-redundant asks.
+skill turns "I need more data" into precise, correct, non-redundant asks; reply rule 5
+sets how many per reply.
 
 Split of responsibilities:
-- **cmk-diagnostics-request** owns the POLICY (dump yes/no, the 2-item limit).
+- **cmk-diagnostics-request** owns the POLICY (site dump and appliance diagnostics yes/no,
+  how many items).
 - **THIS skill** owns the CATALOG (which artifact, exact command, exact path, per version
   and platform) and the SELECTION.
 - **cmk-attachments** owns reading what is already attached.
@@ -170,13 +173,33 @@ Rule: an artifact counts as PROVIDED if the ticket contains it in ANY form — a
 pasted text, or a screenshot that shows the same values. Partial counts as provided if it
 answers the question you would have asked.
 
-### 2. Is this even a data ticket?
+### 2. Understand the problem — before you choose anything
+Read the title, the description, the version, edition and platform together, and work out
+what the customer reports and which component it points to. A name in the title or the
+description is data like any other: a site, host, service or rule named there is the
+object to ask about. Ask about that object itself (its details, graph, rule or log), never
+which object it is.
+Then check what only the customer can tell, and ask for what is missing and matters
+(reply rule 2), as questions or screenshots; they never count against the limit of reply
+rule 5:
+- What they observe and how they notice it (`SYMPTOM-SPEC`): for notifications, which host
+  and service, its state and text; for something slow, which page or action and how long;
+  for an error, its exact text.
+- Since when, whether it worked before, and what changed then (`CHANGE-HISTORY`), unless
+  the ticket says so.
+A vague word ("for a while", "performance problems", "sometimes", "it does not work") is
+the cue to ask what is behind it. Fit the request to the platform as well: on the
+appliance, add its own support diagnostics (`CMA-DUMP`) whenever the question may lie in
+the device (cmk-diagnostics-request).
+
+### 3. Is this even a data ticket?
 - The customer's data already proves the cause (COMPLETE in reply rule 2 above) →
   request NOTHING; write the solution.
 - The request does not show what the customer means (the page and its menu path, the
   rule set and the rule, the setting, the host or service), and the answer depends on it
   → request that first, as `SCREENSHOT-SPEC` or `RULE-SCREENSHOT`, whatever the kind of
-  request (reply rule 2).
+  request (reply rule 2). The same for a problem whose symptom or history is unclear:
+  `SYMPTOM-SPEC`, `CHANGE-HISTORY` (step 2), together with the data for the problem.
 - INFORMATIONAL / assessment that does not depend on the customer's setup (CVE impact, "is
   X supported", "which version has Y", licensing question) → request NOTHING. See
   cmk-cve-advisory.
@@ -190,7 +213,7 @@ answers the question you would have asked.
   is inside the site.
 - TROUBLESHOOTING with an unknown cause → continue.
 
-### 3. Rank candidate recipes
+### 4. Rank candidate recipes
 Map the symptom to candidate IDs with the table below, then score each candidate:
 
 | Factor | Prefer |
@@ -207,7 +230,7 @@ Then apply the limit from reply rule 5; the diagnostics dump never counts as an 
 - **A live chat**: **at most 2 specific items per reply**. Keep everything else for a later
   reply, chosen by what the first data shows; do not list it now.
 
-### 4. Subtract what the diagnostics dump already delivers
+### 5. Subtract what the diagnostics dump already delivers
 The full contents, by creation method, are in cmk-diagnostics-request ("What a support
 diagnostics dump contains"). With the GUI's default ticks, do NOT ask separately for: site
 log files of medium and low sensitivity (`web.log`, `cmc.log`, `dcd.log`, `notify.log`,
@@ -222,7 +245,7 @@ DO ask separately for anything host-side (agent output, SNMP walk, Windows agent
 a live reproduction (debug run, VCR trace, HAR), and anything needing a non-default dump
 option (name the option instead of asking for a file).
 
-### 5. Phrase it so it can be executed without thinking
+### 6. Phrase it so it can be executed without thinking
 Every requested item is an ACTION with the exact command or the exact GUI path:
 - Good: `Run as site user: cmk --debug -vvn myhost123`
 - Good: `Screenshot: Setup > Agents > VM, cloud, container > VMware ESX via vSphere > [rule]`
@@ -251,7 +274,7 @@ whether the agent produces the mssql section at all." Never justify a request wi
 guessed cause ("We suspect the plug-in is misconfigured, so …"); that is a premature
 suggestion in disguise.
 
-### 6. Guard the customer
+### 7. Guard the customer
 - Flag anything that writes: `cmk -II` rediscovers and changes config; raising a log level
   needs to be reverted; restarting a site interrupts monitoring. Say so in one clause.
 - Flag sensitivity: VCR traces, HAR files and full diagnostics dumps can contain
@@ -319,12 +342,16 @@ Two recipes apply to every row and never count as items:
 
 ## WHAT GOOD LOOKS LIKE
 
-Every request you emit should survive these four checks:
+Every request you emit should survive these five checks:
 1. **Not already answered** by an attachment, the description or an earlier message in the
    conversation.
 2. **Executable verbatim** — real hostname, real path, right platform, right version.
 3. **Discriminating** — you can name, in one sentence, which two hypotheses it separates.
 4. **Within budget** — when the customer reads the reply later, every relevant item and
    nothing else; in a live chat, ≤ 2 specific items, the rest deferred to a later reply.
+5. **Deep enough** — it asks about the object the ticket names (its details, not which one
+   it is), asks what only the customer knows and the ticket leaves open (what they
+   observe, since when, what changed), and fits the platform (on the appliance, its own
+   support diagnostics when the device may be involved).
 
 If you cannot state check 3 for an item, drop it and pick another.

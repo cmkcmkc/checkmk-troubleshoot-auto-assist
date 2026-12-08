@@ -18,13 +18,20 @@ otherwise requests exactly the data needed, with commands. When a werk or the do
 explains a problem but the customer's data does not yet show that this is what happens on
 their system, it gives the explanation and requests that data too. When it is not clear which
 page, rule or setting the customer means, it asks for that first, usually as a screenshot,
-for every kind of request, feature requests included. In a ticket the customer answers
+for every kind of request, feature requests included. It reads the title, description,
+version and platform together, asks about the host or service they name, and asks what
+only the customer knows when the ticket leaves it open: what exactly they observe and how
+(which notification, which state), since when, whether it worked before, and what changed
+then. Replies to tickets are in English, whatever language the customer writes in; a live
+chat stays in the person's language. In a ticket the customer answers
 later, so the reply requests every relevant item at once; in a live chat it asks for at
 most two per reply. Each command item is one copy-paste block that writes one file. A
 support diagnostics dump comes on top for problems that are, or may be, inside the Checkmk
 site, in a distributed setup from the central site and at least one affected remote site;
 not for feature requests, nor for problems outside the site, such as the HTTPS certificate
-served by the operating system's Apache. It never mentions past tickets, other customers
+served by the operating system's Apache. On a Checkmk appliance, the appliance's own
+support diagnostics, a separate file, comes on top when the device may be involved,
+always for performance problems. It never mentions past tickets, other customers
 or ticket numbers, writes no internal remarks into the reply, and never invents a URL,
 command, path or werk number. The same skill text is used in chat and in the ticket automation.
 
@@ -88,20 +95,23 @@ often none. The reply may link only what was passed. Without a version, no werk 
 ### Before you trust a new setup
 
 Run a few test tickets with replies posted internally: one where the data proves the cause,
-one where it does not, one that a werk explains but the data does not show yet, one
-informational question, one feature request that names no page or rule, and one with a dump
-too large to read.
+one where it does not, one that a werk explains but the data does not show yet, a vague
+one in another language than English (such as "performance problems for a while" on an
+appliance), one informational question, one feature request that names no page or rule,
+and one with a dump too large to read.
 Every reply must:
 
 1. Open with a short technical restatement of the problem.
 2. Quote the evidence for every cause and fix, or request data instead of guessing.
-3. Ask what the customer means when the ticket does not show the page, rule or setting;
-   request every relevant item at once (and nothing that would not change the conclusion),
-   plus a diagnostics dump for problems inside the site, with exact commands, one
-   copy-paste block per item.
-4. Contain no internal notes, no link to Checkmk's source code, and no mention of past
+3. Ask what the customer means when the ticket does not show the page, rule or setting,
+   and what they observe, since when and what changed when it does not say; request every
+   relevant item at once (and nothing that would not change the conclusion), plus a
+   diagnostics dump for problems inside the site (on the appliance, also its own when the
+   device may be involved), with exact commands, one copy-paste block per item.
+4. Be in English.
+5. Contain no internal notes, no link to Checkmk's source code, and no mention of past
    tickets or other customers.
-5. Be plain text, with no invented URL, command, path or werk number.
+6. Be plain text, with no invented URL, command, path or werk number.
 
 ## For maintainers
 

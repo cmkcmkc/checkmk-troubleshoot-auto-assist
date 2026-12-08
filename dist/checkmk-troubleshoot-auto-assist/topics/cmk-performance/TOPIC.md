@@ -6,9 +6,21 @@ Signals: "slow", "high load", "timeout", "fetcher", "checker", "helper", "RAM",
 "performance", "activation takes long", "reload".
 
 Priority data:
+- What exactly is slow or notified, and how the customer notices it (`SYMPTOM-SPEC`). For
+  notifications: which host and service, its state and text. Notifications about
+  Checkmk's own performance come from services of the Checkmk server's own host (listed
+  in `SELF-MON-GRAPHS`): ask for that service's details and graph, and if the title or
+  description names it, for that one. For "slow": which page or action, and how long.
+- Since when, whether it was fine before, and what changed then (`CHANGE-HISTORY`): more
+  hosts or services, new special agents or plug-ins, an update, fewer resources for the
+  server or VM.
+- Self-monitoring graphs over a window that contains the problem (`SELF-MON-GRAPHS`).
 - Core statistics: sidebar snap-in "Core statistics" screenshot (helper usage %).
 - `omd status` (site user).
-- `top`/`htop` from the server.
+- `top`/`htop` from the server (`PROC-SNAPSHOT`, as root; on the appliance there may be no
+  root shell).
+- On the appliance: its own support diagnostics (`CMA-DUMP`), in addition to the site
+  dump: the sites use the device's CPU, memory and disk (cmk-diagnostics-request).
 - For slow activation: Setup > General > Activate pending changes > click the activation log
   entry > screenshot showing per-step durations (restart vs seamless reload).
 

@@ -86,7 +86,10 @@ a working site, `~/tmp` entries older than the site's initialization.
 
 **Checkmk appliance (CMA)** — the customer may have no root shell. Prefer the appliance web
 interface: `CMA-DUMP` and `CMA-LOGS`. Site-level commands still work if they can open a
-site shell, but never make a shell the only route you offer.
+site shell, but never make a shell the only route you offer. The appliance has its own
+support diagnostics (`CMA-DUMP`), separate from a site's dump: request it, with the site
+dump or alone, whenever the question may lie in the device (resources, firmware,
+operating system, network, cluster, backup), and always for a performance problem.
 
 **Distributed setup** — say explicitly WHICH site each command runs on. Central-site output
 for a remote-site problem is a wasted round trip. Fetching/agent artefacts come from the

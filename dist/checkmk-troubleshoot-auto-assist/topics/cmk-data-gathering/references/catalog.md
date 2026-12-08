@@ -685,12 +685,18 @@ error object that usually names the field at fault. Pair with `WEB-LOG` for 500s
 
 ## N. Appliance (CMA)
 
-### CMA-DUMP — appliance support diagnostics
+### CMA-DUMP — the appliance's own support diagnostics
 Runs as: customer, in the appliance web interface. Risk: read-only. Sensitive: yes.
-`Main menu > Support diagnostics` → enable `Disk performance` only for disk/IO issues →
-`Create dump` → download at the bottom of the page.
-This is SEPARATE from the site-level `DIAG-DUMP`. For a problem inside the monitoring site,
-ask for both; for firmware/hardware/device-access problems, the appliance dump alone.
+`Main menu > Support diagnostics` → tick `Disk performance` only if the problem may be
+disk-related → `Create dump` → download it with the button at the bottom of the page.
+User Guide, section "Service and support", "Support diagnostics" (link the page, name the
+section in words): https://docs.checkmk.com/latest/en/appliance_usage.html
+This is a SEPARATE file from a site's `DIAG-DUMP`; one never replaces the other. Request it
+whenever the open question is, or may be, in the device (resources, firmware, operating
+system, network, cluster, backup, web interface), and always for a performance problem on
+the appliance. Add the site dump when the question may also be inside a site; for a
+problem only in the device, the appliance dump alone. Policy and request text:
+cmk-diagnostics-request, "The appliance's own support diagnostics".
 
 ### CMA-LOGS — appliance logs
 Runs as: customer. Risk: read-only.
@@ -719,6 +725,28 @@ Never ask for "a zip of the site" — name the directory and say what you will l
 ---
 
 ## P. Universal, free add-ons (do not consume an item)
+
+### SYMPTOM-SPEC — what exactly the customer observes
+Ask when the ticket names a symptom without its details ("performance problems", "errors",
+"it does not work", "we get many notifications"), and say why in one clause:
+- Notifications: which host and service, which state, and the text; best a screenshot of
+  the service (Monitor > All hosts > the host > the service) with its summary, details and
+  graph, or the notification as received. If the ticket names the service, ask for that
+  service's details, not which service it is.
+- Something slow: which page or action, how long it takes now, and how long before.
+- An error: its exact text, copied, or a screenshot of the whole window.
+- How they notice it, if the ticket does not say: a notification, a page, users reporting.
+
+### CHANGE-HISTORY — since when, and what changed
+Ask when the ticket does not say when the problem started, or says it vaguely ("for a
+while", "recently", "suddenly", "again"):
+- Since when (a date, or which change) and how often (always, at certain times).
+- Whether it worked before, and on which version.
+- What changed around then: an update of Checkmk or the operating system, more hosts or
+  services, new rules, special agents, plug-ins or extensions, fewer resources for the
+  server or VM, a network change.
+Never ask what the ticket already says ("since the update to 2.5.0p16"). In a chat, the
+intake form asks these; ask only what its answers left open.
 
 ### REPRO-WINDOW — make any log searchable
 Fold into the same sentence as the log request:

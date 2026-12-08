@@ -167,6 +167,19 @@ paragraph plus the command lines — these blocks are patterns, not scripts to p
 
     Setup > Agents > VM, cloud, container > VMware ESX via vSphere > [the rule applied to myhost123]
 
+## What the customer observes, and since when (when the ticket does not say)
+
+  To see what exactly happens, please tell us:
+
+    - Which notifications you receive: the host and service, their state and text. A
+      screenshot of the service (Monitor > All hosts > HOST > the service) with its
+      summary, details and graph shows this best.
+    - Since when this happens, whether it worked before, and what changed around that
+      time: an update, more hosts or services, new rules, special agents or extensions,
+      or changes to the server, VM or network.
+
+  Ask only for what the ticket leaves open, and about the host or service it names.
+
 ## Timestamp add-on (append to any log request)
 
   Please also tell us the exact date, time and timezone of the most recent occurrence, and
