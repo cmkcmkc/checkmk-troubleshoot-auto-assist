@@ -15,3 +15,7 @@ Priority data:
 
 Check the update matrix for supported version jumps and known regressions via werks. Call it
 a regression only when a verified werk matches the customer's version and symptom.
+Likewise, call a changed behaviour expected only when a werk or the update notes say that
+it changed between the two versions; a werk that only describes how it works now does not
+show that. Until the customer's data shows it on their system, give the documented part and
+request the data, the dump included (PARTIAL in reply rule 2).

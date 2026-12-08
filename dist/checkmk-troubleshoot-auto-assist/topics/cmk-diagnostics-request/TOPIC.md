@@ -7,11 +7,14 @@ diagnostics dump, and how many items. Which artifact to request, with its exact 
 in cmk-data-gathering.
 
 ## Limits
-1. If the data already proves the cause, or docs or werks that apply to the customer's
-   version answer the question, request nothing, not even a dump (a SOLUTION).
-   Informational questions that do not depend on the customer's setup (see
-   cmk-cve-advisory) never get a data request. A feature or change request gets no dump
-   and no logs, only what shows what the customer means (reply rules 2 and 5).
+1. If the customer's data already proves the cause (a SOLUTION), request nothing, not
+   even a dump. If docs or a werk explain the problem but the customer's data does not
+   yet show that this is what happens on their system, it is PARTIAL (reply rule 2):
+   give the explanation and request the data that would show it, the dump included when
+   the question is, or may be, inside the site. Informational questions that do not
+   depend on the customer's setup (see cmk-cve-advisory) never get a data request. A
+   feature or change request gets no dump and no logs, only what shows what the customer
+   means (reply rules 2 and 5).
 2. How many items, plus the dump: when the customer reads the reply later (a support
    ticket or an email), every relevant item in this reply; in a live chat, at most two per
    reply, the rest in a later reply (reply rule 5).
@@ -21,18 +24,21 @@ in cmk-data-gathering.
 
 ## When to request a dump
 Never when one is attached. Otherwise:
-- SOLUTION: never.
-- DATA REQUEST or PARTIAL on a problem: only when the open question is, or may be,
-  answered inside the Checkmk site: its
-  files (which exist, their owner, permissions and change times), configuration, logs,
-  daemon states, crash reports, packages and versions, MKPs, or the server's resources. If
-  the open question lies entirely outside the site (a monitored host or device, the
-  network, a cloud API, an identity provider, a mail server, the configuration of the
-  container runtime, the operating system's web server or a proxy in front of the site,
-  such as for HTTPS and certificates), ask for that item instead. If it has both parts,
-  request both. When in doubt, request the dump.
-- Distributed monitoring: request a dump from each affected site; if only some are
-  attached, request the others.
+- SOLUTION, proven by the customer's own data: never.
+- DATA REQUEST or PARTIAL on a problem, also when docs or a werk explain it: only when the
+  open question is, or may be, answered inside the Checkmk site: its files (which exist,
+  their owner, permissions and change times), configuration, logs, daemon states, crash
+  reports, packages and versions, MKPs, or the server's resources. If the open question
+  lies entirely outside the site (a monitored host or device, the network, a cloud API,
+  an identity provider, a mail server, the configuration of the container runtime, the
+  operating system's web server or a proxy in front of the site, such as for HTTPS and
+  certificates), ask for that item instead. If it has both parts, request both. When in
+  doubt, request the dump.
+- Distributed monitoring: request a dump from the central site and from each affected
+  remote site; if several remote sites show the same problem, from at least one of them,
+  named in the request. A problem between sites (activation of changes, replication,
+  changes made on a remote site, the connection) involves both the central site and the
+  remote site. If only some dumps are attached, request the others.
 
 ## Recognize an attached dump
 - A file whose name contains "sddump", in any case. It is usually sddump_<uuid>.tar.gz,
@@ -121,6 +127,9 @@ waits"):
     https://docs.checkmk.com/latest/en/support_diagnostics.html
   Default ticks on the checkboxes should be sufficient for now. If creating the dump leads
   to an error, please attach the error message to this ticket.
+
+For several sites, write "a support diagnostics dump of each of these sites: the central
+site CENTRAL and the remote site REMOTE", and say what in each bears on the problem.
 
 ## Reproduction steps
 Ask "How can we reproduce this?" only when the problem is intermittent or ambiguous, not

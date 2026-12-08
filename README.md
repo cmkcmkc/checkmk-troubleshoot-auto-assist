@@ -43,6 +43,10 @@ collect it.
      how to check that it worked; or
    - a data request, when it does not yet: what your data already shows, and the one or two
      items it needs next, often with a support diagnostics dump.
+
+   If the documentation or a werk explains the problem, but your data does not show yet
+   that this is what happens on your system, you get both: the explanation and the data
+   request.
 4. **Follow-up.** Send the requested data in the same chat. The assistant reads it and
    continues until the cause is proven.
 

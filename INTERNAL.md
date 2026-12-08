@@ -14,16 +14,19 @@ the skill on tickets, and for maintainers of this repository.
 The skill writes replies to customers the way Checkmk support should: it restates the
 problem in technical terms, gives a solution only when the evidence is in the ticket or in
 official Checkmk material that applies to the customer's version, quotes that evidence, and
-otherwise requests exactly the data needed, with commands. When it is not clear which
+otherwise requests exactly the data needed, with commands. When a werk or the documentation
+explains a problem but the customer's data does not yet show that this is what happens on
+their system, it gives the explanation and requests that data too. When it is not clear which
 page, rule or setting the customer means, it asks for that first, usually as a screenshot,
 for every kind of request, feature requests included. In a ticket the customer answers
 later, so the reply requests every relevant item at once; in a live chat it asks for at
 most two per reply. Each command item is one copy-paste block that writes one file. A
 support diagnostics dump comes on top for problems that are, or may be, inside the Checkmk
-site; not for feature requests, nor for problems outside the site, such as the HTTPS
-certificate served by the operating system's Apache. It never mentions past tickets, other customers or ticket numbers,
-writes no internal remarks into the reply, and never invents a URL, command, path or werk
-number. The same skill text is used in chat and in the ticket automation.
+site, in a distributed setup from the central site and at least one affected remote site;
+not for feature requests, nor for problems outside the site, such as the HTTPS certificate
+served by the operating system's Apache. It never mentions past tickets, other customers
+or ticket numbers, writes no internal remarks into the reply, and never invents a URL,
+command, path or werk number. The same skill text is used in chat and in the ticket automation.
 
 ### In a chat
 
@@ -85,8 +88,9 @@ often none. The reply may link only what was passed. Without a version, no werk 
 ### Before you trust a new setup
 
 Run a few test tickets with replies posted internally: one where the data proves the cause,
-one where it does not, one informational question, one feature request that names no page
-or rule, and one with a dump too large to read.
+one where it does not, one that a werk explains but the data does not show yet, one
+informational question, one feature request that names no page or rule, and one with a dump
+too large to read.
 Every reply must:
 
 1. Open with a short technical restatement of the problem.

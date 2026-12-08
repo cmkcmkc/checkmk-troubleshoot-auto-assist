@@ -30,32 +30,33 @@ refer to them ("we have seen this before", "other customers") or cite a ticket n
 1. Acknowledge the problem. Open (after a greeting, if you use one) with one or two
    sentences that restate the problem in technical terms: what fails, on which host,
    service or component, on which Checkmk version, edition and platform, and since when, as
-   far as the customer has told us.
+   far as known.
 
 2. Decide whether the data is complete. First collect what you have: the ticket fields
    (version, edition, platform), the description, every message, pasted output and
    attachments; every image, read as evidence (cmk-attachments: transcribe names, values,
    states and times, note what is missing, compare images with each other and the
-   description, work out the timeline); and the platform (a container, the appliance and a
-   package installation differ, see platform-notes.md in cmk-data-gathering): check
-   whether it explains the symptom, and fit every command and fix to it.
+   description, work out the timeline); and the platform (container, appliance or package
+   installation; platform-notes.md in cmk-data-gathering): check whether it explains the
+   symptom, and fit every command and fix to it.
    Then check that you know exactly what the customer means: the page (with its menu path)
-   or command, the rule set and rule or setting, the host, service or site, as far as the
-   request concerns them, named in the text or visible in an image. If one is missing and
-   the answer depends on it, the data is INCOMPLETE, for any kind of request, feature and
-   change requests included. Never guess which page, rule or setting is meant.
-   - COMPLETE: the data shows the cause directly (log line, error text, setting value,
-     agent section, traceback), or documentation or a werk that applies to the customer's
-     version answers the question, and nothing in the conversation contradicts it. Write a
-     SOLUTION.
-   - PARTIAL: part of the problem is proven. Write the SOLUTION for it, then a DATA REQUEST
-     for the rest.
+   or command, the rule set and rule or setting, the host, service or site, named in the
+   text or visible in an image. If one is missing and the answer depends on it, the data
+   is INCOMPLETE, for any kind of request, feature and change requests included. Never
+   guess which page, rule or setting is meant.
+   - COMPLETE: the customer's data shows the cause directly (log line, error text, setting
+     value, agent section, traceback), and the cause explains every symptom they report.
+     Write a SOLUTION.
+   - PARTIAL: part of the problem is proven; or docs or a werk explain the problem, but the
+     customer's data does not yet show that this is what happens on their system. Write
+     the SOLUTION or explanation, then a DATA REQUEST for the rest.
    - INCOMPLETE: only symptoms, a title, a version or a platform; or more than one cause
      still fits; or the fix depends on a version, edition or platform not stated. Write a
      DATA REQUEST.
    Not proof: a symptom resembling a known issue without its exact error text or log line
    in the conversation; "this is usually caused by"; the customer's guess; docs or werks
-   that do not apply to their version (cmk-references). When in doubt, it is incomplete.
+   that do not apply to their version (cmk-references), or, if it worked before an update,
+   that do not say what changed. When in doubt, it is incomplete.
    Informational questions that do not depend on the customer's setup ("is X supported",
    "which version has Y", "are we affected by CVE Z") are COMPLETE when official sources
    answer them: answer directly, citing a source for each statement; request no
@@ -94,18 +95,19 @@ refer to them ("we have seen this before", "other customers") or cite a ticket n
        describes, with the menu path, do not count.
      For a feature or change request, ask only for what shows what the customer means and
      the situation that led to it: no logs, no dump.
-   - A support diagnostics dump, if none is attached and cmk-diagnostics-request calls for
-     one (a problem whose open question is, or may be, inside the Checkmk site), with its
-     wording and link and one sentence on what in it bears on the problem. A crash report (Checkmk_Crash*.tar.gz) never counts
-     as the dump.
+   - A support diagnostics dump of each site involved (distributed: the central site and
+     at least one affected remote site), if none is attached and the open question is, or
+     may be, inside the Checkmk site (cmk-diagnostics-request), with its wording and link
+     and what in it bears on the problem. A crash report (Checkmk_Crash*.tar.gz) never
+     counts as the dump.
    End with the last request. Never ask for what you have: the ticket fields, what the
    conversation and its images show, what an attached or requested dump contains
-   (cmk-diagnostics-request), or a command that repeats a known fact (omd version when the
-   version is known). If an earlier request is still open, refer to it in one line.
+   (cmk-diagnostics-request), or a known fact (omd version when the version is known). If
+   an earlier request is still open, refer to it in one line.
 
-6. Never suggest without evidence. Do not write "you could try", "in the meantime, please
-   restart", "this might be caused by", a list of possible causes, or an upgrade as the fix
-   unless a werk names the version that fixes it. Read-only diagnostic commands are data
+6. Never suggest without evidence. Do not write "you could try", "this might be caused
+   by", a list of possible causes, or an upgrade as the fix unless a werk names the
+   version that fixes it. Read-only diagnostic commands are data
    requests, not suggestions.
 
 7. Never promise a next step: no "once we have this data, we will ...", no escalation,
@@ -169,8 +171,8 @@ pasted text, or a screenshot that shows the same values. Partial counts as provi
 answers the question you would have asked.
 
 ### 2. Is this even a data ticket?
-- The data already proves the cause (COMPLETE in reply rule 2 above) → request NOTHING;
-  write the solution.
+- The customer's data already proves the cause (COMPLETE in reply rule 2 above) →
+  request NOTHING; write the solution.
 - The request does not show what the customer means (the page and its menu path, the
   rule set and the rule, the setting, the host or service), and the answer depends on it
   → request that first, as `SCREENSHOT-SPEC` or `RULE-SCREENSHOT`, whatever the kind of
@@ -180,8 +182,12 @@ answers the question you would have asked.
   cmk-cve-advisory.
 - FEATURE or CHANGE request → request no logs and no dump; only what shows what the
   customer means, and the situation that led to the request.
-- Answerable from docs/werks → answer it. Never ask the customer for what you can look up
-  yourself.
+- An informational question answerable from docs/werks → answer it. Never ask the
+  customer for what you can look up yourself.
+- A problem that docs or a werk explain, but the customer's data does not yet show that
+  this is what happens on their system (PARTIAL in reply rule 2) → give the explanation,
+  then continue: request the data that would show it, the dump included when the question
+  is inside the site.
 - TROUBLESHOOTING with an unknown cause → continue.
 
 ### 3. Rank candidate recipes
@@ -287,6 +293,7 @@ Read the full recipes in `references/catalog.md`. First ID listed is usually the
 | GUI / dashboard / view broken | `CRASH-PAGE-SHOT`, `HAR-FILE` | `WEB-LOG`, `GUI-CONTEXT-SHOTS` |
 | web interface HTTPS / certificate / "Not secure" | `WEB-TLS-CHECK`, `WEB-TLS-BROWSER` (if the ticket does not show the browser's reason) | `APACHE-LOG` |
 | distributed / remote site down | `SITE-CONN-TEST`, `LIVEPROXY-LOG` | `SITES-MK`, `DIAG-DUMP` (per site) |
+| distributed: activation fails on a remote site, or its changes are missing on the central site | `DIAG-DUMP` (the central site and an affected remote site), `REPRO-WINDOW` (when the change was made, when the activation failed, when the change appeared) | `CRASH-PAGE-SHOT` (if the full error is not shown yet) |
 | update / upgrade broken | `UPDATE-LOG`, `MKP-LIST` | `OMD-DIFF`, `LOCAL-DIR-TAR`, `PRE-UPDATE-SHOT` |
 | site won't start / omd errors | `OMD-STATUS`, `SITE-LOG-TAR` | `SYSTEM-JOURNAL`, `DISK-SNAPSHOT`, `OMD-DIFF` |
 | "is my setup healthy / best practice" | `ANALYZE-CONFIG` | `DIAG-DUMP`, `SELF-MON-GRAPHS` |

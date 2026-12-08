@@ -45,8 +45,8 @@ pasted text, or a screenshot that shows the same values. Partial counts as provi
 answers the question you would have asked.
 
 ### 2. Is this even a data ticket?
-- The data already proves the cause (COMPLETE in reply rule 2 above) → request NOTHING;
-  write the solution.
+- The customer's data already proves the cause (COMPLETE in reply rule 2 above) →
+  request NOTHING; write the solution.
 - The request does not show what the customer means (the page and its menu path, the
   rule set and the rule, the setting, the host or service), and the answer depends on it
   → request that first, as `SCREENSHOT-SPEC` or `RULE-SCREENSHOT`, whatever the kind of
@@ -56,8 +56,12 @@ answers the question you would have asked.
   cmk-cve-advisory.
 - FEATURE or CHANGE request → request no logs and no dump; only what shows what the
   customer means, and the situation that led to the request.
-- Answerable from docs/werks → answer it. Never ask the customer for what you can look up
-  yourself.
+- An informational question answerable from docs/werks → answer it. Never ask the
+  customer for what you can look up yourself.
+- A problem that docs or a werk explain, but the customer's data does not yet show that
+  this is what happens on their system (PARTIAL in reply rule 2) → give the explanation,
+  then continue: request the data that would show it, the dump included when the question
+  is inside the site.
 - TROUBLESHOOTING with an unknown cause → continue.
 
 ### 3. Rank candidate recipes
@@ -163,6 +167,7 @@ Read the full recipes in `references/catalog.md`. First ID listed is usually the
 | GUI / dashboard / view broken | `CRASH-PAGE-SHOT`, `HAR-FILE` | `WEB-LOG`, `GUI-CONTEXT-SHOTS` |
 | web interface HTTPS / certificate / "Not secure" | `WEB-TLS-CHECK`, `WEB-TLS-BROWSER` (if the ticket does not show the browser's reason) | `APACHE-LOG` |
 | distributed / remote site down | `SITE-CONN-TEST`, `LIVEPROXY-LOG` | `SITES-MK`, `DIAG-DUMP` (per site) |
+| distributed: activation fails on a remote site, or its changes are missing on the central site | `DIAG-DUMP` (the central site and an affected remote site), `REPRO-WINDOW` (when the change was made, when the activation failed, when the change appeared) | `CRASH-PAGE-SHOT` (if the full error is not shown yet) |
 | update / upgrade broken | `UPDATE-LOG`, `MKP-LIST` | `OMD-DIFF`, `LOCAL-DIR-TAR`, `PRE-UPDATE-SHOT` |
 | site won't start / omd errors | `OMD-STATUS`, `SITE-LOG-TAR` | `SYSTEM-JOURNAL`, `DISK-SNAPSHOT`, `OMD-DIFF` |
 | "is my setup healthy / best practice" | `ANALYZE-CONFIG` | `DIAG-DUMP`, `SELF-MON-GRAPHS` |
