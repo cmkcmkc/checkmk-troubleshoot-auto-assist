@@ -1,6 +1,6 @@
 # Checkmk troubleshoot-auto-assist
 
-Version ad5baffae256 (content hash). Generated from https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist; edit the skills there, not this file.
+Version 861a48d81b04 (content hash). Generated from https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist; edit the skills there, not this file.
 
 This is the whole checkmk-troubleshoot-auto-assist skill in one file, for apps that cannot import a skill. Its instructions come first. Every file of the skill follows under a heading "File: <path>"; where the instructions say to read a file, read the section with that path.
 
@@ -666,6 +666,28 @@ customer answers later; no logs and no dump for a change request):
      title, and the menu path you took to it.
   2. A screenshot of the audit log entry for the deletion: Setup > General > Audit log,
      on the day it happened. It shows which change was made, by whom and when.
+
+## Questions on how to monitor something
+
+For a question on how to monitor something with Checkmk ("how can we monitor X", "is there
+a plug-in for X"), recommend what Checkmk has for it: the check plug-in, active check or
+special agent built for X (for a certificate's validity and expiry, the active check
+check_cert), with the rule set that configures it. Link its page in the check plug-ins
+catalog and the docs, KB article or werks that document it (cmk-references; a catalog page
+alone does not show that the customer's version has the plug-in). Name a setting or
+threshold only as a source names it.
+- Recommend it as the way, without conditions. Do not question whether it fits the
+  customer's setup or guess at their setup ("such certificates are often stored as
+  files"), and offer no custom code as a fallback. Ask only for what setting it up needs
+  from the customer, as these sources state it (an active check, for example, needs the
+  host and the TCP port it connects to).
+- When such a check exists, custom code (a local check, an own check plug-in, a script) is
+  not our recommendation: do not write it for the customer (no script, output line or
+  threshold syntax). If the customer asks about it, add one sentence saying it is not
+  needed here, with its docs link (for local checks, a link you have to the User Guide's
+  page on local checks or to a section of it); nothing more.
+- Only when the catalog and the docs show no check for X are the docs on local checks or on
+  writing check plug-ins the way: cite them.
 
 ## Follow-up messages
 
@@ -2501,10 +2523,10 @@ references/sources.md.
 
 ## Local indexes (usable without web access)
 
-This file ships with this skill (the Knowledge Base, the User Guide and the source code have
-no local list: see "KB articles", "Docs" and "Source code"):
-- references/sources_index.json: videos, blog posts and integrations slugs, with
-  url_templates.
+This file ships with this skill (the Knowledge Base, the User Guide, the check plug-ins
+catalog and the source code have no local list: see "KB articles", "Docs", "Check plug-ins
+catalog" and "Source code"):
+- references/sources_index.json: videos and blog posts, with url_templates.
 
 ## KB articles: only a checked link to a section that fits the problem
 
@@ -2562,6 +2584,43 @@ Where a docs link comes from:
   the ones these skills write out (the support diagnostics guide in the dump request, the
   version lifecycle overview in the lifecycle notice).
 - A docs link the customer sent: refer to it; do not repeat it.
+
+## Check plug-ins catalog: a checked page of the plug-in that fits
+
+Checkmk's catalog of check plug-ins (https://checkmk.com/integrations) has one page per check
+plug-in, active check and special agent, titled "Check manual page of <name>", for example
+https://checkmk.com/integrations/check_cert for the active check that monitors certificates.
+Checkmk adds plug-ins almost every week, so there is no local list: a catalog link is copied
+from where it was checked, never built from a plug-in's name.
+
+Cite a catalog page only if it is highly relevant, which means one of these:
+- The reply recommends that plug-in for what the customer wants to monitor ("Questions on
+  how to monitor something" in cmk-consultant-reply).
+- The problem is about the service that plug-in creates, and its page documents what the
+  reply relies on.
+Anything less (a plug-in for another vendor's device, one that only shares a word, the
+catalog's index): no catalog link. Judge a plug-in by what it monitors, not by whether the
+request already shows how it will reach that (a host, a port, an agent): the reply asks for
+that. Prefer a plug-in built for the purpose to the page on running one's own scripts
+(local checks).
+
+Where a catalog link comes from:
+- Catalog pages given with the request (an automation may add them with links it has
+  checked): copy the URL exactly as given.
+- With web access: open the index https://checkmk.com/integrations (it lists every page by
+  category and title), find the plug-in, open its page and read it. Cite it only if the page
+  opened and shows "Check manual page of <name>" for the plug-in you name; a name that does
+  not exist shows "Page Not Found".
+- Without web access, and without pages given with the request: no catalog link; name the
+  plug-in in words.
+
+The catalog describes the plug-ins of the current Checkmk, some only of the version in
+development: a page does not show that the customer's version has the plug-in. Say that it
+does only when a werk, the docs or the customer's own data shows it; otherwise tell the
+customer that their own Checkmk lists the plug-ins of their version under Setup > Services >
+Catalog of check plug-ins (User Guide page "Understanding and configuring services", section
+"Available check plug-ins"). The page also says which editions include the plug-in
+("Included in") and its data source ("Supported Agents").
 
 ## Werks: from the customer's major version on, for their edition and product
 
@@ -2661,8 +2720,8 @@ Find the code by meaning: the code rarely uses the customer's words.
    example "ports to open in the firewall"). Where the customer's words differ from
    Checkmk's, use both. Add the kinds of data the reply will request (for example "agent
    output"). The same keywords serve every source: KB, docs, werks and the rest.
-2. Look in the local indexes first: videos, blog, integrations catalog.
-3. KB, docs and werks: see the sections above. Source code only if no werk explains the
+2. Look in the local indexes first: videos and blog posts.
+3. KB, docs, the check plug-ins catalog and werks: see the sections above. Source code only if no werk explains the
    problem, and only for the engineer: see "Source code".
 4. Judge every candidate by its meaning, not by the words it shares with the request: keep
    it only if it is about the same problem of the same component, documents the feature
@@ -2672,9 +2731,9 @@ Find the code by meaning: the code rarely uses the customer's words.
 ## Verification
 
 Without web access:
-- Cite videos, blog posts and integrations slugs only when they are in the local indexes.
-  Cite KB and docs links only when they were given with the request (docs: or written out
-  in these skills; see "Docs").
+- Cite videos and blog posts only when they are in the local indexes. Cite KB, docs and
+  catalog links only when they were given with the request (docs: or written out in these
+  skills; see "Docs").
 - Cite no werk numbers other than werks given to you with the request, and no source code.
   Describe the fix or the component in words instead.
 
@@ -2687,8 +2746,10 @@ With web access:
   its table of contents (see "Docs").
 - Source code, for the engineer only: open the file at the newest patch tag of the
   customer's major version and take the line number from it (see "Source code").
-- A search result from checkmk.com/videos, checkmk.com/blog, checkmk.com/integrations or
-  exchange.checkmk.com may be cited once its title matches the topic.
+- A search result from checkmk.com/videos, checkmk.com/blog or exchange.checkmk.com may be
+  cited once its title matches the topic.
+- Open a catalog page (checkmk.com/integrations/<name>) before citing it: it must show the
+  manual page of the plug-in the reply names (see "Check plug-ins catalog").
 
 If verification fails, use the parent (the docs page without its anchor) or leave the
 reference out; for source code, give no link (url_rules.md).
@@ -2705,7 +2766,10 @@ reference out; for source code, give no link (url_rules.md).
 - Source code never appears in the reply. For a Checkmk support engineer only, and only when
   no werk explains the problem and the major version is in active maintenance: a checked
   line at the newest patch tag of that major version.
-- Video, blog, catalog and Exchange links appear only when their topic matches; most
+- A reply that recommends a check plug-in (a "how do I monitor X" question) links that
+  plug-in's catalog page, checked, next to its docs, KB or werk link, and claims that the
+  customer's version has it only with evidence.
+- Video, blog and Exchange links appear only when their topic matches; most
   troubleshooting replies need none of them.
 
 ---
@@ -2775,11 +2839,19 @@ Only `github.com/Checkmk/checkmk` is ever valid (see url_rules.md).
 - Local: `blog[]` in sources_index.json. With web access: `site:checkmk.com/blog <topic>`.
 - Cite only a directly relevant post.
 
-## Integrations catalog
-- For "monitor X" / "is there a check for X" tickets. Cite a slug only if it is in
-  `integrations_slugs`, or, with web access, after opening the page and confirming it resolves.
-  Never guess a slug from the technology name (for example /integrations/azure often does not
-  exist). If unsure, link the integrations index.
+## Check plug-ins catalog (checkmk.com/integrations)
+Live only, no local list: see "Check plug-ins catalog" in SKILL.md.
+- Given with the request: copy the URL exactly as given.
+- With web access: open the index https://checkmk.com/integrations. It lists every page by
+  category (for example "Operating Systems > Microsoft Windows") and title, each linked to
+  its page. Find the plug-in by its title, category or name, open the page and read it: its
+  heading is "Check manual page of <name>", then the title, "Included in" (editions),
+  "Supported Agents" (data source), what the plug-in does, its item and its discovery.
+- Cite it only if the page opened as the manual page of the plug-in you name; a name that
+  does not exist shows "Page Not Found". Never guess a name from the technology (for
+  example /integrations/azure does not exist).
+- Without web access, and without pages given with the request: name the plug-in in words
+  and give no catalog link.
 
 ## Checkmk Exchange plugins
 - Only when the issue involves a non-bundled or community plugin, or an Exchange plugin could
@@ -2794,17 +2866,13 @@ Only `github.com/Checkmk/checkmk` is ever valid (see url_rules.md).
 ```json
 {
   "_meta": {
-    "description": "Local, greppable index of enumerable Checkmk reference sources: videos, blog posts and integrations catalog slugs. Store the stable identifier (catalog slug), not a full URL where a template exists. This file is an ALLOWLIST: if an entry is not here, do not emit that URL for catalog/video/blog — omit or fall back per the skill.",
+    "description": "Local, greppable index of enumerable Checkmk reference sources: videos and blog posts. This file is an ALLOWLIST: if an entry is not here, do not emit that URL for a video or blog post — omit or fall back per the skill.",
     "last_refreshed": "2026-07-29",
     "url_templates": {
-      "catalog": "https://checkmk.com/integrations/{slug}",
       "werk": "https://checkmk.com/werk/{id}"
     },
-    "notes": "The User Guide (docs.checkmk.com), the KB, werks and GitHub line numbers are NOT cached here (they change too often): the skill takes them from the request or checks them live."
+    "notes": "The User Guide (docs.checkmk.com), the KB, werks, the check plug-ins catalog (checkmk.com/integrations) and GitHub line numbers are NOT cached here (they change too often): the skill takes them from the request or checks them live."
   },
-
-  "catalog_slugs_note": "Populate integrations_slugs by scraping https://checkmk.com/integrations. Treat as an allowlist: emit related_plugins_catalog only for a slug present here.",
-  "integrations_slugs": [],
 
   "videos": [
     {"url":"https://checkmk.com/videos/en/monitoring-vmware-esxi","title":"Monitoring VMware ESXi","keywords":["vmware","esxi","vsphere"]}
@@ -2866,8 +2934,9 @@ Only `github.com/Checkmk/checkmk` is ever valid (see url_rules.md).
 - Do not use the GitHub .werks directory.
 
 ## Integrations catalog
-- https://checkmk.com/integrations/<slug> . Never guess the slug: use one listed in
-  sources_index.json, or confirm it resolves. If unsure, link the integrations index or leave
+- https://checkmk.com/integrations/<name> , the "Check manual page of <name>". Copied from
+  where it was checked: given with the request, or the page you opened that shows the manual
+  page of that plug-in. Never built from a plug-in's name or from memory. If unsure, leave
   it out.
 
 ## KB (checkmk.atlassian.net/wiki/spaces/KB)

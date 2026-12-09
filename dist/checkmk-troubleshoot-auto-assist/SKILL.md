@@ -5,7 +5,7 @@ description: Checkmk support for Checkmk monitoring problems and questions. Writ
 
 # Checkmk troubleshoot-auto-assist
 
-Version ad5baffae256 (content hash). Generated from https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist; edit the skills there, not this file.
+Version 861a48d81b04 (content hash). Generated from https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist; edit the skills there, not this file.
 
 The person you talk to is a Checkmk customer, or a Checkmk support engineer who pasted a customer's ticket: then "the customer" in the reply rules below is the ticket's author; write the reply to them in English, ready to send, and answer the engineer's own questions directly.
 

@@ -34,7 +34,14 @@ site, in a distributed setup from the central site and at least one affected rem
 not for feature requests, nor for problems outside the site, such as the HTTPS certificate
 served by the operating system's Apache. On a Checkmk appliance, the appliance's own
 support diagnostics, a separate file, comes on top when the device may be involved,
-always for performance problems. It never mentions past tickets, other customers
+always for performance problems. For a question on how to monitor something, it recommends
+the check Checkmk has for it (certificates: the active check check_cert), with the check's
+page in the check plug-ins catalog when that link was checked, and not custom code: a local
+check gets only its docs link, without an example, and only if the customer asked for it.
+The catalog (checkmk.com/integrations) is read live, so new plug-ins count at once; since it
+also lists plug-ins of the version in development, the reply says that the customer's
+version has a plug-in only with evidence, and otherwise points to Setup > Services > Catalog
+of check plug-ins in their own Checkmk. It never mentions past tickets, other customers
 or ticket numbers, writes no internal remarks into the reply, and never invents a URL,
 command, path or werk number. The same skill text is used in chat and in the ticket automation.
 

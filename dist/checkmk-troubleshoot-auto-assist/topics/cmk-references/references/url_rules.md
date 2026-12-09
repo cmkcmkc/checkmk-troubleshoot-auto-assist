@@ -44,8 +44,9 @@
 - Do not use the GitHub .werks directory.
 
 ## Integrations catalog
-- https://checkmk.com/integrations/<slug> . Never guess the slug: use one listed in
-  sources_index.json, or confirm it resolves. If unsure, link the integrations index or leave
+- https://checkmk.com/integrations/<name> , the "Check manual page of <name>". Copied from
+  where it was checked: given with the request, or the page you opened that shows the manual
+  page of that plug-in. Never built from a plug-in's name or from memory. If unsure, leave
   it out.
 
 ## KB (checkmk.atlassian.net/wiki/spaces/KB)

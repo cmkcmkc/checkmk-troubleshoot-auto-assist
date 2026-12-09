@@ -61,11 +61,19 @@ Only `github.com/Checkmk/checkmk` is ever valid (see url_rules.md).
 - Local: `blog[]` in sources_index.json. With web access: `site:checkmk.com/blog <topic>`.
 - Cite only a directly relevant post.
 
-## Integrations catalog
-- For "monitor X" / "is there a check for X" tickets. Cite a slug only if it is in
-  `integrations_slugs`, or, with web access, after opening the page and confirming it resolves.
-  Never guess a slug from the technology name (for example /integrations/azure often does not
-  exist). If unsure, link the integrations index.
+## Check plug-ins catalog (checkmk.com/integrations)
+Live only, no local list: see "Check plug-ins catalog" in SKILL.md.
+- Given with the request: copy the URL exactly as given.
+- With web access: open the index https://checkmk.com/integrations. It lists every page by
+  category (for example "Operating Systems > Microsoft Windows") and title, each linked to
+  its page. Find the plug-in by its title, category or name, open the page and read it: its
+  heading is "Check manual page of <name>", then the title, "Included in" (editions),
+  "Supported Agents" (data source), what the plug-in does, its item and its discovery.
+- Cite it only if the page opened as the manual page of the plug-in you name; a name that
+  does not exist shows "Page Not Found". Never guess a name from the technology (for
+  example /integrations/azure does not exist).
+- Without web access, and without pages given with the request: name the plug-in in words
+  and give no catalog link.
 
 ## Checkmk Exchange plugins
 - Only when the issue involves a non-bundled or community plugin, or an Exchange plugin could

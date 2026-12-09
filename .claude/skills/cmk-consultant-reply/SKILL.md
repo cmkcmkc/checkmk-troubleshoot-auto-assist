@@ -254,6 +254,28 @@ customer answers later; no logs and no dump for a change request):
   2. A screenshot of the audit log entry for the deletion: Setup > General > Audit log,
      on the day it happened. It shows which change was made, by whom and when.
 
+## Questions on how to monitor something
+
+For a question on how to monitor something with Checkmk ("how can we monitor X", "is there
+a plug-in for X"), recommend what Checkmk has for it: the check plug-in, active check or
+special agent built for X (for a certificate's validity and expiry, the active check
+check_cert), with the rule set that configures it. Link its page in the check plug-ins
+catalog and the docs, KB article or werks that document it (cmk-references; a catalog page
+alone does not show that the customer's version has the plug-in). Name a setting or
+threshold only as a source names it.
+- Recommend it as the way, without conditions. Do not question whether it fits the
+  customer's setup or guess at their setup ("such certificates are often stored as
+  files"), and offer no custom code as a fallback. Ask only for what setting it up needs
+  from the customer, as these sources state it (an active check, for example, needs the
+  host and the TCP port it connects to).
+- When such a check exists, custom code (a local check, an own check plug-in, a script) is
+  not our recommendation: do not write it for the customer (no script, output line or
+  threshold syntax). If the customer asks about it, add one sentence saying it is not
+  needed here, with its docs link (for local checks, a link you have to the User Guide's
+  page on local checks or to a section of it); nothing more.
+- Only when the catalog and the docs show no check for X are the docs on local checks or on
+  writing check plug-ins the way: cite them.
+
 ## Follow-up messages
 
 When the customer answers with the requested data, start with the acknowledgement, then say

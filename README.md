@@ -13,7 +13,9 @@ collect it.
   evidence; it reads the names, values and times in it.
 - **It shows its evidence.** For every cause and fix it quotes the line, value or error from
   your data, or links the Checkmk documentation, Knowledge Base article or werk (Checkmk's
-  change note for a fix) that applies to your version.
+  change note for a fix) that applies to your version. When you ask how to monitor
+  something, it recommends the check plug-in Checkmk has for it, with its page in the
+  catalog of check plug-ins.
 - **It does not guess.** If it is not clear which page, rule or setting you mean, it asks
   you to show it first, usually with a screenshot. If your data does not prove the cause
   yet, it asks for at most two specific items at a time, with the exact command or menu
@@ -79,7 +81,7 @@ they download the whole repository.
 |---|---|
 | **Skills**, or a project or assistant with custom instructions and a knowledge file | To load the skill. In Claude, skills need *Code execution and file creation* turned on |
 | **Image input** | Screenshots are evidence. Without it, paste the text from your screenshots instead |
-| **Web search** (recommended) | To look up werks on werks.checkmk.com, Knowledge Base articles and the Checkmk User Guide, and the current maintenance status of your version. Without it, the assistant still troubleshoots from your data, but gives no werk numbers and almost no links, and cannot say whether your version is still maintained |
+| **Web search** (recommended) | To look up werks on werks.checkmk.com, Knowledge Base articles, the Checkmk User Guide and the catalog of check plug-ins, and the current maintenance status of your version. Without it, the assistant still troubleshoots from your data, but gives no werk numbers and almost no links, and cannot say whether your version is still maintained |
 | **File upload** | To attach logs, agent output and dumps. Very large files: attach the part around the error, or compress them |
 | **A large context window** (64,000 tokens or more) | Only for apps without skills, where the whole skill is loaded at once |
 

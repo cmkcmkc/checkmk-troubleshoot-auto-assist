@@ -1,16 +1,12 @@
 {
   "_meta": {
-    "description": "Local, greppable index of enumerable Checkmk reference sources: videos, blog posts and integrations catalog slugs. Store the stable identifier (catalog slug), not a full URL where a template exists. This file is an ALLOWLIST: if an entry is not here, do not emit that URL for catalog/video/blog — omit or fall back per the skill.",
+    "description": "Local, greppable index of enumerable Checkmk reference sources: videos and blog posts. This file is an ALLOWLIST: if an entry is not here, do not emit that URL for a video or blog post — omit or fall back per the skill.",
     "last_refreshed": "2026-07-29",
     "url_templates": {
-      "catalog": "https://checkmk.com/integrations/{slug}",
       "werk": "https://checkmk.com/werk/{id}"
     },
-    "notes": "The User Guide (docs.checkmk.com), the KB, werks and GitHub line numbers are NOT cached here (they change too often): the skill takes them from the request or checks them live."
+    "notes": "The User Guide (docs.checkmk.com), the KB, werks, the check plug-ins catalog (checkmk.com/integrations) and GitHub line numbers are NOT cached here (they change too often): the skill takes them from the request or checks them live."
   },
-
-  "catalog_slugs_note": "Populate integrations_slugs by scraping https://checkmk.com/integrations. Treat as an allowlist: emit related_plugins_catalog only for a slug present here.",
-  "integrations_slugs": [],
 
   "videos": [
     {"url":"https://checkmk.com/videos/en/monitoring-vmware-esxi","title":"Monitoring VMware ESXi","keywords":["vmware","esxi","vsphere"]}

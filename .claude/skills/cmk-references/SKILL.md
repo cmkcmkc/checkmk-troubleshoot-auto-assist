@@ -135,10 +135,10 @@ references/sources.md.
 
 ## Local indexes (usable without web access)
 
-This file ships with this skill (the Knowledge Base, the User Guide and the source code have
-no local list: see "KB articles", "Docs" and "Source code"):
-- references/sources_index.json: videos, blog posts and integrations slugs, with
-  url_templates.
+This file ships with this skill (the Knowledge Base, the User Guide, the check plug-ins
+catalog and the source code have no local list: see "KB articles", "Docs", "Check plug-ins
+catalog" and "Source code"):
+- references/sources_index.json: videos and blog posts, with url_templates.
 
 ## KB articles: only a checked link to a section that fits the problem
 
@@ -196,6 +196,43 @@ Where a docs link comes from:
   the ones these skills write out (the support diagnostics guide in the dump request, the
   version lifecycle overview in the lifecycle notice).
 - A docs link the customer sent: refer to it; do not repeat it.
+
+## Check plug-ins catalog: a checked page of the plug-in that fits
+
+Checkmk's catalog of check plug-ins (https://checkmk.com/integrations) has one page per check
+plug-in, active check and special agent, titled "Check manual page of <name>", for example
+https://checkmk.com/integrations/check_cert for the active check that monitors certificates.
+Checkmk adds plug-ins almost every week, so there is no local list: a catalog link is copied
+from where it was checked, never built from a plug-in's name.
+
+Cite a catalog page only if it is highly relevant, which means one of these:
+- The reply recommends that plug-in for what the customer wants to monitor ("Questions on
+  how to monitor something" in cmk-consultant-reply).
+- The problem is about the service that plug-in creates, and its page documents what the
+  reply relies on.
+Anything less (a plug-in for another vendor's device, one that only shares a word, the
+catalog's index): no catalog link. Judge a plug-in by what it monitors, not by whether the
+request already shows how it will reach that (a host, a port, an agent): the reply asks for
+that. Prefer a plug-in built for the purpose to the page on running one's own scripts
+(local checks).
+
+Where a catalog link comes from:
+- Catalog pages given with the request (an automation may add them with links it has
+  checked): copy the URL exactly as given.
+- With web access: open the index https://checkmk.com/integrations (it lists every page by
+  category and title), find the plug-in, open its page and read it. Cite it only if the page
+  opened and shows "Check manual page of <name>" for the plug-in you name; a name that does
+  not exist shows "Page Not Found".
+- Without web access, and without pages given with the request: no catalog link; name the
+  plug-in in words.
+
+The catalog describes the plug-ins of the current Checkmk, some only of the version in
+development: a page does not show that the customer's version has the plug-in. Say that it
+does only when a werk, the docs or the customer's own data shows it; otherwise tell the
+customer that their own Checkmk lists the plug-ins of their version under Setup > Services >
+Catalog of check plug-ins (User Guide page "Understanding and configuring services", section
+"Available check plug-ins"). The page also says which editions include the plug-in
+("Included in") and its data source ("Supported Agents").
 
 ## Werks: from the customer's major version on, for their edition and product
 
@@ -295,8 +332,8 @@ Find the code by meaning: the code rarely uses the customer's words.
    example "ports to open in the firewall"). Where the customer's words differ from
    Checkmk's, use both. Add the kinds of data the reply will request (for example "agent
    output"). The same keywords serve every source: KB, docs, werks and the rest.
-2. Look in the local indexes first: videos, blog, integrations catalog.
-3. KB, docs and werks: see the sections above. Source code only if no werk explains the
+2. Look in the local indexes first: videos and blog posts.
+3. KB, docs, the check plug-ins catalog and werks: see the sections above. Source code only if no werk explains the
    problem, and only for the engineer: see "Source code".
 4. Judge every candidate by its meaning, not by the words it shares with the request: keep
    it only if it is about the same problem of the same component, documents the feature
@@ -306,9 +343,9 @@ Find the code by meaning: the code rarely uses the customer's words.
 ## Verification
 
 Without web access:
-- Cite videos, blog posts and integrations slugs only when they are in the local indexes.
-  Cite KB and docs links only when they were given with the request (docs: or written out
-  in these skills; see "Docs").
+- Cite videos and blog posts only when they are in the local indexes. Cite KB, docs and
+  catalog links only when they were given with the request (docs: or written out in these
+  skills; see "Docs").
 - Cite no werk numbers other than werks given to you with the request, and no source code.
   Describe the fix or the component in words instead.
 
@@ -321,8 +358,10 @@ With web access:
   its table of contents (see "Docs").
 - Source code, for the engineer only: open the file at the newest patch tag of the
   customer's major version and take the line number from it (see "Source code").
-- A search result from checkmk.com/videos, checkmk.com/blog, checkmk.com/integrations or
-  exchange.checkmk.com may be cited once its title matches the topic.
+- A search result from checkmk.com/videos, checkmk.com/blog or exchange.checkmk.com may be
+  cited once its title matches the topic.
+- Open a catalog page (checkmk.com/integrations/<name>) before citing it: it must show the
+  manual page of the plug-in the reply names (see "Check plug-ins catalog").
 
 If verification fails, use the parent (the docs page without its anchor) or leave the
 reference out; for source code, give no link (url_rules.md).
@@ -339,5 +378,8 @@ reference out; for source code, give no link (url_rules.md).
 - Source code never appears in the reply. For a Checkmk support engineer only, and only when
   no werk explains the problem and the major version is in active maintenance: a checked
   line at the newest patch tag of that major version.
-- Video, blog, catalog and Exchange links appear only when their topic matches; most
+- A reply that recommends a check plug-in (a "how do I monitor X" question) links that
+  plug-in's catalog page, checked, next to its docs, KB or werk link, and claims that the
+  customer's version has it only with evidence.
+- Video, blog and Exchange links appear only when their topic matches; most
   troubleshooting replies need none of them.
