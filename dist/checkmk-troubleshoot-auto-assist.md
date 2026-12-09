@@ -1,6 +1,6 @@
 # Checkmk troubleshoot-auto-assist
 
-Version 3e2ff133b4cd (content hash). Generated from https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist; edit the skills there, not this file.
+Version ad5baffae256 (content hash). Generated from https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist; edit the skills there, not this file.
 
 This is the whole checkmk-troubleshoot-auto-assist skill in one file, for apps that cannot import a skill. Its instructions come first. Every file of the skill follows under a heading "File: <path>"; where the instructions say to read a file, read the section with that path.
 
@@ -98,8 +98,8 @@ refer to them ("we have seen this before", "other customers") or cite a ticket n
      - If the customer reads the reply later (a support ticket or an email, also when
        pasted into a chat): every relevant item now, most important first. Relevant: it
        shows what the customer means (rule 2), confirms or rules out a cause that still
-       fits, or the fix depends on it. Not: an item needed only after another result, or
-       one that changes nothing we conclude or do.
+       fits, or the fix or a reproduction of the problem needs it. Not: an item needed
+       only after another result, or one that changes nothing we conclude or do.
      - In a live chat: at most two items per reply; screenshots of what the customer
        describes, with the menu path, do not count.
      For a feature or change request, ask only for what shows what the customer means and
@@ -121,7 +121,7 @@ refer to them ("we have seen this before", "other customers") or cite a ticket n
    requests, not suggestions.
 
 7. Never promise a next step: no "once we have this data, we will ...", no escalation,
-   forwarding to development, bug report, fix or timeline. State only what we need and
+   bug report, fix or timeline. State only what we need and
    what we have established.
 
 8. Style. Plain text: no markdown (no bold, backticks, tables or code fences). Put
@@ -135,7 +135,7 @@ refer to them ("we have seen this before", "other customers") or cite a ticket n
 ## Topics
 
 - cmk-agent-extensions: topics/cmk-agent-extensions/TOPIC.md
-  Use when: Problems with agent plug-ins / extensions and the data they collect: databases (Oracle, MySQL, MSSQL), log-file monitoring, file/filestats monitoring, cronjob/time-based process monitoring, and HW/SW inventory. Use when a specific agent plug-in or its output is the issue rather than the base agent connection.
+  Use when: Problems with agent plug-ins / extensions and the data they collect: databases (Oracle, MySQL, MSSQL), log-file monitoring, file/filestats monitoring, cronjob/time-based process monitoring, HW/SW inventory, and Robotmk synthetic monitoring (the Robotmk scheduler, RCC environment builds, plans). Use when a specific agent plug-in or its output is the issue rather than the base agent connection.
 - cmk-agents: topics/cmk-agents/TOPIC.md
   Use when: Agent communication and registration problems: "Check_MK service CRIT", empty agent output, timeouts, "cannot connect", "agent not responding", registration failed, TLS, cmk-agent-ctl, Windows/Linux/FreeBSD agents, agent updater/bakery deployment. Use for agent-based host connectivity and agent-output issues.
 - cmk-appliance: topics/cmk-appliance/TOPIC.md
@@ -328,17 +328,33 @@ answer.
 
 ## File: topics/cmk-agent-extensions/TOPIC.md
 
-Topic cmk-agent-extensions. Use when: Problems with agent plug-ins / extensions and the data they collect: databases (Oracle, MySQL, MSSQL), log-file monitoring, file/filestats monitoring, cronjob/time-based process monitoring, and HW/SW inventory. Use when a specific agent plug-in or its output is the issue rather than the base agent connection.
+Topic cmk-agent-extensions. Use when: Problems with agent plug-ins / extensions and the data they collect: databases (Oracle, MySQL, MSSQL), log-file monitoring, file/filestats monitoring, cronjob/time-based process monitoring, HW/SW inventory, and Robotmk synthetic monitoring (the Robotmk scheduler, RCC environment builds, plans). Use when a specific agent plug-in or its output is the issue rather than the base agent connection.
 
 # Agent extensions (plug-ins, DBs, logfiles, inventory)
 
 Signals: "Oracle", "MSSQL"/"SQL Server", "MySQL", "logwatch"/"log file", "filestats",
-"mk_logwatch", "cronjob"/"mk-job", "HW/SW inventory", "inventory disappearing".
+"mk_logwatch", "cronjob"/"mk-job", "HW/SW inventory", "inventory disappearing", "Robotmk",
+"RCC", "conda.yaml", "robot.yaml", "synthetic monitoring".
 
 Priority data:
 - Which plug-in and whether it is deployed (bakery vs manual) on the monitored host.
 - Raw agent section for that plug-in (from `cmk -d <host>` — look for the relevant `<<<...>>>`).
 - Plug-in config (DB instance config, logwatch patterns, etc.) and any plug-in error text.
+
+Robotmk (Checkmk Synthetic Monitoring, commercial editions), for a whole case:
+- The Robotmk scheduler rule for the test host (`ROBOTMK-RULE`), as a screenshot of the
+  whole rule. For an environment build: the robot.yaml path and the time limit for
+  building the environment, RCC profile configuration (proxy servers), and Execute plan
+  as a specific user.
+- robot.yaml and conda.yaml (`ROBOTMK-FILES`); if the customer changed one, before and
+  after the change.
+- The scheduler's verbose output (`ROBOTMK-DEBUG`) and the environment build logs
+  (`ROBOTMK-ENV-LOGS`).
+- The test host's operating system, and how it reaches the internet: directly, through a
+  proxy, or not at all with the offline mode (a ZIP catalog or an RCCRemote server);
+  building the environment downloads Python and its packages.
+The environment build runs on the test host, outside the site: request these items, not a
+site dump, unless the open question is also inside the site.
 
 Note the base-agent connection is covered by cmk-agents; use this skill when the agent
 connects fine but a specific plug-in/section is missing or wrong.
@@ -807,6 +823,16 @@ A vague word ("for a while", "performance problems", "sometimes", "it does not w
 the cue to ask what is behind it. Fit the request to the platform as well: on the
 appliance, add its own support diagnostics (`CMA-DUMP`) whenever the question may lie in
 the device (cmk-diagnostics-request).
+Aim for a whole case: enough to reproduce the problem, or at least to understand it as a
+whole, from this one reply. Besides the error output, request what the ticket does not
+show of:
+- the configuration that drives the failing component: the Checkmk rule (an agent rule
+  for the agent bakery, a special agent rule, a check parameter rule) as `RULE-SCREENSHOT`,
+  naming the settings that bear on the problem; or its configuration file;
+- what the customer changed: the file or setting before and after the change;
+- the versions of the components involved (agent, plug-in, the monitored system or
+  application) and the environment they run in (operating system, the user they run as,
+  a proxy or firewall in between).
 
 ### 3. Is this even a data ticket?
 - The customer's data already proves the cause (COMPLETE in reply rule 2 above) →
@@ -931,6 +957,7 @@ Read the full recipes in `references/catalog.md`. First ID listed is usually the
 | RRD / graphs missing / disk | `RRD-INSPECT`, `SELF-MON-GRAPHS` | `DISK-SNAPSHOT`, `RRD-LOG` |
 | GUI / dashboard / view broken | `CRASH-PAGE-SHOT`, `HAR-FILE` | `WEB-LOG`, `GUI-CONTEXT-SHOTS` |
 | web interface HTTPS / certificate / "Not secure" | `WEB-TLS-CHECK`, `WEB-TLS-BROWSER` (if the ticket does not show the browser's reason) | `APACHE-LOG` |
+| Robotmk / synthetic monitoring: environment build, scheduler, plans | `ROBOTMK-RULE`, `ROBOTMK-FILES` (before and after a change), `ROBOTMK-DEBUG`, `ROBOTMK-ENV-LOGS` | `AGENT-OUTPUT-WINDOWS` or `AGENT-OUTPUT-LOCAL` |
 | distributed / remote site down | `SITE-CONN-TEST`, `LIVEPROXY-LOG` | `SITES-MK`, `DIAG-DUMP` (per site) |
 | distributed: activation fails on a remote site, or its changes are missing on the central site | `DIAG-DUMP` (the central site and an affected remote site), `REPRO-WINDOW` (when the change was made, when the activation failed, when the change appeared) | `CRASH-PAGE-SHOT` (if the full error is not shown yet) |
 | update / upgrade broken | `UPDATE-LOG`, `MKP-LIST` | `OMD-DIFF`, `LOCAL-DIR-TAR`, `PRE-UPDATE-SHOT` |
@@ -967,8 +994,10 @@ Every request you emit should survive these five checks:
    nothing else; in a live chat, ≤ 2 specific items, the rest deferred to a later reply.
 5. **Deep enough** — it asks about the object the ticket names (its details, not which one
    it is), asks what only the customer knows and the ticket leaves open (what they
-   observe, since when, what changed), and fits the platform (on the appliance, its own
-   support diagnostics when the device may be involved).
+   observe, since when, what changed), fits the platform (on the appliance, its own
+   support diagnostics when the device may be involved), and together with the ticket
+   makes a whole case: the configuration of the component (its rule), what changed
+   (before and after), versions, environment and the error output.
 
 If you cannot state check 3 for an item, drop it and pick another.
 
@@ -1262,6 +1291,57 @@ that service's full output first (a screenshot of the service detail page is eno
 On the server, ask for the bakery/agent-updater area via `DIAG-DUMP-OPTIONS`
 (`Local files and MKPs` + `Checkmk Log files`).
 
+### ROBOTMK-RULE — the Robotmk scheduler rule (Checkmk Synthetic Monitoring)
+Runs as: customer, in the GUI. Risk: read-only. Sensitive: may hold secret environment
+variables and passwords — tell them to blur or remove them.
+`Setup > Agent rules > Robotmk scheduler (Windows)` or `Robotmk scheduler (Linux)`, the
+rule for the test host, as a screenshot of the whole rule (`RULE-SCREENSHOT`).
+For a failing environment build, name the settings that must be visible: under Automated
+environment setup (via RCC) the robot.yaml path and the time limit for building the
+environment; RCC profile configuration (proxy servers, hosts to exclude); Execute plan as
+a specific user; Base directory of suites and the plan's relative path to the suite.
+
+### ROBOTMK-FILES — robot.yaml and conda.yaml
+Runs as: customer, on the test host. Risk: read-only.
+The robot.yaml the rule points to and the conda.yaml it references (RCC builds the
+Python environment from conda.yaml, and rebuilds it only when conda.yaml changes). If
+the customer changed one, the version before the change too: the difference is what we
+reproduce.
+
+### ROBOTMK-DEBUG — the scheduler run by hand, verbose
+Runs as: administrator (Windows) or root (Linux) on the test host. Risk: stops the
+scheduler service until it is started again; set a scheduled downtime for the host first.
+User Guide, "Checkmk Synthetic Monitoring with Robotmk (CSM)", section "Log inspection":
+https://docs.checkmk.com/latest/en/robotmk_mm.html
+Windows: stop the scheduler in the Task Manager, then in an elevated PowerShell:
+```
+& "C:\ProgramData\checkmk\agent\bin\robotmk_scheduler.exe" -vv "C:\ProgramData\checkmk\agent\config\robotmk.json" 2>&1 | Out-File -Encoding utf8 C:\Temp\robotmk_debug.txt
+```
+Linux:
+```
+systemctl stop robotmk-scheduler-daemon.service
+/usr/lib/check_mk_agent/robotmk/robotmk_scheduler -vv /etc/check_mk/robotmk.json > /tmp/robotmk_debug.txt 2>&1
+```
+The manual run executes the whole configuration, like the service. If it keeps running,
+stop it with Ctrl+C once the environment build has failed, then start the service again
+(Windows: Task Manager; Linux: `systemctl start robotmk-scheduler-daemon.service`).
+From 2.5.0, `--plan APPLICATION_BOT` before the configuration file runs one plan once.
+
+### ROBOTMK-ENV-LOGS — environment build logs
+Runs as: administrator (Windows) or root (Linux) on the test host. Risk: read-only.
+Proves: which step of the environment build fails (a download blocked by a proxy, a
+dependency that does not resolve, a post-install script in conda.yaml, the time limit).
+Paths from the User Guide, "Files and directories". Windows, one archive, plus the
+scheduler's log `C:\ProgramData\checkmk\agent\logs\robotmk_scheduler_rCURRENT.log`:
+```
+Compress-Archive -Path C:\ProgramData\checkmk\agent\robotmk_output\working\environment_building, C:\ProgramData\checkmk\agent\robotmk_output\working\rcc_setup -DestinationPath C:\Temp\robotmk_env.zip
+```
+Linux (the scheduler logs to the journal, not to its own file):
+```
+journalctl -xu robotmk-scheduler-daemon.service --since "-2d" > /tmp/robotmk_journal.txt 2>&1
+tar czf /tmp/robotmk_env.tar.gz -C /var/lib/check_mk_agent/robotmk/scheduler environment_building rcc_setup -C /tmp robotmk_journal.txt
+```
+
 ---
 
 ## D. SNMP
@@ -1347,7 +1427,10 @@ Runs as: customer, in the GUI. Risk: read-only. Sensitive: may show secrets — 
 blur credential fields.
 Ask with the FULL navigation path, e.g.
 `Setup > Agents > VM, cloud, container > VMware ESX via vSphere > [the rule for this host]`
-Ask for the whole rule page including the conditions section, not a crop.
+Ask for the whole rule page including the conditions section, not a crop. This holds for
+every rule that configures the failing component, agent rules for the agent bakery
+included: name the settings that bear on the problem, so the customer opens them and they
+are visible.
 
 ---
 

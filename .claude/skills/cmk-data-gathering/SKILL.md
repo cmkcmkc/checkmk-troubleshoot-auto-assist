@@ -89,8 +89,8 @@ refer to them ("we have seen this before", "other customers") or cite a ticket n
      - If the customer reads the reply later (a support ticket or an email, also when
        pasted into a chat): every relevant item now, most important first. Relevant: it
        shows what the customer means (rule 2), confirms or rules out a cause that still
-       fits, or the fix depends on it. Not: an item needed only after another result, or
-       one that changes nothing we conclude or do.
+       fits, or the fix or a reproduction of the problem needs it. Not: an item needed
+       only after another result, or one that changes nothing we conclude or do.
      - In a live chat: at most two items per reply; screenshots of what the customer
        describes, with the menu path, do not count.
      For a feature or change request, ask only for what shows what the customer means and
@@ -112,7 +112,7 @@ refer to them ("we have seen this before", "other customers") or cite a ticket n
    requests, not suggestions.
 
 7. Never promise a next step: no "once we have this data, we will ...", no escalation,
-   forwarding to development, bug report, fix or timeline. State only what we need and
+   bug report, fix or timeline. State only what we need and
    what we have established.
 
 8. Style. Plain text: no markdown (no bold, backticks, tables or code fences). Put
@@ -191,6 +191,16 @@ A vague word ("for a while", "performance problems", "sometimes", "it does not w
 the cue to ask what is behind it. Fit the request to the platform as well: on the
 appliance, add its own support diagnostics (`CMA-DUMP`) whenever the question may lie in
 the device (cmk-diagnostics-request).
+Aim for a whole case: enough to reproduce the problem, or at least to understand it as a
+whole, from this one reply. Besides the error output, request what the ticket does not
+show of:
+- the configuration that drives the failing component: the Checkmk rule (an agent rule
+  for the agent bakery, a special agent rule, a check parameter rule) as `RULE-SCREENSHOT`,
+  naming the settings that bear on the problem; or its configuration file;
+- what the customer changed: the file or setting before and after the change;
+- the versions of the components involved (agent, plug-in, the monitored system or
+  application) and the environment they run in (operating system, the user they run as,
+  a proxy or firewall in between).
 
 ### 3. Is this even a data ticket?
 - The customer's data already proves the cause (COMPLETE in reply rule 2 above) →
@@ -315,6 +325,7 @@ Read the full recipes in `references/catalog.md`. First ID listed is usually the
 | RRD / graphs missing / disk | `RRD-INSPECT`, `SELF-MON-GRAPHS` | `DISK-SNAPSHOT`, `RRD-LOG` |
 | GUI / dashboard / view broken | `CRASH-PAGE-SHOT`, `HAR-FILE` | `WEB-LOG`, `GUI-CONTEXT-SHOTS` |
 | web interface HTTPS / certificate / "Not secure" | `WEB-TLS-CHECK`, `WEB-TLS-BROWSER` (if the ticket does not show the browser's reason) | `APACHE-LOG` |
+| Robotmk / synthetic monitoring: environment build, scheduler, plans | `ROBOTMK-RULE`, `ROBOTMK-FILES` (before and after a change), `ROBOTMK-DEBUG`, `ROBOTMK-ENV-LOGS` | `AGENT-OUTPUT-WINDOWS` or `AGENT-OUTPUT-LOCAL` |
 | distributed / remote site down | `SITE-CONN-TEST`, `LIVEPROXY-LOG` | `SITES-MK`, `DIAG-DUMP` (per site) |
 | distributed: activation fails on a remote site, or its changes are missing on the central site | `DIAG-DUMP` (the central site and an affected remote site), `REPRO-WINDOW` (when the change was made, when the activation failed, when the change appeared) | `CRASH-PAGE-SHOT` (if the full error is not shown yet) |
 | update / upgrade broken | `UPDATE-LOG`, `MKP-LIST` | `OMD-DIFF`, `LOCAL-DIR-TAR`, `PRE-UPDATE-SHOT` |
@@ -351,7 +362,9 @@ Every request you emit should survive these five checks:
    nothing else; in a live chat, ≤ 2 specific items, the rest deferred to a later reply.
 5. **Deep enough** — it asks about the object the ticket names (its details, not which one
    it is), asks what only the customer knows and the ticket leaves open (what they
-   observe, since when, what changed), and fits the platform (on the appliance, its own
-   support diagnostics when the device may be involved).
+   observe, since when, what changed), fits the platform (on the appliance, its own
+   support diagnostics when the device may be involved), and together with the ticket
+   makes a whole case: the configuration of the component (its rule), what changed
+   (before and after), versions, environment and the error output.
 
 If you cannot state check 3 for an item, drop it and pick another.

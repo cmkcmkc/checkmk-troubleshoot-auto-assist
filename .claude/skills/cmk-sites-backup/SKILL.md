@@ -86,8 +86,8 @@ refer to them ("we have seen this before", "other customers") or cite a ticket n
      - If the customer reads the reply later (a support ticket or an email, also when
        pasted into a chat): every relevant item now, most important first. Relevant: it
        shows what the customer means (rule 2), confirms or rules out a cause that still
-       fits, or the fix depends on it. Not: an item needed only after another result, or
-       one that changes nothing we conclude or do.
+       fits, or the fix or a reproduction of the problem needs it. Not: an item needed
+       only after another result, or one that changes nothing we conclude or do.
      - In a live chat: at most two items per reply; screenshots of what the customer
        describes, with the menu path, do not count.
      For a feature or change request, ask only for what shows what the customer means and
@@ -109,7 +109,7 @@ refer to them ("we have seen this before", "other customers") or cite a ticket n
    requests, not suggestions.
 
 7. Never promise a next step: no "once we have this data, we will ...", no escalation,
-   forwarding to development, bug report, fix or timeline. State only what we need and
+   bug report, fix or timeline. State only what we need and
    what we have established.
 
 8. Style. Plain text: no markdown (no bold, backticks, tables or code fences). Put

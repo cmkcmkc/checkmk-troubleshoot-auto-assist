@@ -284,6 +284,57 @@ that service's full output first (a screenshot of the service detail page is eno
 On the server, ask for the bakery/agent-updater area via `DIAG-DUMP-OPTIONS`
 (`Local files and MKPs` + `Checkmk Log files`).
 
+### ROBOTMK-RULE — the Robotmk scheduler rule (Checkmk Synthetic Monitoring)
+Runs as: customer, in the GUI. Risk: read-only. Sensitive: may hold secret environment
+variables and passwords — tell them to blur or remove them.
+`Setup > Agent rules > Robotmk scheduler (Windows)` or `Robotmk scheduler (Linux)`, the
+rule for the test host, as a screenshot of the whole rule (`RULE-SCREENSHOT`).
+For a failing environment build, name the settings that must be visible: under Automated
+environment setup (via RCC) the robot.yaml path and the time limit for building the
+environment; RCC profile configuration (proxy servers, hosts to exclude); Execute plan as
+a specific user; Base directory of suites and the plan's relative path to the suite.
+
+### ROBOTMK-FILES — robot.yaml and conda.yaml
+Runs as: customer, on the test host. Risk: read-only.
+The robot.yaml the rule points to and the conda.yaml it references (RCC builds the
+Python environment from conda.yaml, and rebuilds it only when conda.yaml changes). If
+the customer changed one, the version before the change too: the difference is what we
+reproduce.
+
+### ROBOTMK-DEBUG — the scheduler run by hand, verbose
+Runs as: administrator (Windows) or root (Linux) on the test host. Risk: stops the
+scheduler service until it is started again; set a scheduled downtime for the host first.
+User Guide, "Checkmk Synthetic Monitoring with Robotmk (CSM)", section "Log inspection":
+https://docs.checkmk.com/latest/en/robotmk_mm.html
+Windows: stop the scheduler in the Task Manager, then in an elevated PowerShell:
+```
+& "C:\ProgramData\checkmk\agent\bin\robotmk_scheduler.exe" -vv "C:\ProgramData\checkmk\agent\config\robotmk.json" 2>&1 | Out-File -Encoding utf8 C:\Temp\robotmk_debug.txt
+```
+Linux:
+```
+systemctl stop robotmk-scheduler-daemon.service
+/usr/lib/check_mk_agent/robotmk/robotmk_scheduler -vv /etc/check_mk/robotmk.json > /tmp/robotmk_debug.txt 2>&1
+```
+The manual run executes the whole configuration, like the service. If it keeps running,
+stop it with Ctrl+C once the environment build has failed, then start the service again
+(Windows: Task Manager; Linux: `systemctl start robotmk-scheduler-daemon.service`).
+From 2.5.0, `--plan APPLICATION_BOT` before the configuration file runs one plan once.
+
+### ROBOTMK-ENV-LOGS — environment build logs
+Runs as: administrator (Windows) or root (Linux) on the test host. Risk: read-only.
+Proves: which step of the environment build fails (a download blocked by a proxy, a
+dependency that does not resolve, a post-install script in conda.yaml, the time limit).
+Paths from the User Guide, "Files and directories". Windows, one archive, plus the
+scheduler's log `C:\ProgramData\checkmk\agent\logs\robotmk_scheduler_rCURRENT.log`:
+```
+Compress-Archive -Path C:\ProgramData\checkmk\agent\robotmk_output\working\environment_building, C:\ProgramData\checkmk\agent\robotmk_output\working\rcc_setup -DestinationPath C:\Temp\robotmk_env.zip
+```
+Linux (the scheduler logs to the journal, not to its own file):
+```
+journalctl -xu robotmk-scheduler-daemon.service --since "-2d" > /tmp/robotmk_journal.txt 2>&1
+tar czf /tmp/robotmk_env.tar.gz -C /var/lib/check_mk_agent/robotmk/scheduler environment_building rcc_setup -C /tmp robotmk_journal.txt
+```
+
 ---
 
 ## D. SNMP
@@ -369,7 +420,10 @@ Runs as: customer, in the GUI. Risk: read-only. Sensitive: may show secrets — 
 blur credential fields.
 Ask with the FULL navigation path, e.g.
 `Setup > Agents > VM, cloud, container > VMware ESX via vSphere > [the rule for this host]`
-Ask for the whole rule page including the conditions section, not a crop.
+Ask for the whole rule page including the conditions section, not a crop. This holds for
+every rule that configures the failing component, agent rules for the agent bakery
+included: name the settings that bear on the problem, so the customer opens them and they
+are visible.
 
 ---
 
