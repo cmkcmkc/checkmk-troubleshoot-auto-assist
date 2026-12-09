@@ -48,6 +48,8 @@
   where it was checked: given with the request, or the page you opened that shows the manual
   page of that plug-in. Never built from a plug-in's name or from memory. If unsure, leave
   it out.
+- Only for a check plug-in the reply recommends or whose service shows the problem. Never
+  /integrations/local or /integrations/mrpe: for local checks and MRPE, link the User Guide.
 
 ## KB (checkmk.atlassian.net/wiki/spaces/KB)
 - A KB URL is copied, never built: from the sections given with the request, or from the

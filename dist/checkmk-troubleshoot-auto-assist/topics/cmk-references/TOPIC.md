@@ -89,8 +89,13 @@ Cite a catalog page only if it is highly relevant, which means one of these:
 Anything less (a plug-in for another vendor's device, one that only shares a word, the
 catalog's index): no catalog link. Judge a plug-in by what it monitors, not by whether the
 request already shows how it will reach that (a host, a port, an agent): the reply asks for
-that. Prefer a plug-in built for the purpose to the page on running one's own scripts
-(local checks).
+that. Prefer a plug-in built for the purpose to running one's own scripts.
+
+Where the User Guide documents a topic, link the User Guide, not a catalog page. This holds
+for running one's own scripts: never cite the catalog pages "local" (local checks) or "mrpe"
+(MRPE). For local checks, the User Guide's page is
+https://docs.checkmk.com/latest/en/localchecks.html ; for MRPE, the sections on MRPE in the
+pages on the Linux and Windows agents.
 
 Where a catalog link comes from:
 - Catalog pages given with the request (an automation may add them with links it has

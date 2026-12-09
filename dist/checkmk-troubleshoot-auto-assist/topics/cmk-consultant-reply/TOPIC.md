@@ -163,8 +163,8 @@ threshold only as a source names it.
 - When such a check exists, custom code (a local check, an own check plug-in, a script) is
   not our recommendation: do not write it for the customer (no script, output line or
   threshold syntax). If the customer asks about it, add one sentence saying it is not
-  needed here, with its docs link (for local checks, a link you have to the User Guide's
-  page on local checks or to a section of it); nothing more.
+  needed here, with its link in the User Guide (for local checks:
+  https://docs.checkmk.com/latest/en/localchecks.html), not a catalog page; nothing more.
 - Only when the catalog and the docs show no check for X are the docs on local checks or on
   writing check plug-ins the way: cite them.
 

@@ -72,6 +72,8 @@ Live only, no local list: see "Check plug-ins catalog" in SKILL.md.
 - Cite it only if the page opened as the manual page of the plug-in you name; a name that
   does not exist shows "Page Not Found". Never guess a name from the technology (for
   example /integrations/azure does not exist).
+- Never the pages "local" (local checks) or "mrpe" (MRPE): the User Guide documents them, so
+  link the User Guide instead.
 - Without web access, and without pages given with the request: name the plug-in in words
   and give no catalog link.
 

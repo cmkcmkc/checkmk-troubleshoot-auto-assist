@@ -1,6 +1,6 @@
 # Checkmk troubleshoot-auto-assist
 
-Version 70d560572064 (content hash). Generated from https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist; edit the skills there, not this file.
+Version e5116ed03894 (content hash). Generated from https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist; edit the skills there, not this file.
 
 This is the whole checkmk-troubleshoot-auto-assist skill in one file, for apps that cannot import a skill. Its instructions come first. Every file of the skill follows under a heading "File: <path>"; where the instructions say to read a file, read the section with that path.
 
@@ -692,8 +692,8 @@ threshold only as a source names it.
 - When such a check exists, custom code (a local check, an own check plug-in, a script) is
   not our recommendation: do not write it for the customer (no script, output line or
   threshold syntax). If the customer asks about it, add one sentence saying it is not
-  needed here, with its docs link (for local checks, a link you have to the User Guide's
-  page on local checks or to a section of it); nothing more.
+  needed here, with its link in the User Guide (for local checks:
+  https://docs.checkmk.com/latest/en/localchecks.html), not a catalog page; nothing more.
 - Only when the catalog and the docs show no check for X are the docs on local checks or on
   writing check plug-ins the way: cite them.
 
@@ -2610,8 +2610,13 @@ Cite a catalog page only if it is highly relevant, which means one of these:
 Anything less (a plug-in for another vendor's device, one that only shares a word, the
 catalog's index): no catalog link. Judge a plug-in by what it monitors, not by whether the
 request already shows how it will reach that (a host, a port, an agent): the reply asks for
-that. Prefer a plug-in built for the purpose to the page on running one's own scripts
-(local checks).
+that. Prefer a plug-in built for the purpose to running one's own scripts.
+
+Where the User Guide documents a topic, link the User Guide, not a catalog page. This holds
+for running one's own scripts: never cite the catalog pages "local" (local checks) or "mrpe"
+(MRPE). For local checks, the User Guide's page is
+https://docs.checkmk.com/latest/en/localchecks.html ; for MRPE, the sections on MRPE in the
+pages on the Linux and Windows agents.
 
 Where a catalog link comes from:
 - Catalog pages given with the request (an automation may add them with links it has
@@ -2859,6 +2864,8 @@ Live only, no local list: see "Check plug-ins catalog" in SKILL.md.
 - Cite it only if the page opened as the manual page of the plug-in you name; a name that
   does not exist shows "Page Not Found". Never guess a name from the technology (for
   example /integrations/azure does not exist).
+- Never the pages "local" (local checks) or "mrpe" (MRPE): the User Guide documents them, so
+  link the User Guide instead.
 - Without web access, and without pages given with the request: name the plug-in in words
   and give no catalog link.
 
@@ -2947,6 +2954,8 @@ Live only, no local list: see "Check plug-ins catalog" in SKILL.md.
   where it was checked: given with the request, or the page you opened that shows the manual
   page of that plug-in. Never built from a plug-in's name or from memory. If unsure, leave
   it out.
+- Only for a check plug-in the reply recommends or whose service shows the problem. Never
+  /integrations/local or /integrations/mrpe: for local checks and MRPE, link the User Guide.
 
 ## KB (checkmk.atlassian.net/wiki/spaces/KB)
 - A KB URL is copied, never built: from the sections given with the request, or from the
