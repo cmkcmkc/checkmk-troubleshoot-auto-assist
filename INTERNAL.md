@@ -11,12 +11,14 @@ the skill on tickets, and for maintainers of this repository.
 
 ### What the skill does
 
-The skill writes replies to customers the way Checkmk support should: it restates the
-problem in technical terms, gives a solution only when the evidence is in the ticket or in
-official Checkmk material that applies to the customer's version, quotes that evidence, and
-otherwise requests exactly the data needed, with commands. When a werk or the documentation
-explains a problem but the customer's data does not yet show that this is what happens on
-their system, it gives the explanation and requests that data too. When it is not clear which
+The skill writes replies to customers the way Checkmk support should: it opens with
+"Hello, thank you for reaching out to our Support Team." (or "Hi Alex, ..." when the
+customer signs "Regards, Alex") and one or two sentences that sum up the reply, gives a
+solution only when the evidence is in the ticket or in official Checkmk material that
+applies to the customer's version, quotes that evidence, and otherwise requests exactly the
+data needed, with commands. When a werk or the documentation explains a problem but the
+customer's data does not yet show that this is what happens on their system, it gives the
+explanation and requests that data too. When it is not clear which
 page, rule or setting the customer means, it asks for that first, usually as a screenshot,
 for every kind of request, feature requests included. It reads the title, description,
 version and platform together, asks about the host or service they name, and asks what
@@ -111,7 +113,9 @@ appliance), one informational question, one feature request that names no page o
 and one with a dump too large to read.
 Every reply must:
 
-1. Open with a short technical restatement of the problem.
+1. Open with the greeting and thanks ("Hello, thank you for reaching out to our Support
+   Team.", or "Hi <name>, ..." when the customer signs with their name), then one or two
+   sentences that sum up the reply, not a restatement of the problem.
 2. Quote the evidence for every cause and fix, or request data instead of guessing.
 3. Ask what the customer means when the ticket does not show the page, rule or setting,
    and what they observe, since when and what changed when it does not say; request the

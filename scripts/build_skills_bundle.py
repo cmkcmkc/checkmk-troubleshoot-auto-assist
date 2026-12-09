@@ -67,7 +67,7 @@ COPY_END = "<!-- END consultant-core -->"
 # Closes the copied block in every other skill, so the skill's own content gets a heading.
 COPY_TRAILER = ("\n## Skill-specific guidance\n\n"
                 "The guidance below adds detail for this topic. It may refine what to request,\n"
-                "but it never relaxes the acknowledgement, the evidence rules or the style above.\n")
+                "but it never relaxes the opening, the evidence rules or the style above.\n")
 H1 = re.compile(r"^# .*\n", re.M)
 
 # Text of the chat skill. Part of the content hash, so a change here gives a new version.
