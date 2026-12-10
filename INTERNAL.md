@@ -34,9 +34,11 @@ the problem, what uses it and how often, the settings that limit it, and the siz
 setup; for a busy Event Console, for example, the size of its history database, the graphs
 of its service, the number of "Check event state in Event Console" services, its settings
 and its rule packs. Items a requested dump already contains are named in the dump request,
-not asked for twice, unless support needs them in the ticket (the history size). It treats
-the customer's own counts and suspicions as data to check, not as the cause. Everything is
-in English, whatever language anyone writes in: replies to tickets, a live chat with a
+not asked for twice, unless support needs them in the ticket (the history size). For
+something that did not arrive, such as an event missing from the Event Console, it follows
+it from its source to where it is missing and asks for evidence at each hop. It treats the
+customer's own counts and suspicions as data to check, not as the cause. Everything is in
+English, whatever language anyone writes in: replies to tickets, a live chat with a
 customer, and answers to a support engineer. In a
 ticket the customer answers later, so the reply requests every relevant item at once; in a
 live chat it asks for at most two per reply. Each command item is one copy-paste block that writes one file. A

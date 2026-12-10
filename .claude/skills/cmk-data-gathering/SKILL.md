@@ -209,7 +209,13 @@ show of:
   holds (its database, history or queue), its own performance graphs over a day with the
   problem, what uses it and how often (checks, rules, users, sites), the settings that
   limit it, and the size of the setup (hosts, services, sites, and which of them share a
-  server). The topic skill names these items for its component.
+  server). The topic skill names these items for its component;
+- for something that did not arrive (an event, a notification, a log message, data from a
+  host), and above all when it arrives for some hosts or times but not for others: each
+  hop from its source to where it is missing, with evidence that it passed or not: the
+  source has it, the sender read and sent it, the forwarding took it, the receiver got and
+  kept it, and the logs of that time. Compare an affected case with one that works. The
+  topic skill names the hops of its component.
 
 ### 3. Is this even a data ticket?
 - The customer's data already proves the cause (COMPLETE in reply rule 2 above) →
@@ -328,6 +334,7 @@ Read the full recipes in `references/catalog.md`. First ID listed is usually the
 | notifications | `NOTIFY-LOG-FULL`, `NOTIFY-ANALYSE` | `MKNOTIFYD-LOG`, `NOTIFY-SPOOL` |
 | event console / traps / syslog | `EC-LOG-DEBUG`, `EC-TEST-EVENT` | `EC-STATS`, `SITE-LOG-TAR` |
 | event console busy: errors on its status socket, slow event views, many events | `EC-SIZE`, `EC-STATS`, `EC-CHECKS`, `EC-SETTINGS` | `PROC-FDS`, `SITE-LOG-TAR`, `DIAG-DUMP` (per site) |
+| events missing from the event console for some hosts or times | `EC-HISTORY`, `EC-FORWARDING`, `EC-SIMULATE`, `WIN-EVENT-CHECK`, `AGENT-WIN-STATE` | `EC-RULEPACK`, `EC-LOG-DEBUG`, `LOG-ROTATED`, `DIAG-DUMP` |
 | crash / traceback / red error page | `CRASH-REPORT`, `CRASH-PAGE-SHOT` | `WEB-LOG`, `DIAG-DUMP-OPTIONS` |
 | performance: slow GUI | `HAR-FILE`, `WEB-LOG` | `SELF-MON-GRAPHS`, `PROC-SNAPSHOT`, `LIVESTATUS-STATUS` |
 | performance: core / high CPU / helpers | `SELF-MON-GRAPHS`, `PROC-SNAPSHOT` | `IO-SNAPSHOT`, `LIVESTATUS-STATUS`, `DIAG-DUMP-OPTIONS` |

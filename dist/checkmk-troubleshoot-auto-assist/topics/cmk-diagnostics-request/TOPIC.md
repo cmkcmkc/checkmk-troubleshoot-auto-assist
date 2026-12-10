@@ -125,7 +125,9 @@ asks for:
 - Log files of medium and low sensitivity in var/log, for example web.log, cmc.log,
   dcd.log, notify.log, mknotifyd.log, mkeventd.log, liveproxyd.log and liveproxyd.state,
   alerts.log, security.log, rrdcached.log, apache/error_log, update.log and the
-  agent-receiver logs. Not apache/access_log.
+  agent-receiver logs. Not apache/access_log. Only files ending in .log, .1 or .state:
+  each log and its first rotation, so about one to two days of a log the site rotates
+  daily, such as mkeventd.log. For an older problem: `LOG-ROTATED` in the catalog.
 - Configuration files of medium and low sensitivity: etc/check_mk *.mk and *.conf.
 - Performance Graphs of Checkmk Server (commercial editions): 25 hours and 35 days.
 - Component specific: Business Intelligence, CMC (core files and cmcdump), Licensing.

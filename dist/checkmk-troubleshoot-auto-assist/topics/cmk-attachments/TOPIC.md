@@ -65,6 +65,14 @@ crash report. If found: acknowledge and analyze; do not request another. See cmk
 - Log files: scan for ERROR, WARN, traceback, timeout patterns.
 - Agent output: check section headers (`<<<...>>>`), version info, plugin output.
 - SNMP walks: verify OID trees are complete; check for truncation.
+- An exported event or record (a Windows event as text or XML, a JSON object): read every
+  field, not only the message, and say what each one that bears on the problem shows: its
+  record number, its time in UTC next to the local time, its level, its codes. A field can
+  contradict the customer's words: a Windows Event ID 41 with BugcheckCode 0, all
+  BugcheckParameters 0x0 and PowerButtonTimestamp 0 records no stop error, which Microsoft
+  lists for an interrupted power supply (as when the host of a VM fails), even if the
+  customer calls it a blue screen (Microsoft Learn, "Event ID 41 The system has rebooted
+  without cleanly shutting down first").
 
 ## Archives and partial content
 - A crash report (`Checkmk_Crash*.tar.gz`) contains `crash.info`, a JSON file with the

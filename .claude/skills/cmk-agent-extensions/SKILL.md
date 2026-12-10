@@ -133,6 +133,11 @@ Priority data:
 - Which plug-in and whether it is deployed (bakery vs manual) on the monitored host.
 - Raw agent section for that plug-in (from `cmk -d <host>` — look for the relevant `<<<...>>>`).
 - Plug-in config (DB instance config, logwatch patterns, etc.) and any plug-in error text.
+- Windows event log or log file messages that never arrived, in logwatch or in the Event
+  Console: the agent's state with the position up to which it has sent
+  (`AGENT-WIN-STATE`, `LOGWATCH-STATE`) and the event on the host (`WIN-EVENT-CHECK`); the
+  hops and hypotheses are in cmk-event-console, "Events that do not show in the Event
+  Console". Never `cmk -d` for such a host: the fetch takes the new messages.
 
 Robotmk (Checkmk Synthetic Monitoring, commercial editions), for a whole case:
 - The Robotmk scheduler rule for the test host (`ROBOTMK-RULE`), as a screenshot of the

@@ -80,6 +80,19 @@ tar czf /tmp/site-logs-$(date +%F).tar.gz -C ~ var/log
 ```
 Ask for the dump's error message too when the dump itself failed.
 
+### LOG-ROTATED — site logs older than the dump holds
+Runs as: site user. Risk: read-only.
+Proves: what a component logged at a time the dump no longer covers.
+A default dump takes only log files ending in `.log`, `.1` or `.state`: each log and its
+first rotation. The site rotates its logs daily by default; `mkeventd.log` moves to
+`~/var/log/mkeventd/` and is compressed from the second rotation on, so a dump holds about
+its last one to two days (Checkmk source). Check that the log in an attached dump reaches
+back to the problem; for an older time, ask for the rotated files:
+```
+tar czf /tmp/mkeventd-logs.tar.gz -C ~/var/log mkeventd.log mkeventd
+```
+For another log, use its name and rotation directory as the dump's file list shows them.
+
 ### SYSTEM-JOURNAL — OS-level service failure
 Runs as: root on the Checkmk server. Risk: read-only.
 Proves: site start failures, OOM kills, systemd unit errors — invisible from inside the site.
@@ -149,6 +162,11 @@ CRIT/UNKNOWN):
 cmk --debug -vvn myhost123
 ```
 `-d` = raw agent output, no processing. `-vvn` = fetch + check, verbose, no core submission.
+Not for a host whose agent sends log files or Windows event logs to logwatch or the Event
+Console: a fetch from the Checkmk server takes the new messages, which then reach neither
+(User Guide, monitoring_logfiles.html: the "Retention period" of the agent rule "Text log
+files" prevents this for log files, werk 14451). For such a host, take the agent output on
+the host itself (`AGENT-OUTPUT-WINDOWS`, `AGENT-OUTPUT-LOCAL`).
 
 ### SPECIAL-AGENT-CMD — how the host is actually fetched
 Runs as: site user. Risk: read-only.
@@ -255,6 +273,31 @@ Runs as: customer on the Windows host. Risk: read-only.
 Path: `C:\ProgramData\checkmk\agent\log\` — `check_mk.log` is the live one.
 Ask them to zip the whole `log` directory; services involved: `check_mk_agent`,
 `cmk-agent-ctl-daemon`.
+
+### AGENT-WIN-STATE — what the Windows agent has read and sent
+Runs as: customer on the Windows host. Risk: read-only.
+Proves: for each event log, the number of the last record the agent has sent, and what the
+agent logged around the time. The agent keeps that number in state files `eventstate*.txt`
+(one line `<log>|<record number>` per event log; one file per caller, so a test run on the
+host does not change the Checkmk server's file) and sends only records with a higher
+number. Without a stored number (a new caller, or a file left empty or damaged), it starts
+at the end of the log and sends no older record (Checkmk source, Windows agent). The zip
+keeps the files' times.
+```
+Compress-Archive -Path C:\ProgramData\checkmk\agent\log, C:\ProgramData\checkmk\agent\state -DestinationPath C:\Temp\checkmk-agent-log-state.zip
+```
+Not the whole agent directory: it holds the agent controller's registration with its keys
+(`registered_connections.json`).
+
+### WIN-EVENT-CHECK — is the event in the Windows event log
+Runs as: elevated PowerShell on the Windows host. Risk: read-only.
+Proves: that the event exists on the host, with its time and record number, and which
+records came before and after it (record numbers next to `AGENT-WIN-STATE`).
+```
+Get-WinEvent -FilterHashtable @{LogName='System'; Id=41} -MaxEvents 5 | Format-List TimeCreated, Id, RecordId, ProviderName, LevelDisplayName | Out-File -Encoding utf8 C:\Temp\event-check.txt
+Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=[datetime]'YYYY-MM-DD HH:MM'; EndTime=[datetime]'YYYY-MM-DD HH:MM'} | Sort-Object RecordId | Format-Table -AutoSize TimeCreated, RecordId, Id, ProviderName | Out-File -Encoding utf8 -Width 300 C:\Temp\event-window.txt
+```
+Fill in the log, the event ID and a window around the problem in the host's local time.
 
 ### AGENT-PLUGIN-MANUAL — run one plug-in by hand
 Runs as: root on the monitored host. Risk: read-only (for read-only plug-ins).
@@ -480,12 +523,18 @@ Anything in `deferred/` or `corrupted/` names the failing step directly. `backlo
 
 ## G. Event Console
 
-### EC-LOG-DEBUG — why a rule did not match
-Runs as: customer (setting) + site user (file). Risk: writes (very verbose — revert after).
-1. `Setup > Events > Event Console > Settings` → `Debug rule execution` = on
-2. Reproduce, note the timestamp
-3. Collect `~/var/log/mkeventd.log`
-4. Turn the setting off again
+### EC-LOG-DEBUG — what the Event Console received and why no rule matched
+Runs as: customer (settings) + site user (files). Risk: writes (very verbose: only for the
+reproduction, then revert).
+Ask first whether the customer can reproduce the problem, for example on a test host.
+1. `Setup > Events > Event Console > Settings`: `Debug rule execution` = on; `Log level` >
+   `Processing of incoming events` = `Debug`; to see whether a message arrived at all,
+   `Syslog-like message logging` = on (every incoming message goes to the directory
+   `~/var/mkeventd/messages/`).
+2. Reproduce, note the date, time and timezone.
+3. Collect `~/var/log/mkeventd.log` and, with message logging, `~/var/mkeventd/messages/`.
+4. Turn the settings off again: "Debug rule execution" "should never be used in productive
+   operation" (its help text).
 
 ### EC-TEST-EVENT — inject a known message
 Runs as: site user (pipe) or from the sending host (syslog). Risk: writes (creates an event).
@@ -497,8 +546,57 @@ From another host over syslog:
 ```
 echo '<78>test message from support' | nc -w 0 -u CHECKMK_SERVER 514
 ```
-Also available: the rule-pack simulator in `Setup > Events > Event Console > [rule pack]`,
-which tests matching against a sample message without creating an event.
+Also available: the rule-pack simulator (`EC-SIMULATE`), which tests matching against a
+sample message without creating an event.
+
+### EC-SIMULATE — would the rules match this message
+Runs as: customer, in the GUI. Risk: read-only with `Try out`; `Generate event` creates an
+event.
+Proves: which rule matches the message exactly as the Event Console receives it, for the
+affected host and site, independent of the sender.
+`Setup > Events > Event Console > [rule pack]`, section `Event simulator`: the message as
+`Message text` (copy it from the details of the same event of a host where it arrived,
+`EC-HISTORY`), the affected host as `Host lookup element`, the receiving site under
+`Simulate for site`, then `Try out`: a screenshot of the whole window with the result.
+The Windows agent writes each event as `<qualifiers>.<event ID> <source> <message>` after
+the time (Checkmk source), so event 41 of Microsoft-Windows-Kernel-Power reads
+`0.41 Microsoft-Windows-Kernel-Power ...` when its qualifiers are 0.
+
+### EC-HISTORY — what the Event Console recorded for a host
+Runs as: customer, in the GUI. Risk: read-only.
+Proves: which events the Event Console created from the host around the time, with their
+text, host name and application as it received them.
+`Monitor > Event Console > Recent event history`, filtered to the host and to a time range
+that includes the problem (the view shows the last 24 hours by default): a screenshot of
+the whole window. For comparison the same for a host where the event arrived, with the
+details of that event. Messages that no rule turned into an event are discarded and not
+logged (User Guide, ec.html): for those, `EC-LOG-DEBUG`.
+User Guide: ec.html, "How the archive functions".
+
+### EC-FORWARDING — agent messages on their way to the Event Console
+Runs as: customer, in the GUI. Risk: read-only.
+Proves: whether the site forwards the host's log messages, to which Event Console, and
+whether forwarding failed at that time.
+- A screenshot of the rule `Logwatch Event Console Forwarding` that applies to the host
+  (search for its name in the Setup menu), with its conditions and forwarding method.
+- The host's service `Log Forwarding`: a screenshot, and its graph and service history
+  over the time of the problem. The service exists only after a service discovery since
+  the rule was saved. It is WARN on "Spooled N messages", CRIT on "Dropped N messages" and
+  on "Failed to forward messages (...). Lost N messages.", and graphs the messages it
+  forwarded per check (Checkmk source).
+User Guide: ec.html, "Monitoring log files": remote sites without their own Event Console
+forward to the central site over syslog, UDP by default.
+
+### EC-RULEPACK — the rule pack as a file
+Runs as: customer, in the GUI (commercial editions). Risk: writes: the rule pack becomes
+part of an extension package on the site, and its ID and title can no longer be changed
+while it is exported.
+Proves: every rule of the pack with all its settings, which screenshots show only in part.
+1. `Setup > Events > Event Console`: on the rule pack, the icon `Make this rule pack
+   available in the Extension Packages module`.
+2. `Setup > Maintenance > Extension packages > Create package`: include the rule pack.
+3. Download the package from that page and attach it.
+Offer it as the alternative to screenshots of each rule (`RULE-SCREENSHOT`).
 
 ### EC-STATS — throughput and load over time
 Runs as: customer, in the GUI. Risk: read-only.
@@ -515,13 +613,14 @@ User Guide: ec.html, "Measuring the performance" and "Measuring performance over
 
 ### EC-SIZE — how much the Event Console holds
 Runs as: site user. Risk: read-only.
-Proves: the size of the event history and of the current events, which the Event Console
-reads, rewrites and cleans up while it works.
+Proves: the size of the event history (its folder and its database file) and of the
+current events, which the Event Console reads, rewrites and cleans up while it works.
 ```
-du -sh ~/var/mkeventd/history ~/var/mkeventd/status
+du -sh ~/var/mkeventd/history ~/var/mkeventd/history/history.sqlite ~/var/mkeventd/status
 ```
+Before Checkmk 2.4, leave out `history.sqlite`: the history is then only text files.
 Ask for it also when you request a dump: the dump's file_size list has the size of each
-file, but support needs the two totals in the ticket.
+file, but support needs these sizes in the ticket.
 From Checkmk 2.4 on, the history is one SQLite database, `history.sqlite` (werks 17756 and
 18206); before 2.4, one text file per day. User Guide, ec.html "The count of current
 events": a status file over about 50 MB, or more than about 5,000 current events, slows the

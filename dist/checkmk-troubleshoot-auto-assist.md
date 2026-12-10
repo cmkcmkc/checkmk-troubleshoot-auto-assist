@@ -1,6 +1,6 @@
 # Checkmk troubleshoot-auto-assist
 
-Version f260e1e71d9c (content hash). Generated from https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist; edit the skills there, not this file.
+Version 5e5915dfbfb6 (content hash). Generated from https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist; edit the skills there, not this file.
 
 This is the whole checkmk-troubleshoot-auto-assist skill in one file, for apps that cannot import a skill. Its instructions come first. Every file of the skill follows under a heading "File: <path>"; where the instructions say to read a file, read the section with that path.
 
@@ -148,7 +148,7 @@ this before", "other customers") or cite a ticket number.
 - cmk-distributed: topics/cmk-distributed/TOPIC.md
   Use when: Distributed-monitoring problems: remote/slave sites not connecting, "Cannot connect to remote site", livestatus proxy issues, replication/sync failures, distributed activation, changes made on a remote site that the central site does not show or cannot activate, and the Checkmk Relay (2.5+, Ultimate). Use for multi-site setups.
 - cmk-event-console: topics/cmk-event-console/TOPIC.md
-  Use when: Event Console (EC) and alert-handler problems: syslog/SNMP-trap events not appearing, EC rules not matching, event states, alert handlers not firing, mkeventd errors, and a busy or slow Event Console (errors on its status socket, slow event views, a large event history). Use for Setup > Events > Event Console and alert handlers.
+  Use when: Event Console (EC) and alert-handler problems: syslog, SNMP-trap or agent-forwarded events (Windows event log, log files) not appearing, for all or only some hosts, EC rules not matching, event states, alert handlers not firing, mkeventd errors, and a busy or slow Event Console (errors on its status socket, slow event views, a large event history). Use for Setup > Events > Event Console and alert handlers.
 - cmk-gui-dashboards: topics/cmk-gui-dashboards/TOPIC.md
   Use when: Web UI, views, dashboards, graphing and metrics problems: broken/blank dashboards, missing or wrong graphs, custom view issues, metric/perfdata not plotting, GUI rendering errors (that are not crashes). Use for Monitor/Customize UI and graphing.
 - cmk-hosts-services-rules: topics/cmk-hosts-services-rules/TOPIC.md
@@ -339,6 +339,11 @@ Priority data:
 - Which plug-in and whether it is deployed (bakery vs manual) on the monitored host.
 - Raw agent section for that plug-in (from `cmk -d <host>` — look for the relevant `<<<...>>>`).
 - Plug-in config (DB instance config, logwatch patterns, etc.) and any plug-in error text.
+- Windows event log or log file messages that never arrived, in logwatch or in the Event
+  Console: the agent's state with the position up to which it has sent
+  (`AGENT-WIN-STATE`, `LOGWATCH-STATE`) and the event on the host (`WIN-EVENT-CHECK`); the
+  hops and hypotheses are in cmk-event-console, "Events that do not show in the Event
+  Console". Never `cmk -d` for such a host: the fetch takes the new messages.
 
 Robotmk (Checkmk Synthetic Monitoring, commercial editions), for a whole case:
 - The Robotmk scheduler rule for the test host (`ROBOTMK-RULE`), as a screenshot of the
@@ -369,7 +374,7 @@ Topic cmk-agents. Use when: Agent communication and registration problems: "Chec
 Signals: "Check_MK service CRIT", "empty agent output", "timeout", "cannot connect",
 "agent not responding", "registration failed", "TLS".
 
-Priority data (pick the most relevant, max 2 + dump):
+Priority data:
 - Agent output: `cmk -d <hostname>` (site user) or GUI: Monitor > host > Check_MK service
   hamburger > Download agent output.
 - Agent controller status: `cmk-agent-ctl status` (on the monitored host).
@@ -378,7 +383,9 @@ Priority data (pick the most relevant, max 2 + dump):
 - Raw agent: Linux `sudo cmk-agent-ctl dump` (or legacy `check_mk_agent`);
   Windows `"C:\Program Files (x86)\checkmk\service\check_mk_agent.exe" test`.
 - Agent log (plugin/updater issues): Linux `/var/lib/cmk-agent/log/cmk-agent-ctl.log`;
-  Windows `C:\ProgramData\checkmk\agent\log\cmk-agent-ctl.log` — or compress the agent dir.
+  Windows `C:\ProgramData\checkmk\agent\log\cmk-agent-ctl.log`, or the zipped `log`
+  directory (`AGENT-WIN-LOGS`); never the whole agent directory, which holds the
+  registration's keys.
 
 How to instruct (Linux, >= 2.1):
   On the Checkmk server, as site user:
@@ -479,6 +486,14 @@ crash report. If found: acknowledge and analyze; do not request another. See cmk
 - Log files: scan for ERROR, WARN, traceback, timeout patterns.
 - Agent output: check section headers (`<<<...>>>`), version info, plugin output.
 - SNMP walks: verify OID trees are complete; check for truncation.
+- An exported event or record (a Windows event as text or XML, a JSON object): read every
+  field, not only the message, and say what each one that bears on the problem shows: its
+  record number, its time in UTC next to the local time, its level, its codes. A field can
+  contradict the customer's words: a Windows Event ID 41 with BugcheckCode 0, all
+  BugcheckParameters 0x0 and PowerButtonTimestamp 0 records no stop error, which Microsoft
+  lists for an interrupted power supply (as when the host of a VM fails), even if the
+  customer calls it a blue screen (Microsoft Learn, "Event ID 41 The system has rebooted
+  without cleanly shutting down first").
 
 ## Archives and partial content
 - A crash report (`Checkmk_Crash*.tar.gz`) contains `crash.info`, a JSON file with the
@@ -902,7 +917,13 @@ show of:
   holds (its database, history or queue), its own performance graphs over a day with the
   problem, what uses it and how often (checks, rules, users, sites), the settings that
   limit it, and the size of the setup (hosts, services, sites, and which of them share a
-  server). The topic skill names these items for its component.
+  server). The topic skill names these items for its component;
+- for something that did not arrive (an event, a notification, a log message, data from a
+  host), and above all when it arrives for some hosts or times but not for others: each
+  hop from its source to where it is missing, with evidence that it passed or not: the
+  source has it, the sender read and sent it, the forwarding took it, the receiver got and
+  kept it, and the logs of that time. Compare an affected case with one that works. The
+  topic skill names the hops of its component.
 
 ### 3. Is this even a data ticket?
 - The customer's data already proves the cause (COMPLETE in reply rule 2 above) →
@@ -1021,6 +1042,7 @@ Read the full recipes in `references/catalog.md`. First ID listed is usually the
 | notifications | `NOTIFY-LOG-FULL`, `NOTIFY-ANALYSE` | `MKNOTIFYD-LOG`, `NOTIFY-SPOOL` |
 | event console / traps / syslog | `EC-LOG-DEBUG`, `EC-TEST-EVENT` | `EC-STATS`, `SITE-LOG-TAR` |
 | event console busy: errors on its status socket, slow event views, many events | `EC-SIZE`, `EC-STATS`, `EC-CHECKS`, `EC-SETTINGS` | `PROC-FDS`, `SITE-LOG-TAR`, `DIAG-DUMP` (per site) |
+| events missing from the event console for some hosts or times | `EC-HISTORY`, `EC-FORWARDING`, `EC-SIMULATE`, `WIN-EVENT-CHECK`, `AGENT-WIN-STATE` | `EC-RULEPACK`, `EC-LOG-DEBUG`, `LOG-ROTATED`, `DIAG-DUMP` |
 | crash / traceback / red error page | `CRASH-REPORT`, `CRASH-PAGE-SHOT` | `WEB-LOG`, `DIAG-DUMP-OPTIONS` |
 | performance: slow GUI | `HAR-FILE`, `WEB-LOG` | `SELF-MON-GRAPHS`, `PROC-SNAPSHOT`, `LIVESTATUS-STATUS` |
 | performance: core / high CPU / helpers | `SELF-MON-GRAPHS`, `PROC-SNAPSHOT` | `IO-SNAPSHOT`, `LIVESTATUS-STATUS`, `DIAG-DUMP-OPTIONS` |
@@ -1158,6 +1180,19 @@ tar czf /tmp/site-logs-$(date +%F).tar.gz -C ~ var/log
 ```
 Ask for the dump's error message too when the dump itself failed.
 
+### LOG-ROTATED — site logs older than the dump holds
+Runs as: site user. Risk: read-only.
+Proves: what a component logged at a time the dump no longer covers.
+A default dump takes only log files ending in `.log`, `.1` or `.state`: each log and its
+first rotation. The site rotates its logs daily by default; `mkeventd.log` moves to
+`~/var/log/mkeventd/` and is compressed from the second rotation on, so a dump holds about
+its last one to two days (Checkmk source). Check that the log in an attached dump reaches
+back to the problem; for an older time, ask for the rotated files:
+```
+tar czf /tmp/mkeventd-logs.tar.gz -C ~/var/log mkeventd.log mkeventd
+```
+For another log, use its name and rotation directory as the dump's file list shows them.
+
 ### SYSTEM-JOURNAL — OS-level service failure
 Runs as: root on the Checkmk server. Risk: read-only.
 Proves: site start failures, OOM kills, systemd unit errors — invisible from inside the site.
@@ -1227,6 +1262,11 @@ CRIT/UNKNOWN):
 cmk --debug -vvn myhost123
 ```
 `-d` = raw agent output, no processing. `-vvn` = fetch + check, verbose, no core submission.
+Not for a host whose agent sends log files or Windows event logs to logwatch or the Event
+Console: a fetch from the Checkmk server takes the new messages, which then reach neither
+(User Guide, monitoring_logfiles.html: the "Retention period" of the agent rule "Text log
+files" prevents this for log files, werk 14451). For such a host, take the agent output on
+the host itself (`AGENT-OUTPUT-WINDOWS`, `AGENT-OUTPUT-LOCAL`).
 
 ### SPECIAL-AGENT-CMD — how the host is actually fetched
 Runs as: site user. Risk: read-only.
@@ -1333,6 +1373,31 @@ Runs as: customer on the Windows host. Risk: read-only.
 Path: `C:\ProgramData\checkmk\agent\log\` — `check_mk.log` is the live one.
 Ask them to zip the whole `log` directory; services involved: `check_mk_agent`,
 `cmk-agent-ctl-daemon`.
+
+### AGENT-WIN-STATE — what the Windows agent has read and sent
+Runs as: customer on the Windows host. Risk: read-only.
+Proves: for each event log, the number of the last record the agent has sent, and what the
+agent logged around the time. The agent keeps that number in state files `eventstate*.txt`
+(one line `<log>|<record number>` per event log; one file per caller, so a test run on the
+host does not change the Checkmk server's file) and sends only records with a higher
+number. Without a stored number (a new caller, or a file left empty or damaged), it starts
+at the end of the log and sends no older record (Checkmk source, Windows agent). The zip
+keeps the files' times.
+```
+Compress-Archive -Path C:\ProgramData\checkmk\agent\log, C:\ProgramData\checkmk\agent\state -DestinationPath C:\Temp\checkmk-agent-log-state.zip
+```
+Not the whole agent directory: it holds the agent controller's registration with its keys
+(`registered_connections.json`).
+
+### WIN-EVENT-CHECK — is the event in the Windows event log
+Runs as: elevated PowerShell on the Windows host. Risk: read-only.
+Proves: that the event exists on the host, with its time and record number, and which
+records came before and after it (record numbers next to `AGENT-WIN-STATE`).
+```
+Get-WinEvent -FilterHashtable @{LogName='System'; Id=41} -MaxEvents 5 | Format-List TimeCreated, Id, RecordId, ProviderName, LevelDisplayName | Out-File -Encoding utf8 C:\Temp\event-check.txt
+Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=[datetime]'YYYY-MM-DD HH:MM'; EndTime=[datetime]'YYYY-MM-DD HH:MM'} | Sort-Object RecordId | Format-Table -AutoSize TimeCreated, RecordId, Id, ProviderName | Out-File -Encoding utf8 -Width 300 C:\Temp\event-window.txt
+```
+Fill in the log, the event ID and a window around the problem in the host's local time.
 
 ### AGENT-PLUGIN-MANUAL — run one plug-in by hand
 Runs as: root on the monitored host. Risk: read-only (for read-only plug-ins).
@@ -1558,12 +1623,18 @@ Anything in `deferred/` or `corrupted/` names the failing step directly. `backlo
 
 ## G. Event Console
 
-### EC-LOG-DEBUG — why a rule did not match
-Runs as: customer (setting) + site user (file). Risk: writes (very verbose — revert after).
-1. `Setup > Events > Event Console > Settings` → `Debug rule execution` = on
-2. Reproduce, note the timestamp
-3. Collect `~/var/log/mkeventd.log`
-4. Turn the setting off again
+### EC-LOG-DEBUG — what the Event Console received and why no rule matched
+Runs as: customer (settings) + site user (files). Risk: writes (very verbose: only for the
+reproduction, then revert).
+Ask first whether the customer can reproduce the problem, for example on a test host.
+1. `Setup > Events > Event Console > Settings`: `Debug rule execution` = on; `Log level` >
+   `Processing of incoming events` = `Debug`; to see whether a message arrived at all,
+   `Syslog-like message logging` = on (every incoming message goes to the directory
+   `~/var/mkeventd/messages/`).
+2. Reproduce, note the date, time and timezone.
+3. Collect `~/var/log/mkeventd.log` and, with message logging, `~/var/mkeventd/messages/`.
+4. Turn the settings off again: "Debug rule execution" "should never be used in productive
+   operation" (its help text).
 
 ### EC-TEST-EVENT — inject a known message
 Runs as: site user (pipe) or from the sending host (syslog). Risk: writes (creates an event).
@@ -1575,8 +1646,57 @@ From another host over syslog:
 ```
 echo '<78>test message from support' | nc -w 0 -u CHECKMK_SERVER 514
 ```
-Also available: the rule-pack simulator in `Setup > Events > Event Console > [rule pack]`,
-which tests matching against a sample message without creating an event.
+Also available: the rule-pack simulator (`EC-SIMULATE`), which tests matching against a
+sample message without creating an event.
+
+### EC-SIMULATE — would the rules match this message
+Runs as: customer, in the GUI. Risk: read-only with `Try out`; `Generate event` creates an
+event.
+Proves: which rule matches the message exactly as the Event Console receives it, for the
+affected host and site, independent of the sender.
+`Setup > Events > Event Console > [rule pack]`, section `Event simulator`: the message as
+`Message text` (copy it from the details of the same event of a host where it arrived,
+`EC-HISTORY`), the affected host as `Host lookup element`, the receiving site under
+`Simulate for site`, then `Try out`: a screenshot of the whole window with the result.
+The Windows agent writes each event as `<qualifiers>.<event ID> <source> <message>` after
+the time (Checkmk source), so event 41 of Microsoft-Windows-Kernel-Power reads
+`0.41 Microsoft-Windows-Kernel-Power ...` when its qualifiers are 0.
+
+### EC-HISTORY — what the Event Console recorded for a host
+Runs as: customer, in the GUI. Risk: read-only.
+Proves: which events the Event Console created from the host around the time, with their
+text, host name and application as it received them.
+`Monitor > Event Console > Recent event history`, filtered to the host and to a time range
+that includes the problem (the view shows the last 24 hours by default): a screenshot of
+the whole window. For comparison the same for a host where the event arrived, with the
+details of that event. Messages that no rule turned into an event are discarded and not
+logged (User Guide, ec.html): for those, `EC-LOG-DEBUG`.
+User Guide: ec.html, "How the archive functions".
+
+### EC-FORWARDING — agent messages on their way to the Event Console
+Runs as: customer, in the GUI. Risk: read-only.
+Proves: whether the site forwards the host's log messages, to which Event Console, and
+whether forwarding failed at that time.
+- A screenshot of the rule `Logwatch Event Console Forwarding` that applies to the host
+  (search for its name in the Setup menu), with its conditions and forwarding method.
+- The host's service `Log Forwarding`: a screenshot, and its graph and service history
+  over the time of the problem. The service exists only after a service discovery since
+  the rule was saved. It is WARN on "Spooled N messages", CRIT on "Dropped N messages" and
+  on "Failed to forward messages (...). Lost N messages.", and graphs the messages it
+  forwarded per check (Checkmk source).
+User Guide: ec.html, "Monitoring log files": remote sites without their own Event Console
+forward to the central site over syslog, UDP by default.
+
+### EC-RULEPACK — the rule pack as a file
+Runs as: customer, in the GUI (commercial editions). Risk: writes: the rule pack becomes
+part of an extension package on the site, and its ID and title can no longer be changed
+while it is exported.
+Proves: every rule of the pack with all its settings, which screenshots show only in part.
+1. `Setup > Events > Event Console`: on the rule pack, the icon `Make this rule pack
+   available in the Extension Packages module`.
+2. `Setup > Maintenance > Extension packages > Create package`: include the rule pack.
+3. Download the package from that page and attach it.
+Offer it as the alternative to screenshots of each rule (`RULE-SCREENSHOT`).
 
 ### EC-STATS — throughput and load over time
 Runs as: customer, in the GUI. Risk: read-only.
@@ -1593,13 +1713,14 @@ User Guide: ec.html, "Measuring the performance" and "Measuring performance over
 
 ### EC-SIZE — how much the Event Console holds
 Runs as: site user. Risk: read-only.
-Proves: the size of the event history and of the current events, which the Event Console
-reads, rewrites and cleans up while it works.
+Proves: the size of the event history (its folder and its database file) and of the
+current events, which the Event Console reads, rewrites and cleans up while it works.
 ```
-du -sh ~/var/mkeventd/history ~/var/mkeventd/status
+du -sh ~/var/mkeventd/history ~/var/mkeventd/history/history.sqlite ~/var/mkeventd/status
 ```
+Before Checkmk 2.4, leave out `history.sqlite`: the history is then only text files.
 Ask for it also when you request a dump: the dump's file_size list has the size of each
-file, but support needs the two totals in the ticket.
+file, but support needs these sizes in the ticket.
 From Checkmk 2.4 on, the history is one SQLite database, `history.sqlite` (werks 17756 and
 18206); before 2.4, one text file per day. User Guide, ec.html "The count of current
 events": a status file over about 50 MB, or more than about 5,000 current events, slows the
@@ -2435,7 +2556,9 @@ asks for:
 - Log files of medium and low sensitivity in var/log, for example web.log, cmc.log,
   dcd.log, notify.log, mknotifyd.log, mkeventd.log, liveproxyd.log and liveproxyd.state,
   alerts.log, security.log, rrdcached.log, apache/error_log, update.log and the
-  agent-receiver logs. Not apache/access_log.
+  agent-receiver logs. Not apache/access_log. Only files ending in .log, .1 or .state:
+  each log and its first rotation, so about one to two days of a log the site rotates
+  daily, such as mkeventd.log. For an older problem: `LOG-ROTATED` in the catalog.
 - Configuration files of medium and low sensitivity: etc/check_mk *.mk and *.conf.
 - Performance Graphs of Checkmk Server (commercial editions): 25 hours and 35 days.
 - Component specific: Business Intelligence, CMC (core files and cmcdump), Licensing.
@@ -2499,7 +2622,7 @@ For Relay-specific setups link the relay doc (2.5+, Ultimate only).
 
 ## File: topics/cmk-event-console/TOPIC.md
 
-Topic cmk-event-console. Use when: Event Console (EC) and alert-handler problems: syslog/SNMP-trap events not appearing, EC rules not matching, event states, alert handlers not firing, mkeventd errors, and a busy or slow Event Console (errors on its status socket, slow event views, a large event history). Use for Setup > Events > Event Console and alert handlers.
+Topic cmk-event-console. Use when: Event Console (EC) and alert-handler problems: syslog, SNMP-trap or agent-forwarded events (Windows event log, log files) not appearing, for all or only some hosts, EC rules not matching, event states, alert handlers not firing, mkeventd errors, and a busy or slow Event Console (errors on its status socket, slow event views, a large event history). Use for Setup > Events > Event Console and alert handlers.
 
 # Event Console & alert handlers
 
@@ -2515,6 +2638,71 @@ Priority data:
 Hypotheses to test: rule ordering / "stop processing" flags, expected regex vs actual message
 text, and mkeventd not running. Name one to the customer only when the rule screenshot,
 mkeventd.log or the actual message text shows it.
+
+## Events that do not show in the Event Console
+
+Signals: an event the customer expected (a Windows event ID, a log line, a trap, a syslog
+message) is missing for some hosts or at some times, while the same rule matches for others
+(the hits of the rule show that it matches elsewhere).
+
+A whole case here follows the message from its source to the Event Console, with evidence
+for each hop. The message can be lost at any hop, so no item below waits for the result of
+another: all of them are relevant now (reply rule 5). Request each as its own numbered
+item, all in one reply, also when you request a dump, and leave none out:
+1. The source: the event on the affected hosts, with its time and record number, and the
+   records around it (`WIN-EVENT-CHECK`).
+2. The sender's log and state: the agent's log and state folders (`AGENT-WIN-STATE`; log
+   files: `LOGWATCH-STATE`). For syslog and SNMP traps: the target and protocol set on the
+   device.
+3. The sender's output: the agent output taken on the host (`AGENT-OUTPUT-WINDOWS`), never
+   a fetch from the Checkmk server (`cmk -d`), which takes the new messages away from the
+   forwarding.
+4. The forwarding: whether the messages go through the rule "Logwatch Event Console
+   Forwarding", as a screenshot of the rule and whether it applies to the host, and the
+   host's service "Log Forwarding" at that time (`EC-FORWARDING`).
+5. The site, as a question: are the hosts monitored by the central site or a remote site,
+   and which site's Event Console gets their events?
+6. The receiver: what that Event Console recorded for the host at that time, next to a host
+   where the event arrived (`EC-HISTORY`).
+7. The rule: a screenshot of the rule with its conditions and its counting, timing and
+   rewriting settings, and in the same item the alternative of the whole rule pack as an
+   MKP (`EC-RULEPACK`).
+8. The simulator: its result for the message exactly as the Event Console receives it
+   (`EC-SIMULATE`).
+9. A reproduction, as a question: can the problem be reproduced, for example on a test
+   host, while the Event Console logs in debug mode (`EC-LOG-DEBUG`)?
+With the dump request, say that a dump holds only about the last one to two days of
+mkeventd.log, and give the command for the rotated files (`LOG-ROTATED`) for the case that
+the dump no longer covers the time of the problem.
+
+Say in the reply what the customer's own evidence shows, field by field (cmk-attachments):
+an exported event's record number, its time in UTC and local time, its level and codes. A
+Windows Event ID 41 with BugcheckCode 0 and all parameters 0x0 records no stop error on
+that machine, which Microsoft lists for an interrupted power supply (for a VM: its host
+failed), even if the customer calls it a blue screen; a hard power-off is when the
+hypothesis on record numbers below can apply. Compare a host where the event arrived with
+one where it did not.
+
+Hypotheses to test, never to state without the data:
+- The agent did not send it: its settings leave out the log or the level; or the event's
+  record number was not higher than the position the agent had stored. The Windows agent
+  stores, per event log and caller, the number of the last record it has sent and sends
+  only records with a higher number (`AGENT-WIN-STATE`). If Windows loses its last records
+  in a hard power-off, the records written at the next start, such as Event ID 41, can get
+  numbers the agent already counts as sent. Without a stored position (a new caller, or a
+  state file a power-off left empty or damaged), the agent starts at the end of the log, so
+  the records written before its first run, such as Event ID 41 at the start, are never
+  sent. The test: the record numbers before and after the restart (`WIN-EVENT-CHECK`) and
+  the state files with their times (`AGENT-WIN-STATE`), next to what the Event Console got
+  from the host before and after it (`EC-HISTORY`).
+- The forwarding did not apply or failed: no "Log Forwarding" service on the host (the rule
+  takes effect after a service discovery), or "Spooled", "Dropped" or "Failed to forward"
+  in it at that time; syslog over UDP to another site.
+- The Event Console received it, but no rule turned it into an event: the text, host name
+  or application differ from what the rule expects, an earlier rule matched first, or its
+  counting or timing settings held it back.
+Windows writes Event ID 41 at the next start, not at the failure (Microsoft Learn, "Event
+ID 41 The system has rebooted without cleanly shutting down first").
 
 ## A busy Event Console: errors on status queries, slow event views
 
