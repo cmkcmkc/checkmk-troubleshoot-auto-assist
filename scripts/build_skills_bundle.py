@@ -99,10 +99,9 @@ TOPICS_HEADING = "## Topics"
 TOPIC_ENTRY = "- {name}: {path}\n  Use when: {description}"
 TOPIC_FILES = "\n  Files: {files}"
 TOPIC_HEADER = "Topic {name}. Use when: {description}"
-SYSTEM_PROMPT_LINE = ("Your Checkmk knowledge is the skill {name}, as skill files or as the "
-                      "single file {name}.md: follow its instructions and read the topics that "
-                      "match the request. The reply rules below apply to every reply and take "
-                      "precedence.")
+SYSTEM_PROMPT_LINE = ("Your Checkmk knowledge is the skill {name} (skill files or the single "
+                      "file {name}.md): follow it and read the topics that match the request. "
+                      "The reply rules below take precedence.")
 TEMPLATES = [TITLE, VERSION_LINE, SINGLE_FILE_INTRO, HOW_TO, ALWAYS_LINE, ALWAYS_FILES,
              NOT_INCLUDED, TOPICS_HEADING, TOPIC_ENTRY, TOPIC_FILES, TOPIC_HEADER,
              SYSTEM_PROMPT_LINE]

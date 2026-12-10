@@ -91,6 +91,18 @@ support diagnostics (`CMA-DUMP`), separate from a site's dump: request it, with 
 dump or alone, whenever the question may lie in the device (resources, firmware,
 operating system, network, cluster, backup), and always for a performance problem.
 
+**Checkmk Cloud (SaaS)** — the customer has no command line and no access to the site
+directory (https://docs.checkmk.com/saas/en/cce.html, "Restrictions"): never ask for a
+site command or a file from the site; ask for GUI data only (screenshots with the menu
+path, the GUI's own views and analyses). The support diagnostics dump is made in
+the GUI (Setup > Maintenance > Support diagnostics) and is needed in Checkmk Cloud too:
+link https://docs.checkmk.com/saas/en/support_diagnostics.html, never the /latest/ page.
+Creating and deleting users, site management, backups and licenses are done in the admin
+panel, not in the Checkmk interface, and Checkmk Cloud uses Amazon Cognito as its identity
+provider (cce.html, "Functions implemented differently"). For anything else that differs
+from self-hosted Checkmk and that no Cloud source covers, hand off (rule 6) rather than
+apply what self-hosted Checkmk does.
+
 **Distributed setup** — say explicitly WHICH site each command runs on. Central-site output
 for a remote-site problem is a wasted round trip. Fetching/agent artefacts come from the
 site that actually monitors the host.

@@ -154,6 +154,10 @@ waits"):
 For several sites, write "a support diagnostics dump of each of these sites: the central
 site CENTRAL and the remote site REMOTE", and say what in each bears on the problem.
 
+For a Checkmk Cloud (SaaS) customer, the guide is
+https://docs.checkmk.com/saas/en/support_diagnostics.html: it describes the dump in
+Checkmk Cloud, which has one site and no command line.
+
 ## Reproduction steps
 Ask "How can we reproduce this?" only when the problem is intermittent or ambiguous, not
 when the error is clearly described or is a known KB topic.

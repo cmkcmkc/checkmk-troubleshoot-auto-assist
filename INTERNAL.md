@@ -45,7 +45,12 @@ also lists plug-ins of the version in development, the reply says that the custo
 version has a plug-in only with evidence, and otherwise points to Setup > Services > Catalog
 of check plug-ins in their own Checkmk. It never mentions past tickets, other customers
 or ticket numbers, writes no internal remarks into the reply, and never invents a URL,
-command, path or werk number. The same skill text is used in chat and in the ticket automation.
+command, path or werk number. When no source answers part of the request (whether something
+is supported, how it works on the customer's product, which data would show the cause), it
+does not guess: it writes no reply and hands the request to a support engineer, with each
+part answered or marked unknown, the evidence it found and a draft reply for what it can
+answer. In a chat that hand-off goes to you, and a customer is told plainly what it cannot
+answer. The same skill text is used in chat and in the ticket automation.
 
 ### In a chat
 
@@ -74,7 +79,7 @@ these skills, loaded from this repository at a tag. What you see on a ticket:
 |---|---|
 | A public comment | The reply, posted for the customer. Label `taa-replied-publicly` |
 | An internal comment with the reply | The automation is set to post replies internally (test mode, or by choice): review it and send it yourself. Label `taa-needs-agent` |
-| No reply, label `taa-needs-agent` | The model handed off, or the reply failed a check (a link that was not checked, a link to Checkmk's source code, another ticket number, a promised next step, ...). The internal note says why under *Reply* |
+| No reply, label `taa-needs-agent` | The model handed off, or the reply failed a check (a link that was not checked, a link to Checkmk's source code, another ticket number, a promised next step, ...). The internal note says why under *Reply*. After a hand-off it gives, under *Hand-off*, each part of the request answered or unknown, the evidence and a draft reply; after a failed check, the reply that was not posted, under *Draft reply* |
 | Labels `taa-replied-publicly` and `taa-needs-agent` | The reply was posted, but a support diagnostics dump was too large to read: review the dump |
 | Label `taa-skills-<hash>` | The skills version that wrote the reply (see *Trace a reply to its skills*) |
 | An internal comment starting `[taa-internal-comment]` | The internal note: what did not reach the model or was cut, and why |
