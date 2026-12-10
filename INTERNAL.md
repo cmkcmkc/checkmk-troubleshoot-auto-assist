@@ -27,10 +27,10 @@ only the customer knows when the ticket leaves it open: what exactly they observ
 then. It aims for a whole case that support could reproduce, or at least understand as a
 whole: besides the error output, the rule or file that configures the failing component
 (an agent bakery rule, for example), what the customer changed (before and after), the
-versions and the environment. Replies to tickets are in English, whatever language the
-customer writes in; a live chat stays in the person's language. In a ticket the customer answers
-later, so the reply requests every relevant item at once; in a live chat it asks for at
-most two per reply. Each command item is one copy-paste block that writes one file. A
+versions and the environment. Everything is in English, whatever language anyone writes
+in: replies to tickets, a live chat with a customer, and answers to a support engineer. In a
+ticket the customer answers later, so the reply requests every relevant item at once; in a
+live chat it asks for at most two per reply. Each command item is one copy-paste block that writes one file. A
 support diagnostics dump comes on top for problems that are, or may be, inside the Checkmk
 site, in a distributed setup from the central site and at least one affected remote site;
 not for feature requests, nor for problems outside the site, such as the HTTPS certificate

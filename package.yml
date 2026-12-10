@@ -41,6 +41,6 @@ chat_intake: chat/INTAKE.md
 # not into the bundle: an automation states its own situation.
 chat_note: >-
   The person you talk to is a Checkmk customer, or a Checkmk support engineer who pasted a
-  customer's ticket: then "the customer" in the reply rules below is the ticket's author;
-  write the reply to them in English, ready to send, and answer the engineer's own
-  questions directly.
+  customer's ticket: then "the customer" in the reply rules below is the ticket's author.
+  Write the reply to them, ready to send, and answer the engineer's own questions directly:
+  all in English, whatever language anyone writes in.
