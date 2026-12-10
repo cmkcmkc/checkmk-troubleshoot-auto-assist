@@ -108,6 +108,22 @@ uptime
 ```
 Always pair with the exact timestamp + timezone (see `REPRO-WINDOW`).
 
+### PROC-FDS — open files of one process
+Runs as: root on the Checkmk server. Risk: read-only. Replace SITE, and cmc with the
+process in question.
+Proves: how many files the process holds open now, and its own limit.
+```
+ls /proc/$(pgrep -o -u SITE -x cmc)/fd | wc -l
+grep 'open files' /proc/$(pgrep -o -u SITE -x cmc)/limits
+```
+For the Event Console, put its process ID in place of `$(pgrep ...)`: it is in
+`/omd/sites/SITE/tmp/run/mkeventd/pid`.
+A count from lsof without `-p` is not this number: lsof lists every open file once per
+thread of a process, plus its memory-mapped files, so for a process with many threads, such
+as cmc, its line count is many times the number of open files. Never quote it as one. The
+system-wide maximum (the FDs line in htop, /proc/sys/fs/file-max) is not the process's
+limit.
+
 ### IO-SNAPSHOT — disk saturation
 Runs as: root on the Checkmk server, during the problem. Risk: read-only.
 Proves: RRD/IO bottleneck vs CPU bottleneck.
@@ -484,10 +500,60 @@ echo '<78>test message from support' | nc -w 0 -u CHECKMK_SERVER 514
 Also available: the rule-pack simulator in `Setup > Events > Event Console > [rule pack]`,
 which tests matching against a sample message without creating an event.
 
-### EC-STATS — throughput and bottlenecks
+### EC-STATS — throughput and load over time
 Runs as: customer, in the GUI. Risk: read-only.
-Add the `Event Console Performance` sidebar snap-in and screenshot it: messages/s, rule
-evaluations, events created/s, processing time per message.
+Proves: how busy the Event Console is, and whether it was busier when the problem occurred.
+- Screenshots of the graphs of the service `OMD <site> Event Console` (on the Checkmk
+  server's own host) over a day that contains the problem: incoming and dropped messages,
+  client connects, average request response time, current events, rule efficiency.
+- A screenshot of the sidebar snap-in `Event console performance` while the problem occurs:
+  received messages, client connects, time per client request, processing time per
+  message, overflows (averages over about the last minute).
+Ask for both, also when you request a dump: the snap-in shows only the last minute, the
+graphs show the day.
+User Guide: ec.html, "Measuring the performance" and "Measuring performance over time".
+
+### EC-SIZE — how much the Event Console holds
+Runs as: site user. Risk: read-only.
+Proves: the size of the event history and of the current events, which the Event Console
+reads, rewrites and cleans up while it works.
+```
+du -sh ~/var/mkeventd/history ~/var/mkeventd/status
+```
+Ask for it also when you request a dump: the dump's file_size list has the size of each
+file, but support needs the two totals in the ticket.
+From Checkmk 2.4 on, the history is one SQLite database, `history.sqlite` (werks 17756 and
+18206); before 2.4, one text file per day. User Guide, ec.html "The count of current
+events": a status file over about 50 MB, or more than about 5,000 current events, slows the
+Event Console down.
+
+### EC-CHECKS — what reads the Event Console
+Runs as: site user (the count) and customer (GUI). Risk: read-only.
+Proves: how many connections the Event Console gets from checks: each service of the rule
+set `Check event state in Event Console` (named `Events` or `Events <item>`) connects to it
+on every check.
+```
+lq "GET services\nFilter: check_command ~ mkevents\nStats: state >= 0"
+```
+Add a screenshot of that rule set with its rules (search for its name in the Setup menu),
+the check interval of these services if it was changed, and how many people work in the
+Event Console views at the same time.
+
+### EC-SETTINGS — the Event Console's settings and rule packs
+Runs as: site user (settings), customer in the GUI (rule packs). Risk: read-only.
+Proves: which settings of the Event Console differ from the defaults, among them the limits
+on current events, the history lifetime and housekeeping, the queue of the status socket
+and the log levels; and how many rules each message may pass.
+```
+cat ~/etc/check_mk/mkeventd.d/wato/global.mk
+```
+A default dump contains this file (configuration files of medium sensitivity): when you
+request a dump, name it in the dump item instead of asking for it. The rules file,
+~/etc/check_mk/mkeventd.d/wato/rules.mk, is of high sensitivity and not in a default dump:
+ask for a screenshot of Setup > Events > Event Console (the page "Event Console rule
+packs"), whose table shows the number of rules and the hits of each rule pack.
+User Guide, ec.html "Files and directories": global.mk holds the global settings of the
+Event Console, rules.mk the rule packs and rules.
 
 ---
 

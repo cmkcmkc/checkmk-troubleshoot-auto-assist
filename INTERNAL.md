@@ -27,8 +27,17 @@ only the customer knows when the ticket leaves it open: what exactly they observ
 then. It aims for a whole case that support could reproduce, or at least understand as a
 whole: besides the error output, the rule or file that configures the failing component
 (an agent bakery rule, for example), what the customer changed (before and after), the
-versions and the environment. Everything is in English, whatever language anyone writes
-in: replies to tickets, a live chat with a customer, and answers to a support engineer. In a
+versions and the environment. For a problem that depends on load or size (errors in busy
+hours, slowness, connections between components that fail), it also asks for what rebuilds
+that load: how much data the component holds, its own performance graphs over a day with
+the problem, what uses it and how often, the settings that limit it, and the size of the
+setup; for a busy Event Console, for example, the size of its history database, the graphs
+of its service, the number of "Check event state in Event Console" services, its settings
+and its rule packs. Items a requested dump already contains are named in the dump request,
+not asked for twice, unless support needs them in the ticket (the history size). It treats
+the customer's own counts and suspicions as data to check, not as the cause. Everything is
+in English, whatever language anyone writes in: replies to tickets, a live chat with a
+customer, and answers to a support engineer. In a
 ticket the customer answers later, so the reply requests every relevant item at once; in a
 live chat it asks for at most two per reply. Each command item is one copy-paste block that writes one file. A
 support diagnostics dump comes on top for problems that are, or may be, inside the Checkmk

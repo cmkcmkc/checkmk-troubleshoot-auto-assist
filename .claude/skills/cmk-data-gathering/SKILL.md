@@ -163,6 +163,9 @@ Scan, in this order, and write down what each yields:
   different files; a default GUI dump nests the latest crash report of each type.
 - what each image shows: names, values, dates, present and missing items (cmk-attachments).
 - `description` — customers often paste agent output, tracebacks or config inline.
+- the customer's own analysis (their counts, commands and suspicions): data to check, not a
+  finding. Quote it as theirs, never as the cause, and request the measurement that
+  settles it (open files counted with lsof are not open files: `PROC-FDS`).
 - earlier messages in the thread — on a follow-up, every artifact already asked for is
   spent. **Never re-ask for a recipe ID already requested, even if the customer
   ignored it** — instead reference the earlier ask once ("we still need the SNMP walk
@@ -199,7 +202,14 @@ show of:
 - what the customer changed: the file or setting before and after the change;
 - the versions of the components involved (agent, plug-in, the monitored system or
   application) and the environment they run in (operating system, the user they run as,
-  a proxy or firewall in between).
+  a proxy or firewall in between);
+- for a problem that depends on load or size (errors that come and go, more often in busy
+  hours or with more users, slowness, timeouts, connections between components that fail):
+  what support needs to rebuild that load, not only the error: how much data the component
+  holds (its database, history or queue), its own performance graphs over a day with the
+  problem, what uses it and how often (checks, rules, users, sites), the settings that
+  limit it, and the size of the setup (hosts, services, sites, and which of them share a
+  server). The topic skill names these items for its component.
 
 ### 3. Is this even a data ticket?
 - The customer's data already proves the cause (COMPLETE in reply rule 2 above) →
@@ -317,6 +327,7 @@ Read the full recipes in `references/catalog.md`. First ID listed is usually the
 | DCD / dynamic host management | `DCD-LOG`, `PIGGYBACK-DATA` | `HOST-CONFIG-DUMP` |
 | notifications | `NOTIFY-LOG-FULL`, `NOTIFY-ANALYSE` | `MKNOTIFYD-LOG`, `NOTIFY-SPOOL` |
 | event console / traps / syslog | `EC-LOG-DEBUG`, `EC-TEST-EVENT` | `EC-STATS`, `SITE-LOG-TAR` |
+| event console busy: errors on its status socket, slow event views, many events | `EC-SIZE`, `EC-STATS`, `EC-CHECKS`, `EC-SETTINGS` | `PROC-FDS`, `SITE-LOG-TAR`, `DIAG-DUMP` (per site) |
 | crash / traceback / red error page | `CRASH-REPORT`, `CRASH-PAGE-SHOT` | `WEB-LOG`, `DIAG-DUMP-OPTIONS` |
 | performance: slow GUI | `HAR-FILE`, `WEB-LOG` | `SELF-MON-GRAPHS`, `PROC-SNAPSHOT`, `LIVESTATUS-STATUS` |
 | performance: core / high CPU / helpers | `SELF-MON-GRAPHS`, `PROC-SNAPSHOT` | `IO-SNAPSHOT`, `LIVESTATUS-STATUS`, `DIAG-DUMP-OPTIONS` |

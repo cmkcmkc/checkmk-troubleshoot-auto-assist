@@ -1,6 +1,6 @@
 # Checkmk troubleshoot-auto-assist
 
-Version 50c07b81efdb (content hash). Generated from https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist; edit the skills there, not this file.
+Version f260e1e71d9c (content hash). Generated from https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist; edit the skills there, not this file.
 
 This is the whole checkmk-troubleshoot-auto-assist skill in one file, for apps that cannot import a skill. Its instructions come first. Every file of the skill follows under a heading "File: <path>"; where the instructions say to read a file, read the section with that path.
 
@@ -148,7 +148,7 @@ this before", "other customers") or cite a ticket number.
 - cmk-distributed: topics/cmk-distributed/TOPIC.md
   Use when: Distributed-monitoring problems: remote/slave sites not connecting, "Cannot connect to remote site", livestatus proxy issues, replication/sync failures, distributed activation, changes made on a remote site that the central site does not show or cannot activate, and the Checkmk Relay (2.5+, Ultimate). Use for multi-site setups.
 - cmk-event-console: topics/cmk-event-console/TOPIC.md
-  Use when: Event Console (EC) and alert-handler problems: syslog/SNMP-trap events not appearing, EC rules not matching, event states, alert handlers not firing, mkeventd errors. Use for Setup > Events > Event Console and alert handlers.
+  Use when: Event Console (EC) and alert-handler problems: syslog/SNMP-trap events not appearing, EC rules not matching, event states, alert handlers not firing, mkeventd errors, and a busy or slow Event Console (errors on its status socket, slow event views, a large event history). Use for Setup > Events > Event Console and alert handlers.
 - cmk-gui-dashboards: topics/cmk-gui-dashboards/TOPIC.md
   Use when: Web UI, views, dashboards, graphing and metrics problems: broken/blank dashboards, missing or wrong graphs, custom view issues, metric/perfdata not plotting, GUI rendering errors (that are not crashes). Use for Monitor/Customize UI and graphing.
 - cmk-hosts-services-rules: topics/cmk-hosts-services-rules/TOPIC.md
@@ -856,6 +856,9 @@ Scan, in this order, and write down what each yields:
   different files; a default GUI dump nests the latest crash report of each type.
 - what each image shows: names, values, dates, present and missing items (cmk-attachments).
 - `description` — customers often paste agent output, tracebacks or config inline.
+- the customer's own analysis (their counts, commands and suspicions): data to check, not a
+  finding. Quote it as theirs, never as the cause, and request the measurement that
+  settles it (open files counted with lsof are not open files: `PROC-FDS`).
 - earlier messages in the thread — on a follow-up, every artifact already asked for is
   spent. **Never re-ask for a recipe ID already requested, even if the customer
   ignored it** — instead reference the earlier ask once ("we still need the SNMP walk
@@ -892,7 +895,14 @@ show of:
 - what the customer changed: the file or setting before and after the change;
 - the versions of the components involved (agent, plug-in, the monitored system or
   application) and the environment they run in (operating system, the user they run as,
-  a proxy or firewall in between).
+  a proxy or firewall in between);
+- for a problem that depends on load or size (errors that come and go, more often in busy
+  hours or with more users, slowness, timeouts, connections between components that fail):
+  what support needs to rebuild that load, not only the error: how much data the component
+  holds (its database, history or queue), its own performance graphs over a day with the
+  problem, what uses it and how often (checks, rules, users, sites), the settings that
+  limit it, and the size of the setup (hosts, services, sites, and which of them share a
+  server). The topic skill names these items for its component.
 
 ### 3. Is this even a data ticket?
 - The customer's data already proves the cause (COMPLETE in reply rule 2 above) →
@@ -1010,6 +1020,7 @@ Read the full recipes in `references/catalog.md`. First ID listed is usually the
 | DCD / dynamic host management | `DCD-LOG`, `PIGGYBACK-DATA` | `HOST-CONFIG-DUMP` |
 | notifications | `NOTIFY-LOG-FULL`, `NOTIFY-ANALYSE` | `MKNOTIFYD-LOG`, `NOTIFY-SPOOL` |
 | event console / traps / syslog | `EC-LOG-DEBUG`, `EC-TEST-EVENT` | `EC-STATS`, `SITE-LOG-TAR` |
+| event console busy: errors on its status socket, slow event views, many events | `EC-SIZE`, `EC-STATS`, `EC-CHECKS`, `EC-SETTINGS` | `PROC-FDS`, `SITE-LOG-TAR`, `DIAG-DUMP` (per site) |
 | crash / traceback / red error page | `CRASH-REPORT`, `CRASH-PAGE-SHOT` | `WEB-LOG`, `DIAG-DUMP-OPTIONS` |
 | performance: slow GUI | `HAR-FILE`, `WEB-LOG` | `SELF-MON-GRAPHS`, `PROC-SNAPSHOT`, `LIVESTATUS-STATUS` |
 | performance: core / high CPU / helpers | `SELF-MON-GRAPHS`, `PROC-SNAPSHOT` | `IO-SNAPSHOT`, `LIVESTATUS-STATUS`, `DIAG-DUMP-OPTIONS` |
@@ -1174,6 +1185,22 @@ free -m
 uptime
 ```
 Always pair with the exact timestamp + timezone (see `REPRO-WINDOW`).
+
+### PROC-FDS — open files of one process
+Runs as: root on the Checkmk server. Risk: read-only. Replace SITE, and cmc with the
+process in question.
+Proves: how many files the process holds open now, and its own limit.
+```
+ls /proc/$(pgrep -o -u SITE -x cmc)/fd | wc -l
+grep 'open files' /proc/$(pgrep -o -u SITE -x cmc)/limits
+```
+For the Event Console, put its process ID in place of `$(pgrep ...)`: it is in
+`/omd/sites/SITE/tmp/run/mkeventd/pid`.
+A count from lsof without `-p` is not this number: lsof lists every open file once per
+thread of a process, plus its memory-mapped files, so for a process with many threads, such
+as cmc, its line count is many times the number of open files. Never quote it as one. The
+system-wide maximum (the FDs line in htop, /proc/sys/fs/file-max) is not the process's
+limit.
 
 ### IO-SNAPSHOT — disk saturation
 Runs as: root on the Checkmk server, during the problem. Risk: read-only.
@@ -1551,10 +1578,60 @@ echo '<78>test message from support' | nc -w 0 -u CHECKMK_SERVER 514
 Also available: the rule-pack simulator in `Setup > Events > Event Console > [rule pack]`,
 which tests matching against a sample message without creating an event.
 
-### EC-STATS — throughput and bottlenecks
+### EC-STATS — throughput and load over time
 Runs as: customer, in the GUI. Risk: read-only.
-Add the `Event Console Performance` sidebar snap-in and screenshot it: messages/s, rule
-evaluations, events created/s, processing time per message.
+Proves: how busy the Event Console is, and whether it was busier when the problem occurred.
+- Screenshots of the graphs of the service `OMD <site> Event Console` (on the Checkmk
+  server's own host) over a day that contains the problem: incoming and dropped messages,
+  client connects, average request response time, current events, rule efficiency.
+- A screenshot of the sidebar snap-in `Event console performance` while the problem occurs:
+  received messages, client connects, time per client request, processing time per
+  message, overflows (averages over about the last minute).
+Ask for both, also when you request a dump: the snap-in shows only the last minute, the
+graphs show the day.
+User Guide: ec.html, "Measuring the performance" and "Measuring performance over time".
+
+### EC-SIZE — how much the Event Console holds
+Runs as: site user. Risk: read-only.
+Proves: the size of the event history and of the current events, which the Event Console
+reads, rewrites and cleans up while it works.
+```
+du -sh ~/var/mkeventd/history ~/var/mkeventd/status
+```
+Ask for it also when you request a dump: the dump's file_size list has the size of each
+file, but support needs the two totals in the ticket.
+From Checkmk 2.4 on, the history is one SQLite database, `history.sqlite` (werks 17756 and
+18206); before 2.4, one text file per day. User Guide, ec.html "The count of current
+events": a status file over about 50 MB, or more than about 5,000 current events, slows the
+Event Console down.
+
+### EC-CHECKS — what reads the Event Console
+Runs as: site user (the count) and customer (GUI). Risk: read-only.
+Proves: how many connections the Event Console gets from checks: each service of the rule
+set `Check event state in Event Console` (named `Events` or `Events <item>`) connects to it
+on every check.
+```
+lq "GET services\nFilter: check_command ~ mkevents\nStats: state >= 0"
+```
+Add a screenshot of that rule set with its rules (search for its name in the Setup menu),
+the check interval of these services if it was changed, and how many people work in the
+Event Console views at the same time.
+
+### EC-SETTINGS — the Event Console's settings and rule packs
+Runs as: site user (settings), customer in the GUI (rule packs). Risk: read-only.
+Proves: which settings of the Event Console differ from the defaults, among them the limits
+on current events, the history lifetime and housekeeping, the queue of the status socket
+and the log levels; and how many rules each message may pass.
+```
+cat ~/etc/check_mk/mkeventd.d/wato/global.mk
+```
+A default dump contains this file (configuration files of medium sensitivity): when you
+request a dump, name it in the dump item instead of asking for it. The rules file,
+~/etc/check_mk/mkeventd.d/wato/rules.mk, is of high sensitivity and not in a default dump:
+ask for a screenshot of Setup > Events > Event Console (the page "Event Console rule
+packs"), whose table shows the number of rules and the hits of each rule pack.
+User Guide, ec.html "Files and directories": global.mk holds the global settings of the
+Event Console, rules.mk the rule packs and rules.
 
 ---
 
@@ -2422,7 +2499,7 @@ For Relay-specific setups link the relay doc (2.5+, Ultimate only).
 
 ## File: topics/cmk-event-console/TOPIC.md
 
-Topic cmk-event-console. Use when: Event Console (EC) and alert-handler problems: syslog/SNMP-trap events not appearing, EC rules not matching, event states, alert handlers not firing, mkeventd errors. Use for Setup > Events > Event Console and alert handlers.
+Topic cmk-event-console. Use when: Event Console (EC) and alert-handler problems: syslog/SNMP-trap events not appearing, EC rules not matching, event states, alert handlers not firing, mkeventd errors, and a busy or slow Event Console (errors on its status socket, slow event views, a large event history). Use for Setup > Events > Event Console and alert handlers.
 
 # Event Console & alert handlers
 
@@ -2438,6 +2515,60 @@ Priority data:
 Hypotheses to test: rule ordering / "stop processing" flags, expected regex vs actual message
 text, and mkeventd not running. Name one to the customer only when the rule screenshot,
 mkeventd.log or the actual message text shows it.
+
+## A busy Event Console: errors on status queries, slow event views
+
+Signals: errors that name mkeventd or its status socket in the core log (cmc.log), in
+web.log or on the Event Console views ("cannot send request", "Transport endpoint is not
+connected", "Connection refused", timeouts); slow event views; many events, many people or
+many checks reading events; more errors in busy hours.
+
+How the Event Console is read (User Guide, ec.html, "The status interface" and "Files and
+directories"): GUI requests go to the monitoring core, which passes them on to the Unix
+socket ~/tmp/run/mkeventd/status, one request per connection. Every service of the rule
+set "Check event state in Event Console" (named "Events" or "Events <item>") connects to
+the Event Console on each check, by default to the same socket. The current events are
+kept in ~/var/mkeventd/status. From Checkmk 2.4 on, the event history is an SQLite
+database, history.sqlite in ~/var/mkeventd/history (werks 17756 and 18206); before 2.4,
+one text file per day. The User Guide still describes the text files.
+
+A whole case here is the load, not only the error: request what support needs to rebuild
+it, all in one reply (catalog section G in cmk-data-gathering). Ask for the first three
+also when you request a dump:
+- `EC-SIZE`: the size of the event history and of the current events.
+- `EC-STATS`: the graphs of the service "OMD <site> Event Console" over a day with the
+  errors, and the "Event console performance" snap-in while they occur: the graphs too,
+  since the snap-in shows only the last minute.
+- `EC-CHECKS`: how many "Check event state in Event Console" services there are, their
+  check interval, and how many people work in the Event Console views at the same time.
+- `EC-SETTINGS`: the Event Console's settings, which a default dump contains (name them in
+  the dump item), and a screenshot of its rule packs, which it does not contain.
+- If the customer sees errors in the GUI: a screenshot of the page with the message, and
+  its menu path.
+- The core log lines with the error and mkeventd.log for the same time (both in a default
+  dump), with the date, time and timezone of an occurrence and how often it happens.
+- In a distributed setup: which site's Event Console the errors name, and which sites run
+  on the same server. The dumps: the central site and the affected site.
+The customer's own counts and suspicions (for example open files counted with lsof) are
+data to check, not the cause: quote them as theirs and request the measurement that
+settles them (`PROC-FDS` for open files, for the process they name and for the Event
+Console).
+
+Hypotheses to test, never to state without the data:
+- More connections than the Event Console serves: since werk 17754 (2.3.0p35, 2.4.0p5) it
+  serves at most 900 connections at once, further ones wait in the queue of the status
+  socket (the setting "Max. number of pending connections to the status socket"), and when
+  that queue is full the client gets an error. The same werk names a hard limit of 1024
+  file descriptors in the Event Console, set by its use of select(): request the Event
+  Console's own open files too (`PROC-FDS` with the process ID from
+  ~/tmp/run/mkeventd/pid), not only the core's.
+- A large history database or its housekeeping (improved for huge histories in 2.4.0p15).
+  The setting "Event history lifetime" (365 days by default) sets how long it keeps events.
+- Many current events (User Guide, "The count of current events": over about 5,000 the
+  performance deteriorates).
+- A slow rule chain (many rule tries per hit).
+A werk that describes the mechanism is not proof that it happens on the customer's system
+(reply rule 2): give it as the explanation only with the data request that would show it.
 
 ---
 
@@ -2554,6 +2685,8 @@ Priority data:
 - `omd status` (site user).
 - `top`/`htop` from the server (`PROC-SNAPSHOT`, as root; on the appliance there may be no
   root shell).
+- Open files of a process, when the ticket suspects them: `PROC-FDS`. A line count from
+  lsof is not a count of open files.
 - On the appliance: its own support diagnostics (`CMA-DUMP`), in addition to the site
   dump: the sites use the device's CPU, memory and disk (cmk-diagnostics-request).
 - For slow activation: Setup > General > Activate pending changes > click the activation log

@@ -140,6 +140,8 @@ Priority data:
 - `omd status` (site user).
 - `top`/`htop` from the server (`PROC-SNAPSHOT`, as root; on the appliance there may be no
   root shell).
+- Open files of a process, when the ticket suspects them: `PROC-FDS`. A line count from
+  lsof is not a count of open files.
 - On the appliance: its own support diagnostics (`CMA-DUMP`), in addition to the site
   dump: the sites use the device's CPU, memory and disk (cmk-diagnostics-request).
 - For slow activation: Setup > General > Activate pending changes > click the activation log
