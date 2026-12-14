@@ -240,7 +240,7 @@ systemctl status check-mk-agent.socket cmk-agent-ctl-daemon
 ```
 From the Checkmk server:
 ```
-echo | nc 10.76.23.189 6556
+echo | nc HOST_IP 6556
 ```
 A response of `16` means the TLS handshake started — the port is fine.
 

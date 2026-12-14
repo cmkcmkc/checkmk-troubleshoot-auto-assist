@@ -1,6 +1,6 @@
 # Checkmk troubleshoot-auto-assist
 
-Version 5e5915dfbfb6 (content hash). Generated from https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist; edit the skills there, not this file.
+Version 11a6e45d54df (content hash). Generated from https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist; edit the skills there, not this file.
 
 This is the whole checkmk-troubleshoot-auto-assist skill in one file, for apps that cannot import a skill. Its instructions come first. Every file of the skill follows under a heading "File: <path>"; where the instructions say to read a file, read the section with that path.
 
@@ -621,7 +621,7 @@ Good (SOLUTION, evidence quoted):
 Customer's message: "DCD works on some of our sites but not on two. It only works after I
 create a file named initialized in /omd/sites/SITE/tmp and restart. Some other folders are
 missing too." Checkmk 2.4.0p38, platform: Container. Two screenshots: a listing of ~/tmp on
-a working site, and "ll /omd/sites/umb_it/tmp/" on the failing site. The screenshots and
+a working site, and "ll /omd/sites/prod2/tmp/" on the failing site. The screenshots and
 the platform prove the mechanism: PARTIAL.
 
 Bad (ignores the screenshots and the platform; asks for what the ticket already says and
@@ -636,23 +636,23 @@ own files, so both are requested):
 
   Hello, thank you for reaching out to our Support Team.
 
-  On umb_it, something wrote into ~/tmp before the site's first start, so the site did not
+  On prod2, something wrote into ~/tmp before the site's first start, so the site did not
   set up ~/tmp; restarting the container repairs this. To find out what wrote there, we need
   your container's start command and a support diagnostics dump.
 
-  Your second screenshot (ll /omd/sites/umb_it/tmp/) shows only apache, check_mk,
+  Your second screenshot (ll /omd/sites/prod2/tmp/) shows only apache, check_mk,
   liveproxyd, rrdcached, rrdcached.pid and run. The folders lock, nagios, nagvis, php and
   pnp4nagios and the file initialized are missing; your first screenshot shows them on the
-  working site, with initialized dated Nov 24 12:34. On umb_it, the oldest entries,
-  liveproxyd and rrdcached, date from Nov 24 12:30.
+  working site, with initialized dated Mar 3 09:14. On prod2, the oldest entries,
+  liveproxyd and rrdcached, date from Mar 3 09:10.
 
   A site creates these folders and the file initialized in ~/tmp only if ~/tmp is empty
-  when the site starts. On umb_it, something wrote into ~/tmp before its first start on
-  Nov 24, so this step was skipped. In a container, ~/tmp is a temporary filesystem that
+  when the site starts. On prod2, something wrote into ~/tmp before its first start on
+  Mar 3, so this step was skipped. In a container, ~/tmp is a temporary filesystem that
   keeps its contents until the container itself is restarted. That is why restarting the
   site does not repair it.
 
-    1. Restart the container that runs umb_it (monitoring by its sites pauses meanwhile):
+    1. Restart the container that runs prod2 (monitoring by its sites pauses meanwhile):
          docker restart CONTAINER
     2. As the site user inside the container, confirm that ~/tmp now contains initialized
        and the folders listed above:
@@ -661,7 +661,7 @@ own files, so both are requested):
   To find what wrote into ~/tmp before the first site start, please attach the docker run
   command or the compose file you start this container with.
 
-  Additionally, please provide a support diagnostics dump of the site umb_it: its list of all site
+  Additionally, please provide a support diagnostics dump of the site prod2: its list of all site
   files shows the owner and change time of every file in ~/tmp. Detailed instructions on
   how to create a support diagnostics package are available in our official guide:
   https://docs.checkmk.com/latest/en/support_diagnostics.html
@@ -1340,7 +1340,7 @@ systemctl status check-mk-agent.socket cmk-agent-ctl-daemon
 ```
 From the Checkmk server:
 ```
-echo | nc 10.76.23.189 6556
+echo | nc HOST_IP 6556
 ```
 A response of `16` means the TLS handshake started — the port is fine.
 
